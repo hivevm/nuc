@@ -1,6 +1,7 @@
 0e86d82d840c20b1e6fcc4db83cad0b1a8263d65 NUC-adrs-are-named-by-category.md
 82fb37e2ae0f11bbde0aeb26d4ddf0970ac6d3d9 NUC-base-is-fixed.md
 dcf41c36b9d5a153cf4dd343590b24b5eb684c39 NUC-checks-are-bash.md
+5ed5df74d882d21739cec98deeb1190a0fed44ba NUC-checks-run-by-nuc.md
 312cf92d4f8cf1aaeb5e8e6775298500adbe7ea7 NUC-container-hides-host-daemon.md
 4a2d4961e6376b06cc457c53a3a58cb7d297019e NUC-decisions-are-proposed-then-accepted.md
 ecfbbbed9ab5cde8f2343a12d6a97bfdff78bf66 NUC-decisions-cite-tests.md
