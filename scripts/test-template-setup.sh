@@ -366,10 +366,22 @@ listed="$(grep -c "still reads '…'" <<< "$open")"
 if ((listed == ${#unwritten[@]})); then pass
 else fail "--open lists $listed sections of the specification, and ${#unwritten[@]} still read '…'"; fi
 # Steps 6 and 7: open on the scaffold, closed by a job of the project's own, by commands that
-# are all "none", and by a golden path named under Building blocks.
+# are all "none", and by a golden path named under Building blocks. The scaffold is built here,
+# never read from the tree this self-test runs in: a project does steps 6 and 7 while the setup
+# file still exists, and its tree then lists neither.
+d="$work/scaffold"
+mkdir -p "$d/.github/workflows" "$d/docs"
+printf -- '- **%s:** TODO: the command the toolchain ADR chose.\n' Build Test Lint Run > "$d/README.md"
+printf 'jobs:\n  docs:\n    runs-on: ubuntu-latest\n  shell:\n    runs-on: ubuntu-latest\n' \
+  > "$d/.github/workflows/checks.yml"
+printf '## Building blocks\n\n- **<Part>** — what it does.\n\n## Decisions\n' > "$d/docs/ARCHITECTURE.md"
+scaffold="$(open_toolchain "$d"; open_golden_path "$d")"
 for l in "step 6: .github/workflows/checks.yml has no job" "step 7: docs/ARCHITECTURE.md names no golden path"; do
-  if [[ "$open" == *"$l"* ]]; then pass; else fail "--open on the scaffold does not list: $l"; fi
+  if [[ "$scaffold" == *"$l"* ]]; then pass; else fail "--open on the scaffold does not list: $l"; fi
 done
+# --open lists what steps 6 and 7 read in this tree, whatever the tree's state.
+steps="$(open_toolchain "$ROOT"; open_golden_path "$ROOT")"
+if [[ "$open" == *"$steps"* ]]; then pass; else fail "--open does not list what steps 6 and 7 read here:$steps"; fi
 d="$(copy steps-6-7)"
 awk '/^  shell:$/ { print "  build:"; print "    runs-on: ubuntu-latest" } { print }' \
   "$d/.github/workflows/checks.yml" > "$d/checks.tmp" && mv "$d/checks.tmp" "$d/.github/workflows/checks.yml"
@@ -418,10 +430,21 @@ setup_steps() {
   edit "$d" .github/CODEOWNERS '/^# TODO: add a code owner/,/^# would enforce nothing/d'
   edit "$d" SECURITY.md 's/<!-- TODO: add a security contact address -->/security@example.invalid/'
   edit "$d" CODE_OF_CONDUCT.md 's/<!-- TODO: add a contact address[^>]*-->/conduct@example.invalid/'
-  # Step 4: an accepted ADR for each required role, with its row in the index.
-  local role cat=OPS roles
+  # Step 4: an accepted ADR for each required role, with its row in the index. A role an accepted
+  # ADR of the copy fills already, as a project's own once it has done the step, gets none: a
+  # second would fail as several.
+  local role cat=OPS roles f filled
   read -r -a roles <<< "$(bash -c 'source "$1" && echo "${ADR_ROLES[*]}"' _ "$ROOT/scripts/lib/adr.sh")"
   for role in "${roles[@]}"; do
+    filled=0
+    # The header fields above the first section, the Role trimmed, as check-docs.sh reads them.
+    for f in "$d"/docs/adr/*.md; do
+      awk -v r="$role" '/^## / { exit }
+        /^- \*\*Role:\*\*/ { v = $0; sub(/^- \*\*Role:\*\*[[:space:]]*/, "", v); sub(/[[:space:]]+$/, "", v); if (v == r) role = 1 }
+        /^- \*\*Status:\*\*[[:space:]]*🟢/ { accepted = 1 }
+        END { exit !(role && accepted) }' "$f" && filled=1
+    done
+    ((filled)) && continue
     printf '# %s: The %s\n\n- **Status:** 🟢 accepted\n- **Role:** %s\n- **Applies to:** the %s\n\n## Enforcement\n\n**Not mechanically decidable:** the fixture.\n' \
       "$cat-fixture-$role" "$role" "$role" "$role" > "$d/docs/adr/$cat-fixture-$role.md"
     awk -v row="| [$cat-fixture-$role]($cat-fixture-$role.md) | The $role | the $role | 🟢 accepted |" '
