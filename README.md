@@ -43,14 +43,14 @@ How it compares with other spec-driven approaches, as of December 2026:
 |---|---|---|---|---|---|
 | Form | repository template | CLI and templates | IDE and CLI | CLI | skills and agent personas |
 | Agents | any that reads `AGENTS.md` | many, by slash commands | its own | several | several |
-| Unit of work | specification, ADRs, tickets | spec, plan, tasks per feature | requirements, design, tasks per feature | change proposal with spec deltas | PRD, architecture, stories |
-| Decisions kept as | ADRs with a lifecycle | constitution and plans | design documents | specs, updated by each change | architecture document |
-| Enforced by | git hooks and CI checks | the agent's commands | Kiro's hooks | a validate command | the agent's workflow |
+| Unit of work | specification, ADRs, tickets | spec, plan, tasks per feature | requirements, design, tasks per feature | change proposal with spec deltas | PRD, architecture, ticket tree of epics and stories |
+| Decisions kept as | ADRs with a lifecycle | constitution and plans | design documents | specs, updated by each change | architecture documents and ADRs |
+| Enforced by | git hooks and CI checks | the agent's commands | agent hooks | a validate command | the agent's workflow and audit scripts |
 
 Where another fits better: OpenSpec is lighter for small changes to existing code. Spec Kit and
 Kiro generate the spec, plan, and tasks of a feature by command, and Kiro can turn requirements
-into property-based tests. NUC asks for more setup in exchange for checks that hold for every
-agent and every human, and it assumes GitHub.
+into property-based tests in its IDE. NUC asks for more setup in exchange for checks that hold
+for every agent and every human, and it assumes GitHub.
 
 ## Overview
 
