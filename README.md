@@ -45,7 +45,7 @@ How it compares with other spec-driven approaches, as of December 2026:
 | Agents | any that reads `AGENTS.md` | many, by slash commands | its own | several | several |
 | Unit of work | specification, ADRs, tickets | spec, plan, tasks per feature | requirements, design, tasks per feature | change proposal with spec deltas | PRD, architecture, ticket tree of epics and stories |
 | Decisions kept as | ADRs with a lifecycle | constitution and plans | design documents | specs, updated by each change | architecture documents and ADRs |
-| Enforced by | git hooks and CI checks | the agent's commands | agent hooks | a validate command | the agent's workflow and audit scripts |
+| Enforced by | git hooks and CI checks | the agent's commands | agent hooks | a validate command | the agent's workflow and advisory audit scripts |
 
 Where another fits better: OpenSpec is lighter for small changes to existing code. Spec Kit and
 Kiro generate the spec, plan, and tasks of a feature by command, and Kiro can turn requirements
