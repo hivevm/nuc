@@ -81,6 +81,9 @@ jobs:
       # every placeholder left behind; this holds only on the real scaffold, not on a fixture.
       - name: Self-test the template setup against the scaffold
         run: bash scripts/test-template-setup.sh
+      # It runs every other self-test again on a moved copy of the tree. A project with a toolchain
+      # job moves this step there, after the toolchain is set up (the catalogue entry Toolchain
+      # of the propose-adr skill).
       - name: Self-test the map script of the normalize skill
         run: bash scripts/test-normalize-remap.sh
       - name: Self-test the readiness script of the pull request into main

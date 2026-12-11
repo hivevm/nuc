@@ -161,6 +161,8 @@ The steps still open follow.
    [`scripts/check-docs.sh`](scripts/check-docs.sh) fails on a job whose commands are written
    inline instead, and while the three lists disagree. What is too slow to gate a push, such as
    a nightly suite or a long benchmark, is a workflow of its own on a schedule, not a job here.
+   The same job takes over the step that runs `scripts/test-normalize-remap.sh` from the `docs`
+   job: that self-test runs the toolchain's self-test again, which the `docs` job cannot.
    The sensors the toolchain ADR names run the same way; their output is what the reviewer of
    [`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done) is handed, and a sensor that
    runs only in someone's head is a rule in prose.
