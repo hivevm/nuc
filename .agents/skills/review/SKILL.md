@@ -171,11 +171,11 @@ grep -oE '^(## .*|- [A-Za-z. ]+:)' .github/PULL_REQUEST_TEMPLATE.md |
   done
 ```
 
-It takes a field only at the start of a line, with or without its list mark, where
-[`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh) looks for it. So a
-field named in prose, as a commit body gathered into the hand-off may name it, does not count.
-The loop does not read a field's value: the session writes the reviewed commit on the
-`Reviewed at:` line itself, and the sensor refuses the line without it.
+It takes a field only at the start of a line, with or without its list mark, as
+[`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh) takes
+`Reviewed at:`. So a field named in prose, as a commit body gathered into the hand-off may name
+it, does not count. The loop does not read a field's value: the session writes the reviewed
+commit on the `Reviewed at:` line itself, and the sensor refuses the line without it.
 
 The `Measures:` line of the hand-off counts this review among its review rounds. Its tokens
 include the reviewer's session: the implementer runs `nuc measure` after the last round, where the
