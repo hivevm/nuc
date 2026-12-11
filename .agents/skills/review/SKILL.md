@@ -160,6 +160,23 @@ The fixes come after that commit.
 the human who decides the merge, unless a second review sees them first and the line moves.
 After a rework, the pull request's description carries that line.
 
+Before the hand-off goes out, it holds each heading and each field of
+[`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md), the four of
+*Doubts* and `Reviewed at:` among them. This loop prints each one the draft lacks:
+
+```bash
+grep -oE '^(## .*|- [A-Za-z. ]+:)' .github/PULL_REQUEST_TEMPLATE.md |
+  while read -r f; do
+    grep -qE -- "^[[:space:]]*([-*][[:space:]]+)?${f#- }" <hand-off> || echo "missing: $f"
+  done
+```
+
+It takes a field only at the start of a line, with or without its list mark, as
+[`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh) takes
+`Reviewed at:`. So a field named in prose, as a commit body gathered into the hand-off may name
+it, does not count. The loop does not read a field's value: the session writes the reviewed
+commit on the `Reviewed at:` line itself, and the sensor refuses the line without it.
+
 The `Measures:` line of the hand-off counts this review among its review rounds. Its tokens
 include the reviewer's session: the implementer runs `nuc measure` after the last round, where the
 harness is one it reads ([Measuring a session](../../../CONTRIBUTING.md#measuring-a-session)).
