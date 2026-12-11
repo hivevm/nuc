@@ -31,8 +31,13 @@ revision. One session, one count.
 
 A spec's revision runs the sensor as it begins. Where it says the revision is due, that revision
 takes the directories it lists too: moving the line resets the count, and changes no spec covered
-would otherwise go unrevised. Where it says not yet due, the revision leaves the line as it reads,
-and the count runs on over the changes it did not look at.
+would otherwise go unrevised. Where it says not yet due, the revision leaves the line as it reads.
+The count then runs on over every change since the line, the spec's own changes included. So the
+hand-off of that revision names the commits of the spec's tickets that the count holds.
+
+A revision without a spec reads the hand-offs of the spec revisions since the line. It keeps the
+directories the sensor lists as its scope. For a change such a hand-off names, it takes over what
+that revision found and filed, and files none of it again.
 
 ## 2. Survey the modules
 
