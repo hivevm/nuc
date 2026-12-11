@@ -39,10 +39,11 @@ the merge into `main` rewrites those, and each topic's message names the tickets
 
 A revision without a spec reads the hand-offs of the spec revisions since the line. Each is the
 pull request of a commit since the line that deletes a spec's `spec.md`
-([NUC-design-is-revised §1](../../../docs/adr/NUC-design-is-revised.md)), or that closes a spec's
-issue. It keeps the directories the sensor lists as its scope. For a change whose message names a
-spec or ticket such a hand-off names, it takes over what that revision found and filed, and files
-none of it again.
+([NUC-design-is-revised §1](../../../docs/adr/NUC-design-is-revised.md)). In a project that
+plans in its host's issues, each is the pull request that closed a spec's issue since the line,
+as the host lists it under that issue. It keeps the directories the sensor lists as its scope.
+For a change whose message names a spec or ticket such a hand-off names, it takes over what that
+revision found and filed, and files none of it again.
 
 ## 2. Survey the modules
 
