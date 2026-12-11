@@ -160,6 +160,15 @@ The fixes come after that commit.
 the human who decides the merge, unless a second review sees them first and the line moves.
 After a rework, the pull request's description carries that line.
 
+Before the hand-off goes out, it holds each heading and each field of
+[`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md), the four of
+*Doubts* and `Reviewed at:` among them. This loop prints each one the draft lacks:
+
+```bash
+grep -oE '^(## .*|- [A-Za-z. ]+:)' .github/PULL_REQUEST_TEMPLATE.md |
+  while read -r f; do grep -qF -- "${f#- }" <hand-off> || echo "missing: $f"; done
+```
+
 The `Measures:` line of the hand-off counts this review among its review rounds. Its tokens
 include the reviewer's session: the implementer runs `nuc measure` after the last round, where the
 harness is one it reads ([Measuring a session](../../../CONTRIBUTING.md#measuring-a-session)).
