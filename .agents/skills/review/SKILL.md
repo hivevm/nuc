@@ -166,8 +166,14 @@ Before the hand-off goes out, it holds each heading and each field of
 
 ```bash
 grep -oE '^(## .*|- [A-Za-z. ]+:)' .github/PULL_REQUEST_TEMPLATE.md |
-  while read -r f; do grep -qF -- "${f#- }" <hand-off> || echo "missing: $f"; done
+  while read -r f; do
+    grep -qE -- "^[[:space:]]*([-*] )?${f#- }" <hand-off> || echo "missing: $f"
+  done
 ```
+
+It takes a field only at the start of a line, with or without its list mark, as
+[`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh) reads it. So a
+field named in prose, as a commit body gathered into the hand-off may name it, does not count.
 
 The `Measures:` line of the hand-off counts this review among its review rounds. Its tokens
 include the reviewer's session: the implementer runs `nuc measure` after the last round, where the
