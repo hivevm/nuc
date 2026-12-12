@@ -24,7 +24,7 @@
 #      A superseded or rejected row sits below the 'Superseded and rejected' heading and an
 #      accepted or proposed one above it: the first table is what a session reads, and a
 #      row in the wrong one is either a dead decision read as binding or a binding one
-#      never read (docs/adr/README.md).
+#      never read (NUC-adrs-are-named-by-category §5).
 #   docs/adr-identifiers (was: docs/adr-numbering)
 #      ADR identifier integrity: every identifier has the form of NUC-adrs-are-named-by-category
 #      clause 1, its category is fixed or in the category list of the index (clause 2), and the
@@ -82,9 +82,10 @@
 #      '⚪ superseded by <identifier>' status line of every old one it names — one, or several it
 #      consolidates — name each other, in either form of identifier. While it is
 #      proposed or rejected, no old one names it as its successor: only a human changes a status,
-#      and the human flips the old lines when accepting the new one (docs/adr/README.md). A new
-#      ADR superseded in its turn counts as accepted, so a chain stays whole. docs/adr-index cannot
-#      see a missing half: it only mirrors the index against whatever status the file carries.
+#      and the human flips the old lines when accepting the new one
+#      (NUC-adrs-are-named-by-category §4). A new ADR superseded in its turn counts as accepted,
+#      so a chain stays whole. docs/adr-index cannot see a missing half: it only mirrors the
+#      index against whatever status the file carries.
 #      Every name of a Supersedes field counts, on whichever line it sits. No project ADR
 #      supersedes a 'NUC-' ADR, and each clause an 'Extends:' or 'Narrows:' field names, as
 #      'NUC-<slug> §n', is a numbered clause of that ADR's Decision (NUC-base-is-fixed §1).
@@ -594,10 +595,10 @@ adr_refs() {
 
 # A supersession is written into two files: the new ADR's '**Supersedes:**' field, from the
 # proposal on, and the old ADR's status line, which the human flips when accepting the new one
-# (docs/adr/README.md). Nothing else compares them — check_adr_index only mirrors the index
-# against whatever status a file carries, so a half performed flip passes it. Both directions
-# are verified here; a cited identifier that names no file is left to check_adr_refs, which reports
-# it repository-wide. A Supersedes field wraps at the line width like any other header field,
+# (NUC-adrs-are-named-by-category §4). Nothing else compares them — check_adr_index only
+# mirrors the index against whatever status a file carries, so a half performed flip passes it.
+# Both directions are verified here; a cited identifier that names no file is left to
+# check_adr_refs, which reports it repository-wide. A Supersedes field wraps at the line width like any other header field,
 # and a name on its second line counts.
 check_adr_supersessions() {  # docs/adr-supersessions
   local f base nr line target target_file succ_file named accepted field rest re="(NUC-$ADR_SLUG_RE) ?§ ?([0-9]+)"

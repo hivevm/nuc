@@ -9,9 +9,8 @@ The rule is
 [NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md),
 with
 [NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)
-and [NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md); the mechanics of a
-normalization are in [`docs/adr/README.md`](../../../docs/adr/README.md#mechanics). This skill is
-the order of work and states no rule of its own
+and [NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md). This skill is the
+order of work and states no rule of its own
 ([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
 
 ## 1. Entry point and inputs
@@ -48,10 +47,11 @@ with its files:
   A ruleset that still requires a check the workflow no longer runs blocks the merge; one that
   lacks a new check lets the merge through while that check fails.
 
-Confirm the preconditions of the mechanics before anything is written. When the last
-normalization is recent, say so before starting. Report the inventory to the human: the ADRs in
-force, the dead ones and their final successors, the criteria, and, for an adoption, each
-decision found outside a record with where it was found.
+Confirm the start condition of
+[NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)
+before anything is written. When the last normalization is recent, say so before starting.
+Report the inventory to the human: the ADRs in force, the dead ones and their final successors,
+the criteria, and, for an adoption, each decision found outside a record with where it was found.
 
 ## 2. The specification
 
@@ -81,7 +81,7 @@ has decided each: accepted, with the ADRs it supersedes flipped to superseded, o
 
 Propose the new record to the human before writing it, as a table: identifier, title, the old
 ADRs it restates, and the group it belongs to. An ADR restated alone keeps its identifier; a merged
-or split one takes a new identifier. Order it as the mechanics say. Point out
+or split one takes a new identifier. Group it by category, as the index does. Point out
 every merge and every split, and every old ADR that maps to none. For example:
 
 | Identifier | Title | Restates | Group |
@@ -100,7 +100,8 @@ human has agreed the cut.
    Every clause of every old ADR is carried into one new ADR, in today's words. Context,
    alternatives, sources, and consequences are rewritten to the state of today. What a
    superseded or rejected ADR chose, and why it did not stand, becomes an alternative of the new
-   ADR that governs its topic. The header follows the mechanics.
+   ADR that governs its topic. The header follows
+   [NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md).
 2. Write the clause table for the hand-off: each clause of each old ADR, in its own words
    shortened to a line, with the new ADR and the section that carry it.
 3. Delete the old files, and rewrite both tables of the index.

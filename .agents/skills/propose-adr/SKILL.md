@@ -53,8 +53,8 @@ nobody chose is an alternative in the record.
 
 1. Copy [`docs/adr/template.md`](../../../docs/adr/template.md) to `<CAT>-<slug>.md` and head it
    `# <CAT>-<slug>: <title>`. The identifier is picked now and stays
-   ([mechanics](../../../docs/adr/README.md#mechanics)). Complete the header and delete the
-   instruction paragraph.
+   ([NUC-adrs-are-named-by-category §1](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
+   Complete the header and delete the instruction paragraph.
 2. One decision per ADR: one "We will …" sentence. A second one is a second ADR, unless the
    decision is the interplay of an integration
    ([NUC-decisions-are-proposed-then-accepted §1](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
@@ -73,7 +73,7 @@ nobody chose is an alternative in the record.
 7. Add the index row in [`docs/adr/README.md`](../../../docs/adr/README.md), status and *Applies
    to* mirrored verbatim. For a supersession, name the old ADR in `Supersedes` and leave its
    status line: the human flips it when accepting this one
-   ([mechanics](../../../docs/adr/README.md#mechanics)).
+   ([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
    - Compare the *Applies to* of each old ADR with this one's. A path the old one names and this
      one drops stops binding once the old one is superseded.
      [`scripts/sensor-binding-adrs.sh`](../../../scripts/sensor-binding-adrs.sh) reads only the

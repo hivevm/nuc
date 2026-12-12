@@ -85,7 +85,7 @@ in prose to match. Read in full, because the revision weighs their forces agains
 One the system still bears out, its forces untouched, stands on those three parts. Decisions
 that have grown into one, each ADR true on its own and the set said in one sentence, are a
 candidate for one superseding ADR that consolidates them
-([mechanics](../../../docs/adr/README.md#mechanics)).
+([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
 
 Then the criteria of [`docs/SPECIFICATION.md`](../../../docs/SPECIFICATION.md) the feature spec
 named as served; without a spec, the criteria a `Verifies:` marker cites from the directories

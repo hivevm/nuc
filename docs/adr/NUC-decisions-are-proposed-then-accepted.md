@@ -67,12 +67,24 @@ accepts it.
    specification and an ADR conflict, the specification wins. An agent must raise the conflict
    instead of choosing silently.
 8. **Normalization.** A normalization restates the record, only on a human's instruction.
+   - It starts only when the tree has no proposed ADR, no feature spec or ticket under
+     `docs/plan/`, and green checks.
    - It restates the specification, then supersedes the ADRs that invalidates, then rewrites the
-     project ADRs in force as a new set.
-   - It changes no decision, and it deletes superseded and rejected ADRs.
+     project ADRs in force as a new set. The three steps lie on one branch. Each step goes to the
+     human, and the next starts once the human confirms it. One pull request lands all three,
+     and a human merges it.
+   - The restated specification numbers its `G-n` and `Q-n` from 1.
+   - It changes no decision. Every clause of an old ADR must live on in one new ADR. The hand-off
+     lists each clause with the new ADR that carries it.
+   - It deletes superseded and rejected ADRs. What one of them chose, and why it did not stand,
+     becomes an entry under *Alternatives considered* of the new ADR on its topic.
    - A merged or split ADR takes a new identifier. The others keep theirs.
-   - A map moves the references to the new identifiers. It stands in the hand-off and the commit
-     body, in no document.
+   - A new ADR keeps the status of the ADRs it restates. Its `Deciders` names all of theirs, its
+     `Date` is the latest of theirs, and it has no `Supersedes` field. In an adoption, a decision
+     found outside any record enters as proposed.
+   - A map moves the references to the new identifiers. It stands in the hand-off and in the
+     commit body under a line that reads `ADR map:` alone, in no document. A commit older than
+     the normalization keeps the identifiers it cites.
    - It leaves the `NUC-` files as they are.
 
 **Out of scope:**
