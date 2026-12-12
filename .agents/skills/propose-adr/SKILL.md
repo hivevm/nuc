@@ -86,7 +86,8 @@ nobody chose is an alternative in the record.
 
 Run [`scripts/sensor-plain-rules.sh`](../../../scripts/sensor-plain-rules.sh) by itself and split
 each long sentence it names in the ADR. `--require` passes a long sentence, and after the
-acceptance only a superseding ADR shortens it. Do the same after each revision of the ADR.
+acceptance only a superseding ADR or a normalization shortens it. Do the same after each
+revision of the ADR.
 
 An ADR whose `Supersedes:` field names others is read for its own citations of them, before the
 submission and after each revision. `grep` reads the file before its first commit too:
@@ -129,8 +130,9 @@ moves the citations to the successor:
    from a marker that already names the successor. It reads no file under `docs/adr/`, and an
    accepted ADR keeps its citations
    ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
-   Every other file it moves wherever an old identifier stands as a word, as `--check` prints.
-   Two kinds of move are undone by hand after the apply:
+   In every other file, but a pinned one or one with a NUL byte, it moves each old identifier
+   that stands as a word, as `--check` prints. Two kinds of move are undone by hand after the
+   apply:
    - A move in `docs/SPECIFICATION.md`: only a human lands a change there
      ([NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md)). The hand-off
      names each such citation.
