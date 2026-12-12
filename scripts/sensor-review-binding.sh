@@ -31,7 +31,11 @@
 # Reviewed at the head, the hand-off covers every commit since the base. Without --hand-off, as
 # scripts/check-all.sh runs it, the sensor counts the commits and says that only a hand-off binds
 # them. A rework, a rebase or a regroup, rewrites the commit the line names; the review that binds
-# after one is a review of the whole branch at its head.
+# after one is a review of the whole branch at its head, except after a fold (AGENTS.md,
+# section 5). The hand-off of a fold moves the line to the new head and names the folded head,
+# its tree, and its base on 'Folded from:'. The sensor holds the recorded tree and base against the
+# head's, and reads not the folded head, which no clone may hold after a force-push. Whether the
+# range-diff shows only joined commits and reworded messages is the reader's to judge.
 #
 # A merge between the base and the head is listed, since a feat/ branch carries none
 # (NUC-main-only-via-pr §5); the commits it brought are counted with the others, and its message
@@ -186,15 +190,16 @@ hand_off_lines() {
 }
 
 # known_fields — the fields a line at the left margin may follow as a trailer follows another:
-# 'Reviewed at:' and the template's own, without their list mark.
+# 'Reviewed at:', 'Folded from:', and the template's own, without their list mark.
 known_fields() {
-  echo "Reviewed at:"
+  printf '%s\n' "Reviewed at:" "Folded from:"
   template_fields | sed -n 's/^- //p' | sed 's/[*][*]$//'
 }
 
-# lacking <hand-off lines> — given the lines hand_off_lines printed, add as one finding each heading and field of the pull request
-# template the hand-off lacks. It reads no value: the session writes it, and bind() refuses a
-# 'Reviewed at:' without a commit. Without a template it asks for nothing.
+# lacking <hand-off lines> — given the lines hand_off_lines printed, add as one finding each
+# heading and field of the pull request template the hand-off lacks. It reads no value: the
+# session writes it, and bind() refuses a 'Reviewed at:' without a commit. Without a template it
+# asks for nothing.
 lacking() {
   local lines="$1" f f_key finding missing=()
   while IFS= read -r f; do
@@ -244,6 +249,55 @@ bind() {
   while IFS= read -r c; do finding+=$'\n'"   $c"; done < <(git diff --stat "$sha" "$tip")
   findings+=("$finding")
   return 2
+}
+
+# fold <lines> — where the hand-off reviewed at the head names a fold on its 'Folded from:' line,
+# hold the tree and the base it recorded against the head's (AGENTS.md, section 5). The folded
+# head itself is not read: after a force-push no clone may hold it. Sets FOLDED to the folded
+# head; returns 0 for a fold that keeps both, 1 with a finding that the fold binds nothing, 2 for
+# a hand-off without the line.
+fold() {
+  local line folded tree base_at head_tree merge finding c
+  local hex='[0-9a-fA-F]{7,40}' sp='[[:space:]]*'
+  line="$(sed -n 's/^F //p' <<< "$1" | grep -m1 -E '^Folded from:' | tr -d '`')"
+  [[ -n "$line" ]] || return 2
+  if [[ ! "$line" =~ ^Folded\ from:$sp($hex)$sp,${sp}tree[[:space:]]+($hex)$sp,${sp}base[[:space:]]+($hex)([^0-9a-fA-F]|$) ]]; then
+    findings+=("the hand-off: its 'Folded from:' line names no '<commit>, tree <tree>, base <commit>' — the fold binds nothing")
+    return 1
+  fi
+  folded="${BASH_REMATCH[1],,}" tree="${BASH_REMATCH[2],,}" base_at="${BASH_REMATCH[3],,}"
+  head_tree="$(git rev-parse "$head^{tree}")" merge="$(git merge-base "$head" "$base")"
+  # Where the folded head resolves, as in the clone that folded it, its own tree and base are
+  # held against the recorded ones: a tree copied from the head after the fixups would bind them
+  # unreviewed.
+  if git cat-file -e "$folded^{commit}" 2> /dev/null; then
+    c="$(git rev-parse "$folded^{tree}")"
+    if [[ "$c" != "$tree"* ]]; then
+      findings+=("the hand-off: the fold from ${folded:0:7} recorded the tree ${tree:0:7}, but the folded head has the tree ${c:0:7}: the review binds nothing")
+      return 1
+    fi
+    c="$(git merge-base "$folded" "$base")"
+    if [[ "$c" != "$base_at"* ]]; then
+      findings+=("the hand-off: the fold from ${folded:0:7} recorded the base ${base_at:0:7}, but the folded head stands on ${c:0:7}: the review binds nothing")
+      return 1
+    fi
+  fi
+  if [[ "$merge" != "$base_at"* ]]; then
+    findings+=("the hand-off: the fold from ${folded:0:7} recorded the base ${base_at:0:7}, but the head stands on $(git rev-parse --short "$merge"): the base moved, and the review binds nothing")
+    return 1
+  fi
+  if [[ "$head_tree" != "$tree"* ]]; then
+    finding="the hand-off: the fold from ${folded:0:7} recorded the tree ${tree:0:7}, but the head has the tree ${head_tree:0:7}: the change is unreviewed"
+    if git cat-file -e "$tree^{tree}" 2> /dev/null; then
+      finding+=":"
+      while IFS= read -r c; do finding+=$'\n'"   $c"; done < <(git diff --stat "$tree" "$head_tree")
+    else
+      finding+="; the recorded tree is not in this clone, so its diff is not shown"
+    fi
+    findings+=("$finding")
+    return 1
+  fi
+  FOLDED="${folded:0:7}"
 }
 
 # adr_text <commit> — the ADR files whose text the commit changes, Status, Date, and Deciders
@@ -318,7 +372,12 @@ if [[ -z "$hand_off" ]]; then
 fi
 
 if bind "the hand-off" "$lines" "$head" "$base" "the branch since the base"; then
-  echo "Review binding sensor: the hand-off was reviewed at the head, $(git rev-parse --short "$head"), which covers the $commits since $since$(below)."
+  fold "$lines"
+  case $? in
+    0) echo "Review binding sensor: the hand-off was reviewed at $FOLDED and binds at the head, $(git rev-parse --short "$head"), by a fold of the same tree on the same base, which covers the $commits since $since$(below)." ;;
+    1) echo "Review binding sensor: $commits since $since, bound only by the hand-off$(below)." ;;
+    *) echo "Review binding sensor: the hand-off was reviewed at the head, $(git rev-parse --short "$head"), which covers the $commits since $since$(below)." ;;
+  esac
 else
   echo "Review binding sensor: $commits since $since, bound only by the hand-off$(below)."
 fi

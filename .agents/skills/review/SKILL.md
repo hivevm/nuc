@@ -64,7 +64,8 @@ A second review that sees the fixes is handed two things: the commits after the 
 review saw, and the findings they answer. It judges those. Where the agent can continue a
 session, it continues the first review's, which has read the change already and wrote none of
 the fixes. A later change gets a review session of its own. After a rework, the review is of the
-whole branch at its head ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)).
+whole branch at its head ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)),
+except after a fold that keeps the base and the tree of the reviewed head, which needs none.
 
 ## 2. Report on two axes, kept apart
 
@@ -158,7 +159,16 @@ The hand-off records in its *Review* section:
 The fixes come after that commit.
 [`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh) lists them for
 the human who decides the merge, unless a second review sees them first and the line moves.
-After a rework, the pull request's description carries that line.
+After a rework, the pull request's description carries that line. After a fold that keeps the base
+and the tree of the reviewed head, the line moves to the new head, and a list item right below it,
+`- Folded from: <reviewed head>, tree <its tree>, base <its merge base>`, names what the review
+saw. Without its mark, the line would continue the item above it and go unread. Before the fold,
+`git rev-parse <reviewed head>^{tree}` and `git merge-base <reviewed head> <base>` give the tree
+and the base. Beside it stands the output of
+`git range-diff <base>..<reviewed head> <base>..<new head>`, run before the push. The sensor holds
+the tree and the base against the new head and lists the change as unreviewed where either
+differs. A fixup made after the review changes the tree, so a fold of it is no fold here: it
+takes a review that sees the fixups first.
 
 Before the hand-off goes out, it holds each heading and each field of
 [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md), the four of

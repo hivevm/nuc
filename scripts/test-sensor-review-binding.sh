@@ -319,6 +319,107 @@ change "$d" src/a.py "work"
 hand_off 0 "without a template nothing is asked for" "$d" \
   "the hand-off was reviewed at the head" "lacks" "- Reviewed at: $(g "$d" rev-parse HEAD)"
 
+# --- a fold that keeps the reviewed tree -----------------------------------------------------
+# After a fold that keeps the base and the tree of the reviewed head, the review binds at the new
+# head (AGENTS.md, section 5). The hand-off moves 'Reviewed at:' to the new head and names the
+# folded head, its tree, and its base on 'Folded from:'; the sensor holds the recorded tree and
+# base alone, since a force-push leaves the folded head in no clone (#89).
+
+d="$(repo fold)"
+change "$d" src/a.py "work"
+change "$d" src/a.py "fixup! work"
+reviewed="$(g "$d" rev-parse HEAD)" tree="$(g "$d" rev-parse 'HEAD^{tree}')"
+base_at="$(g "$d" rev-parse base)"
+g "$d" reset -q --soft base
+g "$d" commit -q -m "work"
+h="$(g "$d" rev-parse HEAD)"
+folded_line="- Folded from: $reviewed, tree $tree, base $base_at"
+hand_off 0 "a fold of the same tree on the same base binds the review at the new head" "$d" \
+  "the hand-off was reviewed at $(g "$d" rev-parse --short "$reviewed") and binds at the head, $(g "$d" rev-parse --short HEAD), by a fold of the same tree on the same base, which covers the 1 commit since $(g "$d" rev-parse --short base)." \
+  "unreviewed" "$(printf -- '- Reviewed at: %s\n%s\n' "$h" "$folded_line")"
+hand_off 0 "a fold whose recorded tree is not the folded head's binds nothing, where the head resolves" "$d" \
+  "the fold from $(g "$d" rev-parse --short "$reviewed~1") recorded the tree ${tree:0:7}, but the folded head has the tree" \
+  "binds at the head" \
+  "$(printf -- '- Reviewed at: %s\n- Folded from: %s, tree %s, base %s\n' "$h" "$(g "$d" rev-parse "$reviewed~1")" "$tree" "$base_at")"
+hand_off 0 "a Reviewed at right under Folded from at the left margin binds" "$d" \
+  "by a fold of the same tree on the same base" "" \
+  "$(printf 'Folded from: %s, tree %s, base %s\nReviewed at: %s\n' "$reviewed" "$tree" "$base_at" "$h")"
+g "$d" reflog expire --expire=now --all
+g "$d" gc -q --prune=now
+if g "$d" cat-file -e "$reviewed" 2> /dev/null; then
+  failed=$((failed + 1))
+  echo "FAIL: the fixture of a clone without the folded head still holds it" >&2
+fi
+hand_off 0 "a fold binds in a clone that lacks the folded head, by the recorded tree and base" "$d" \
+  "binds at the head, $(g "$d" rev-parse --short HEAD), by a fold of the same tree on the same base" \
+  "unreviewed" "$(printf -- '- Reviewed at: %s\n%s\n' "$h" "$folded_line")"
+hand_off 0 "a hand-off reviewed at the head without Folded from binds as before" "$d" \
+  "the hand-off was reviewed at the head, $(g "$d" rev-parse --short HEAD), which covers" "fold" \
+  "- Reviewed at: $h"
+hand_off 0 "a Folded from without its tree and base binds nothing" "$d" \
+  "the hand-off: its 'Folded from:' line names no '<commit>, tree <tree>, base <commit>'" "covers" \
+  "$(printf -- '- Reviewed at: %s\n- Folded from: %s\n' "$h" "$reviewed")"
+
+d="$(repo fold-tree)"
+change "$d" src/a.py "work"
+change "$d" src/a.py "fixup! work"
+reviewed="$(g "$d" rev-parse HEAD)" tree="$(g "$d" rev-parse 'HEAD^{tree}')"
+g "$d" reset -q --soft base
+mkdir -p "$d/src" && echo "more" > "$d/src/b.py"
+g "$d" add -A
+g "$d" commit -q -m "work"
+h="$(g "$d" rev-parse HEAD)"
+folded_line="- Folded from: $reviewed, tree $tree, base $(g "$d" rev-parse base)"
+hand_off 0 "a fold that changed the tree names both trees and the diff, and binds nothing" "$d" \
+  "the fold from $(g "$d" rev-parse --short "$reviewed") recorded the tree ${tree:0:7}, but the head has the tree $(g "$d" rev-parse --short 'HEAD^{tree}')" \
+  "binds at the head" "$(printf -- '- Reviewed at: %s\n%s\n' "$h" "$folded_line")"
+hand_off 0 "the diff of a changed tree is listed where the recorded tree resolves" "$d" \
+  "src/b.py" "" "$(printf -- '- Reviewed at: %s\n%s\n' "$h" "$folded_line")"
+hand_off 0 "a fold that changed the tree leaves the commits bound only by the hand-off" "$d" \
+  "1 commit since $(g "$d" rev-parse --short base), bound only by the hand-off; 1 finding below." "" \
+  "$(printf -- '- Reviewed at: %s\n%s\n' "$h" "$folded_line")"
+hand_off 0 "a recorded tree that is not in the clone is named as such" "$d" \
+  "the recorded tree is not in this clone" "" \
+  "$(printf -- '- Reviewed at: %s\n- Folded from: %s, tree %s, base %s\n' "$h" \
+    abcdef0123456789abcdef0123456789abcdef01 1234567890abcdef1234567890abcdef12345678 \
+    "$(g "$d" rev-parse base)")"
+
+d="$(repo fold-base)"
+change "$d" src/a.py "work"
+reviewed="$(g "$d" rev-parse HEAD)" tree="$(g "$d" rev-parse 'HEAD^{tree}')"
+base_at="$(g "$d" rev-parse base)"
+g "$d" switch -q main
+change "$d" README.md "main moves on"
+g "$d" switch -q feat/x
+g "$d" rebase -q main
+h="$(g "$d" rev-parse HEAD)"
+printf -- '- Reviewed at: %s\n- Folded from: %s, tree %s, base %s\n' "$h" "$reviewed" "$tree" "$base_at" \
+  > "$work/hand-off.md"
+report "a fold onto a newer main binds nothing: the base moved" "$d" 0 \
+  "recorded the base ${base_at:0:7}, but the head stands on $(g "$d" rev-parse --short main): the base moved" \
+  "binds at the head" --hand-off "$work/hand-off.md" main
+
+# The template of this repository names 'Folded from:' in a comment, not as a field: a hand-off
+# without a fold lacks nothing for it.
+d="$(repo fold-template)"
+change "$d" src/a.py "work"
+mkdir -p "$d/.github"
+cp "$ROOT/.github/PULL_REQUEST_TEMPLATE.md" "$d/.github/"
+hand_off 0 "the template of this repository asks no hand-off for Folded from" "$d" \
+  "the hand-off was reviewed at the head" "Folded from" \
+  "$(sed -E -e ':a' -e '/<!--/{/-->/!{N;ba}}' -e 's/<!--.*-->//' "$ROOT/.github/PULL_REQUEST_TEMPLATE.md" \
+    | grep -E '^(## |- [^:]+:)' | sed -E "s/^(- Reviewed at:).*/\1 $(g "$d" rev-parse HEAD)/")"
+# Each text that says how to write the line writes it as a list item: a line at the left margin
+# right after the 'Reviewed at:' item continues that item, and the sensor does not read it.
+if ! grep -q -- '- Folded from:' "$ROOT/.github/PULL_REQUEST_TEMPLATE.md" \
+  || ! grep -q -- '`- Folded from:' "$ROOT/CONTRIBUTING.md" \
+  || ! grep -q -- '`- Folded from:' "$ROOT/.agents/skills/review/SKILL.md"; then
+  failed=$((failed + 1))
+  echo "FAIL: the template, CONTRIBUTING, and the review skill write Folded from as a list item" >&2
+else
+  passed=$((passed + 1))
+fi
+
 # --- merges on the branch --------------------------------------------------------------------
 
 d="$(repo merged)"
