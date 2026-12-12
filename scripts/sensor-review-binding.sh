@@ -18,6 +18,16 @@
 #   3. Commits between the reviewed one and the head: what landed unreviewed, usually the fixes
 #      made after the findings, or a rework. They are listed, with the diffstat they add up to.
 #
+# A field counts only on a line of its own: after a list mark, indented or not, or at the left
+# margin on the first line or after a blank line, a heading, or a field of the template or
+# 'Reviewed at:' there. A line that continues a paragraph or a list item names a field in prose,
+# and a hash on it binds nothing. HTML comments and fenced blocks are not read.
+#
+# With --hand-off, it also lists each heading and each field of .github/PULL_REQUEST_TEMPLATE.md
+# the hand-off lacks, read off the template outside its comments, so a project's own heading and
+# field are asked for too. It reads no value, and a project without the template is asked for
+# nothing.
+#
 # Reviewed at the head, the hand-off covers every commit since the base. Without --hand-off, as
 # scripts/check-all.sh runs it, the sensor counts the commits and says that only a hand-off binds
 # them. A rework, a rebase or a regroup, rewrites the commit the line names; the review that binds
@@ -83,13 +93,133 @@ base="$CHANGE_BASE" head="$CHANGE_HEAD"
 
 findings=()
 
-# bind <label> <message> <tip> <before> <what> — hold the message's 'Reviewed at:' line against
-# the commits after <before> up to <tip>, <what> naming them in a finding. Returns 0 for a
-# review at the tip, 2 with the commits after the review added as a finding, 1 with a finding
-# that it binds nothing.
+TEMPLATE=".github/PULL_REQUEST_TEMPLATE.md"
+
+# uncommented — print stdin with its HTML comments cut out, a comment over several lines
+# included; a line left blank by the cut stays, as an empty line. A carriage return at a line's
+# end is dropped, since a pull request body edited on the web may carry one.
+uncommented() {
+  awk '
+    {
+      sub(/\r$/, ""); line = $0; out = ""
+      while (line != "") {
+        if (comment) {
+          at = index(line, "-->")
+          if (!at) { line = ""; break }
+          line = substr(line, at + 3); comment = 0
+        } else {
+          at = index(line, "<!--")
+          if (!at) { out = out line; break }
+          out = out substr(line, 1, at - 1); line = substr(line, at + 4); comment = 1
+        }
+      }
+      print out
+    }
+  '
+}
+
+# template_fields — print each heading and each field of the pull request template, as
+# '## <heading>' and '- <field>:', outside its comments. A field is a list item at the left margin
+# up to its first colon, so a project's own, '- Step 2:' or '- **Demo:**', is read too.
+template_fields() {
+  [[ -f "$TEMPLATE" ]] || return 0
+  uncommented < "$TEMPLATE" | awk '
+    /^## / { sub(/[[:space:]]+$/, ""); print; next }
+    /^- [^:]+:/ { match($0, /^- [^:]+:(\*\*)?/); print substr($0, 1, RLENGTH) }
+  '
+}
+
+# hand_off_lines <fields> — read a hand-off on stdin and print 'H <heading>' for each heading and
+# 'F <line>' for each line that stands where a field can, its list mark and indentation dropped,
+# as the header says; <fields> are the fields, newline-separated, a line may follow as a trailer.
+# A fenced block is skipped up to a fence of the same character at least as long, and an HTML
+# comment is cut out outside fences and inline code, as Markdown reads both.
+hand_off_lines() {
+  awk -v fields="$1" '
+    BEGIN { prev = "blank"; n = split(fields, field, "\n") }
+    function is_field(s,  i) {
+      for (i = 1; i <= n; i++) if (field[i] != "" && index(s, field[i]) == 1) return 1
+      return 0
+    }
+    function blanks(k,  b) { b = ""; while (k-- > 0) b = b " "; return b }
+    function uncomment(s,  out, at, masked) {
+      out = ""
+      while (s != "") {
+        if (comment) {
+          at = index(s, "-->")
+          if (!at) return out
+          s = substr(s, at + 3); comment = 0
+        } else {
+          masked = s
+          while (match(masked, /`[^`]*`/))
+            masked = substr(masked, 1, RSTART - 1) blanks(RLENGTH) substr(masked, RSTART + RLENGTH)
+          at = index(masked, "<!--")
+          if (!at) return out s
+          out = out substr(s, 1, at - 1); s = substr(s, at + 4); comment = 1
+        }
+      }
+      return out
+    }
+    { sub(/\r$/, "") }
+    fence {
+      if (match($0, /^[ \t]*(```+|~~~+)[ \t]*$/)) {
+        mark = $0; gsub(/[ \t]/, "", mark)
+        if (substr(mark, 1, 1) == fence_char && length(mark) >= fence_len) { fence = 0; prev = "blank" }
+      }
+      next
+    }
+    !comment && match($0, /^[ \t]*(```+|~~~+)/) {
+      mark = substr($0, RSTART, RLENGTH); gsub(/[ \t]/, "", mark)
+      fence = 1; fence_char = substr(mark, 1, 1); fence_len = length(mark); prev = "other"; next
+    }
+    { $0 = uncomment($0) }
+    /^[ \t]*$/ { prev = "blank"; next }
+    /^#+([ \t]|$)/ && match($0, /^#+/) && RLENGTH <= 6 {
+      sub(/[ \t]+$/, ""); print "H " $0; prev = "heading"; next
+    }
+    /^[ \t]*[-*+][ \t]+/ { sub(/^[ \t]*[-*+][ \t]+/, ""); print "F " $0; prev = "item"; next }
+    /^[^ \t]/ && (prev == "blank" || prev == "heading" || prev == "field") {
+      print "F " $0; prev = is_field($0) ? "field" : "other"; next
+    }
+    { prev = "other" }
+  '
+}
+
+# known_fields — the fields a line at the left margin may follow as a trailer follows another:
+# 'Reviewed at:' and the template's own, without their list mark.
+known_fields() {
+  echo "Reviewed at:"
+  template_fields | sed -n 's/^- //p' | sed 's/[*][*]$//'
+}
+
+# lacking <hand-off lines> — given the lines hand_off_lines printed, add as one finding each heading and field of the pull request
+# template the hand-off lacks. It reads no value: the session writes it, and bind() refuses a
+# 'Reviewed at:' without a commit. Without a template it asks for nothing.
+lacking() {
+  local lines="$1" f f_key finding missing=()
+  while IFS= read -r f; do
+    [[ -n "$f" ]] || continue
+    if [[ "$f" == "## "* ]]; then
+      grep -qxF -- "H $f" <<< "$lines" || missing+=("$f")
+    else
+      f_key="${f#- }"
+      awk -v f="F ${f_key%\*\*}" 'index($0, f) == 1 { found = 1 } END { exit !found }' \
+        <<< "$lines" || missing+=("$f")
+    fi
+  done < <(template_fields)
+  ((${#missing[@]})) || return 0
+  finding="the hand-off lacks ${#missing[@]} $( ((${#missing[@]} == 1)) && echo "heading or field" || echo "headings and fields") of $TEMPLATE:"
+  for f in "${missing[@]}"; do finding+=$'\n'"    $f"; done
+  findings+=("$finding")
+}
+
+# bind <label> <lines> <tip> <before> <what> — hold the 'Reviewed at:' line of the lines
+# hand_off_lines printed against the commits after <before> up to <tip>, <what> naming them in a
+# finding. Returns 0 for a review at the tip, 2 with the commits after the review added as a
+# finding, 1 with a finding that it binds nothing.
 bind() {
-  local label="$1" message="$2" tip="$3" before="$4" what="$5" line reviewed sha n finding c
-  line="$(grep -m1 -E '^[[:space:]]*([-*][[:space:]]+)?Reviewed at:[[:space:]]*[^[:space:]]' <<< "$message")"
+  local label="$1" lines="$2" tip="$3" before="$4" what="$5" line reviewed sha n finding c
+  line="$(sed -n 's/^F //p' <<< "$lines" | grep -m1 -E '^Reviewed at:[[:space:]]*[^[:space:]]')"
   reviewed="$(sed -E 's/^[^:]*:[[:space:]]*//; s/[[:space:],].*$//; s/`//g' <<< "$line")"
   if [[ -z "$reviewed" ]]; then
     findings+=("$label: no 'Reviewed at:' commit in its message — the review is bound to nothing")
@@ -171,9 +301,15 @@ report() {
   exit 0
 }
 
+lines=""
+if [[ -n "$hand_off" ]]; then
+  lines="$(hand_off_lines "$(known_fields)" < "$hand_off")"
+  lacking "$lines"
+fi
+
 if ((n == 0 && ${#merges[@]} == 0)); then
-  echo "Review binding sensor: no commit since $since — nothing to read."
-  exit 0
+  echo "Review binding sensor: no commit since $since — nothing to read$(below)."
+  report
 fi
 
 if [[ -z "$hand_off" ]]; then
@@ -181,7 +317,7 @@ if [[ -z "$hand_off" ]]; then
   report
 fi
 
-if bind "the hand-off" "$(cat "$hand_off")" "$head" "$base" "the branch since the base"; then
+if bind "the hand-off" "$lines" "$head" "$base" "the branch since the base"; then
   echo "Review binding sensor: the hand-off was reviewed at the head, $(git rev-parse --short "$head"), which covers the $commits since $since$(below)."
 else
   echo "Review binding sensor: $commits since $since, bound only by the hand-off$(below)."

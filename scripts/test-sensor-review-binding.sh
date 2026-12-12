@@ -8,9 +8,10 @@
 # The cases cover a branch without commits, commits bound only by a hand-off when none is given,
 # a hand-off reviewed at the head, commits after its review, the ways its line binds nothing,
 # the defaults, the synthetic merge of CI, a rework, a merge on the branch and main taken up by
-# one, and a base that does not resolve. The cases after them commit ADRs and code together and
-# apart: the text of an ADR with other paths is listed, its Status, Date, and Deciders lines and
-# the index are not, inside a merged branch too.
+# one, and a base that does not resolve. Others pin where a field stands, and the headings and
+# fields of the pull request template a hand-off lacks. The cases after them commit ADRs and code
+# together and apart: the text of an ADR with other paths is listed, its Status, Date, and
+# Deciders lines and the index are not, inside a merged branch too.
 #
 # Verifies: NUC-checks-are-bash
 # Inputs: scripts/sensor-review-binding.sh scripts/lib/
@@ -201,6 +202,122 @@ hand_off 0 "a rebase leaves the hand-off bound to a commit it replaced" "$d" \
   "which is no commit of the branch since the base" "" "- Reviewed at: $before"
 hand_off 0 "a hand-off reviewed at the head after the rework covers the branch" "$d" \
   "the hand-off was reviewed at the head" "" "- Reviewed at: $(g "$d" rev-parse HEAD)"
+
+# --- where a field stands --------------------------------------------------------------------
+# A field counts on a line of its own: after a list mark, indented or not, or at the left margin
+# on the first line or after a blank line, a heading, or another field there. A line that
+# continues a paragraph or a list item is no field (#85).
+
+d="$(repo field-lines)"
+change "$d" src/a.py "work"
+h="$(g "$d" rev-parse HEAD)"
+hand_off 0 "a Reviewed at on an indented continuation of prose is no field" "$d" \
+  "the hand-off: no 'Reviewed at:' commit" "covers" \
+  "$(printf -- '- Unsure: a sentence of prose that wraps onto a line that starts with\n  Reviewed at: %s by accident\n' "$h")"
+hand_off 0 "a Reviewed at that a paragraph at the left margin wraps onto is no field" "$d" \
+  "the hand-off: no 'Reviewed at:' commit" "covers" \
+  "$(printf 'A paragraph of prose at the left margin, whose second line starts with\nReviewed at: %s and goes on.\n' "$h")"
+# shellcheck disable=SC2016  # the backticks are a literal Markdown fence, not a command substitution
+hand_off 0 "a Reviewed at inside a fence is no field" "$d" \
+  "the hand-off: no 'Reviewed at:' commit" "covers" "$(printf '```\n- Reviewed at: %s\n```\n' "$h")"
+hand_off 0 "a Reviewed at in an indented list item binds" "$d" \
+  "the hand-off was reviewed at the head" "" "$(printf -- '- Ticket 01:\n  - Reviewed at: %s\n' "$h")"
+hand_off 0 "a Reviewed at after a line of prose with a colon is no field" "$d" \
+  "the hand-off: no 'Reviewed at:' commit" "covers" \
+  "$(printf 'Intro.\n\nThe sensor binds a review only in one case: when a line\nReviewed at: %s stands alone.\n' "$h")"
+hand_off 0 "a Reviewed at after a line that ends in a colon is no field" "$d" \
+  "the hand-off: no 'Reviewed at:' commit" "covers" "$(printf 'This line ends in a colon:\nReviewed at: %s\n' "$h")"
+hand_off 0 "a Reviewed at after a line that starts with an issue number is no field" "$d" \
+  "the hand-off: no 'Reviewed at:' commit" "covers" "$(printf 'Some prose names\n#85 is the issue, and\nReviewed at: %s\n' "$h")"
+hand_off 0 "a Reviewed at inside a comment is no field" "$d" \
+  "the hand-off: no 'Reviewed at:' commit" "covers" "$(printf '<!--\n- Reviewed at: %s\n-->\n' "$h")"
+# shellcheck disable=SC2016  # the backticks are a literal Markdown fence, not a command substitution
+hand_off 0 "a fence of backticks is not closed by tildes" "$d" \
+  "the hand-off: no 'Reviewed at:' commit" "covers" "$(printf '```\n~~~\n- Reviewed at: %s\n```\n' "$h")"
+# shellcheck disable=SC2016  # the backticks are a literal Markdown fence, not a command substitution
+hand_off 0 "a fence of four backticks is not closed by three" "$d" \
+  "the hand-off: no 'Reviewed at:' commit" "covers" "$(printf '````\n```\n- Reviewed at: %s\n````\n' "$h")"
+hand_off 0 "a Reviewed at after a blank line of CRLF binds" "$d" \
+  "the hand-off was reviewed at the head" "" "$(printf '## Review\r\n\r\nReviewed at: %s\r\n' "$h")"
+
+# --- the fields of the pull request template -------------------------------------------------
+# With a hand-off, the sensor lists each heading and field of .github/PULL_REQUEST_TEMPLATE.md
+# the hand-off lacks, read off the template, and fails nothing.
+
+d="$(repo template)"
+change "$d" src/a.py "work"
+h="$(g "$d" rev-parse HEAD)"
+mkdir -p "$d/.github"
+cat > "$d/.github/PULL_REQUEST_TEMPLATE.md" << 'EOF'
+<!-- The hand-off.
+## Not a heading, inside a comment
+- Not a field: inside a comment -->
+
+## Summary
+
+## Proof
+
+- Tests:
+- Demo:  <!-- a demo, where a test cannot show it;
+     - Hidden: inside a comment that opens on a field's line -->
+
+## Doubts
+
+- Unsure:
+- Step 2:
+- **Bold:**
+
+## Our own heading
+
+## Review
+
+- Reviewed at:
+EOF
+full="$(printf '## Summary\n\nWork.\n\n## Proof\n\n- Tests: none\n- Demo: none\n\n## Doubts\n\n- Unsure: none\n- Step 2: done\n- **Bold:** yes\n\n## Our own heading\n\nText.\n\n## Review\n\n- Reviewed at: %s\n' "$h")"
+hand_off 0 "a hand-off with every heading and field of the template lacks none" "$d" \
+  "the hand-off was reviewed at the head" "lacks" "$full"
+hand_off 0 "a hand-off with every heading and field counts no finding" "$d" \
+  "covers the 1 commit since $(g "$d" rev-parse --short base)." "finding" "$full"
+hand_off 0 "a lacking heading and field are named, and the sensor fails nothing" "$d" \
+  "the hand-off lacks 2 headings and fields of .github/PULL_REQUEST_TEMPLATE.md:"$'\n'"    - Demo:"$'\n'"    ## Doubts" \
+  "Unsure:" "$(sed -e '/^## Doubts$/d' -e '/^- Demo:/d' <<< "$full")"
+hand_off 0 "the headline counts the lacking fields as one finding" "$d" \
+  "covers the 1 commit since $(g "$d" rev-parse --short base); 1 finding below." "" \
+  "$(sed -e '/^## Doubts$/d' <<< "$full")"
+hand_off 0 "a heading of the project's own is read off the template" "$d" \
+  "    ## Our own heading" "" "$(sed -e '/^## Our own heading$/d' <<< "$full")"
+hand_off 0 "a heading or field inside a comment of the template is not asked for" "$d" \
+  "the hand-off lacks 1 heading" "Hidden" "$(sed -e '/^## Summary$/d' <<< "$full")"
+hand_off 0 "a field that only an indented continuation starts with is lacking" "$d" \
+  "    - Demo:" "" "${full/$'\n'- Demo: none/$'\n'  Demo: none}"
+hand_off 0 "a field at the left margin after a blank line is there" "$d" \
+  "the hand-off was reviewed at the head" "lacks" "${full/$'\n'- Demo: none/$'\n\n'Demo: none}"
+hand_off 0 "a hand-off with CRLF line ends lacks none" "$d" \
+  "the hand-off was reviewed at the head" "lacks" "${full//$'\n'/$'\r\n'}"
+hand_off 0 "a field of the project's own with a digit is read off the template" "$d" \
+  "    - Step 2:" "" "$(sed -e '/^- Step 2:/d' <<< "$full")"
+hand_off 0 "a field of the project's own in bold is read off the template" "$d" \
+  "    - **Bold:**" "" "$(sed -e '/^- \*\*Bold:/d' <<< "$full")"
+hand_off 0 "a heading inside a fence is lacking" "$d" \
+  "    ## Doubts" "" "${full/$'\n'## Doubts$'\n'/$'\n```\n'## Doubts$'\n```\n'}"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+hand_off 0 "an unclosed comment opener inside a fence hides nothing after it" "$d" \
+  "the hand-off was reviewed at the head" "lacks" \
+  "${full/$'\n'## Doubts$'\n'/$'\n```diff\n-- Ticket:  <!-- the file\n```\n\n'## Doubts$'\n'}"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+opener='The template opens a comment with `<!--` here.'
+hand_off 0 "an unclosed comment opener in inline code hides nothing after it" "$d" \
+  "the hand-off was reviewed at the head" "lacks" "${full/Work./$opener}"
+# shellcheck disable=SC2016  # the backticks are a literal Markdown fence, not a command substitution
+hand_off 0 "a Reviewed at right after a closing fence binds, as a new paragraph" "$d" \
+  "the hand-off was reviewed at the head" "" "$(printf '```\ncode\n```\nReviewed at: %s\n' "$h")"
+hand_off 0 "a Reviewed at after a field of the template at the left margin binds, as a trailer" "$d" \
+  "the hand-off was reviewed at the head" "" "$(printf 'Work.\n\nUnsure: none\nReviewed at: %s\n' "$h")"
+
+d="$(repo no-template)"
+change "$d" src/a.py "work"
+hand_off 0 "without a template nothing is asked for" "$d" \
+  "the hand-off was reviewed at the head" "lacks" "- Reviewed at: $(g "$d" rev-parse HEAD)"
 
 # --- merges on the branch --------------------------------------------------------------------
 
