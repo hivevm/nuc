@@ -140,8 +140,8 @@ moves the citations to the successor:
      old ADR again, and the successor beside it.
 3. **The width.** A longer successor may push a line past the width. Split such a line only
    within its comment or its paragraph, never into the line that follows it. Keep each marker on
-   one line: the traceability check reads no marker split over two lines. Leave every other line
-   as it was.
+   one line: the traceability check fails on a marker that ends in a comma or `and` with a line of
+   identifiers after it. Leave every other line as it was.
 4. **The comparison.** Compare each changed file with the base before the commit. This loop
    prints each file whose marker lines name fewer identifiers than at the base:
 
@@ -153,9 +153,10 @@ moves the citations to the successor:
    ```
 
    A file it prints lost an identifier from a marker. Either the script dropped it beside its
-   successor, or a split moved it off the marker's line, where the traceability check no longer
-   reads it. Check each such file by hand before the commit. Its count of words, `wc -w`, may fall
-   only by the identifiers the script dropped.
+   successor, or a split moved it off the marker's line. The traceability check fails on a split
+   after a comma or `and`; this loop also finds one without them. Check each such file by hand
+   before the commit. Its count of words, `wc -w`, may fall only by the identifiers the script
+   dropped.
 5. **The citations left.** After the move, list every citation of an old ADR left in the tree,
    with the pattern of section 4. `--untracked` reads the new files the script reads too:
 
