@@ -53,6 +53,17 @@ number of changes without a spec.
    `**Last design revision:** <YYYY-MM-DD [(<n>)] or none yet>, due after <N> changes.`
    - A change is a commit that touches a path outside `docs/`. Merge commits do not count.
    - The count starts at the commit that set the date of the line.
+   - A change that a closed spec covers does not count, since the spec's own revision surveyed it.
+   - A spec is closed by the commit that deletes its `spec.md`. The changes it covers are that
+     commit and its spec's ticket changes before it.
+   - A ticket change deletes a file of the spec, or names a ticket of the spec or the spec in its
+     message.
+   - A ticket change is also each commit that the merge of a branch `ticket/<spec>/…`, or the
+     merge that brings the closing commit in, brings in. A merge of a `feat/` branch brings in
+     none by its range.
+   - A project that plans in its host's issues
+     ([NUC-large-work-is-planned §9](NUC-large-work-is-planned.md)) has no such commit; each of its
+     changes counts.
    - A second revision on one day writes its ordinal after the date, such as `(2)`.
    - The number ships as 50. The project may set it on the line. The sensor must not hold it.
 5. **Reported.** The count is reported and must not block a merge. Once it is reached, a revision
