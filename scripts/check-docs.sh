@@ -102,6 +102,15 @@
 #      A step counts as running a script only on a line 'run: bash scripts/<name>.sh': a script
 #      named in a block scalar ('run: |') or on a folded continuation line is not seen, so its
 #      step runs no script here, and its job reads as 'inline' where no other step runs one.
+#   docs/check-tables
+#      Check cases in a table: every check scripts/check-<name>.sh but check-all.sh whose text
+#      holds a rule key, '[<area>/<rule>:<reason>]', has a table scripts/fixtures/check-<name>.txt
+#      or check-<name>-*.txt, and its self-test scripts/test-check-<name>.sh names one on a line
+#      that is no comment, so that a port of the checks is held to the same cases
+#      (docs/CONVENTIONS.md). A check without a key, such as the one that runs a project's
+#      toolchain, has no case a table could state. A check may be a symlink. A table
+#      check-<name>-<more>.txt is not check-<name>'s where a longer-named check owns it, as
+#      check-<name>-<more>.sh owns check-<name>-<more>.txt and check-<name>-<more>-*.txt.
 #   docs/project-layout
 #      Project Layout integrity: every path listed in the 'Project Layout' block of CONTRIBUTING.md
 #      exists, a trailing '/' meaning a directory. The block is written by hand and nothing else
@@ -1172,6 +1181,37 @@ check_check_lists() {  # docs/check-lists
   done
 }
 
+check_check_tables() {  # docs/check-tables
+  local key_re='\[[a-z]+/[a-z-]+:[a-z]+\]' check name other base test table tables owned
+  local -a names
+  # A check, a file or a symlink; the names of all of them decide who owns a table.
+  mapfile -t names < <(find "$ROOT/scripts" -maxdepth 1 \( -type f -o -type l \) -name 'check-*.sh' 2>/dev/null \
+    | sed 's|.*/||; s|\.sh$||' | LC_ALL=C sort)
+  for name in "${names[@]}"; do
+    check="$ROOT/scripts/$name.sh"
+    [[ "$name" == check-all ]] && continue
+    grep -qE "$key_re" "$check" 2>/dev/null || continue
+    tables=()
+    for table in "$ROOT/scripts/fixtures/$name.txt" "$ROOT/scripts/fixtures/$name"-*.txt; do
+      [[ -f "$table" ]] || continue
+      # check-<name>-<more>.txt is a longer-named check's when that check exists.
+      base="$(basename "$table" .txt)" owned=""
+      for other in "${names[@]}"; do
+        [[ "$other" == "$name"-* && ( "$base" == "$other" || "$base" == "$other"-* ) ]] && owned=1
+      done
+      [[ -n "$owned" ]] || tables+=("${table#"$ROOT"/}")
+    done
+    test="scripts/test-$name.sh"
+    if ((${#tables[@]} == 0)); then
+      add_error "scripts/$name.sh: no table scripts/fixtures/$name.txt or $name-*.txt holds its cases — a check with rule keys writes its cases into a table, so that a port of the checks is held to them (docs/CONVENTIONS.md) [docs/check-tables:absent]"
+    elif [[ ! -f "$ROOT/$test" ]]; then
+      add_error "scripts/$name.sh: has a table, but no self-test $test reads it [docs/check-tables:untested]"
+    elif ! grep -qF -f <(printf '%s\n' "${tables[@]}") <<< "$(grep -v '^[[:space:]]*#' "$ROOT/$test")"; then
+      add_error "$test: names no table of scripts/$name.sh, ${tables[*]}, on a line that is no comment — the self-test reads its cases from the table (docs/CONVENTIONS.md) [docs/check-tables:unread]"
+    fi
+  done
+}
+
 check_project_layout() {  # docs/project-layout
   local readme="$ROOT/CONTRIBUTING.md"
   if [[ ! -f "$readme" ]]; then
@@ -1506,6 +1546,7 @@ check_section_refs
 check_adr_refs
 check_adr_link_targets
 check_check_lists
+check_check_tables
 check_project_layout
 check_skill_pointers
 check_base_blobs
