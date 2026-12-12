@@ -273,25 +273,47 @@ check "the checks run side by side" test "$(at_once "$d" "${#scripts[@]}")" -gt 
 d="$(repo jobs-zero)"
 CHECK_ALL_JOBS=0 expect_exit "CHECK_ALL_JOBS=0 exits 2" 2 "$d"
 
-# A runner stopped by TERM stops the checks it started and waits for them: none finishes after
-# it, and one that cleans up on TERM has done so when the runner returns.
-d="$(repo stopped)"
-# shellcheck disable=SC2016 # the stub's variable, not this script's
-printf 'trap '\''sleep 0.3; touch "%s/cleaned"; exit 1'\'' TERM; sleep 5 & wait $!\n' "$d" \
-  >> "$d/${scripts[0]}"
-for s in "${scripts[@]}"; do
-  printf 'touch "%s/started"; sleep 1; touch "%s/finished"\n' "$d" "$d" >> "$d/$s"
-done
-bash "$d/scripts/check-all.sh" > /dev/null 2>&1 &
-runner=$!
-for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -e "$d/started" ]] && break; sleep 0.1; done
-kill -TERM "$runner"
-wait "$runner"; rc=$?
-check "a runner stopped by TERM exits 143" test "$rc" -eq 143
-check "and had started a check" test -e "$d/started"
-check "and returns once a check that cleans up on TERM has done so" test -e "$d/cleaned"
-sleep 1.2
-check "and no check it started finishes after it" test ! -e "$d/finished"
+# stopped <name> <dir> — a runner stopped by TERM stops the checks it started and waits for them:
+# none outlives it, and one that cleans up on TERM has done so when the runner returns. Each check
+# notes its process id first and then sleeps far longer than the case runs, so a check left
+# running is found alive, however long a loaded machine takes to pass the TERM on, and a runner
+# that waited for them instead of stopping them would take a minute. A second after the runner
+# returns, a check it orphaned has noted its id too. Only the first check, the one that cleans up,
+# notes its start, once its trap stands, so the TERM never finds it without the trap.
+stopped() {
+  local name="$1" d="$2" s runner rc took started_at pid
+  local -a alive=()
+  # shellcheck disable=SC2016 # the stub's variables, not this script's
+  printf 'echo $$ >> "%s/pids"; trap '\''kill $!; sleep 0.3; touch "%s/cleaned"; exit 1'\'' TERM; touch "%s/started"; sleep 60 & wait $!\n' \
+    "$d" "$d" "$d" >> "$d/${scripts[0]}"
+  for s in "${scripts[@]:1}"; do
+    # shellcheck disable=SC2016 # the stub's variable, not this script's
+    printf 'echo $$ >> "%s/pids"; exec sleep 60\n' "$d" >> "$d/$s"
+  done
+  started_at=$SECONDS
+  bash "$d/scripts/check-all.sh" > /dev/null 2>&1 &
+  runner=$!
+  for _ in $(seq 100); do [[ -e "$d/started" ]] && break; sleep 0.1; done
+  kill -TERM "$runner"
+  wait "$runner"; rc=$? took=$((SECONDS - started_at))
+  sleep 1
+  while read -r pid; do kill -0 "$pid" 2>/dev/null && alive+=("$pid"); done < <(cat "$d/pids" 2>/dev/null)
+  ((${#alive[@]})) && kill "${alive[@]}" 2>/dev/null
+  check "$name exits 143" test "$rc" -eq 143
+  check "$name had started a check" test -e "$d/started"
+  check "$name returns once a check that cleans up on TERM has done so" test -e "$d/cleaned"
+  check "$name: no check it started outlives it" test "${#alive[@]}" -eq 0
+  check "$name stops its checks rather than waiting for them to end" test "$took" -lt 30
+}
+stopped "a runner stopped by TERM" "$(repo stopped)"
+
+# A TERM that reaches a job after it started its check and before it holds the check's id is not
+# lost. A copy of the runner sleeps a second at that point of each job, so the TERM lands there.
+d="$(repo stopped-early)"
+sed 's|^    bash "\$ROOT/\$script" "\$@" > "\$out/\$i" 2>&1 &$|&\n    sleep 1|' "$RUNNER" > "$d/scripts/check-all.sh"
+check "a copy of the runner waits between starting a check and taking its id" \
+  test "$(grep -c '^    sleep 1$' "$d/scripts/check-all.sh")" -eq "$(($(grep -c '^    sleep 1$' "$RUNNER") + 1))"
+stopped "a runner stopped by TERM before a job holds its check's id" "$d"
 
 d="$(repo unknown)"
 expect_exit "an unknown argument exits 2" 2 "$d" --everything

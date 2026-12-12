@@ -164,8 +164,10 @@ if [[ -z "${CHECK_ALL_LOCK_HOLDER:-}" ]]; then
 fi
 
 # run <label> <script> [args...] — start one check, its output and exit code kept under $out. The
-# subshell passes a TERM on to the check and waits for it, so stop() returns once each has ended;
-# its trap stands before the check starts, so a TERM never finds the check without it.
+# subshell passes a TERM on to the check and waits for it, so stop() returns once each has ended.
+# Its trap stands before the check starts. A TERM that comes before the subshell holds the
+# check's process id, between the fork and '$!' included, is noted, and the subshell stops the
+# check as soon as it holds the id: an exit there would leave the check running, orphaned.
 run() {
   local label="$1" script="$2" i="${#labels[@]}"
   shift 2
@@ -178,10 +180,11 @@ run() {
   fi
   while ((running >= max_jobs)); do wait -n; running=$((running - 1)); done
   {
-    check="" start=$SECONDS
-    trap '[[ -n "$check" ]] && kill "$check" 2>/dev/null && wait "$check"; exit 143' TERM
+    check="" stopped=0 start=$SECONDS
+    trap 'stopped=1; [[ -z "$check" ]] || { kill "$check" 2>/dev/null; wait "$check"; exit 143; }' TERM
     bash "$ROOT/$script" "$@" > "$out/$i" 2>&1 &
     check=$!
+    if ((stopped)); then kill "$check" 2>/dev/null; wait "$check"; exit 143; fi
     wait "$check"
     echo $? > "$out/$i.rc"
     echo $((SECONDS - start)) > "$out/$i.s"
