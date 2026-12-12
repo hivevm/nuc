@@ -86,7 +86,26 @@ nobody chose is an alternative in the record.
 
 Run [`scripts/sensor-plain-rules.sh`](../../../scripts/sensor-plain-rules.sh) by itself and split
 each long sentence it names in the ADR. `--require` passes a long sentence, and after the
-acceptance only a superseding ADR shortens it. Do the same after each revision of the ADR.
+acceptance only a superseding ADR or a normalization shortens it. Do the same after each
+revision of the ADR.
+
+An ADR whose `Supersedes:` field names others is read for its own citations of them, before the
+submission and after each revision. `grep` reads the file before its first commit too:
+
+```bash
+grep -nE '(^|[^A-Za-z0-9-])(<old>|<old>...)([^A-Za-z0-9-]|$)' docs/adr/<successor>.md
+```
+
+The pattern takes an identifier only as a whole, so `<CAT>-a` does not match `<CAT>-a-b`. A hit
+may name an old ADR in the `Supersedes:` field or as history, such as the context of the decision.
+A hit that cites an old ADR as binding is rewritten, since a superseded ADR is no rule
+([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)). Before the submission it goes into the
+proposal's commits of ADRs only
+([NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)),
+and after the review into a revision
+([NUC-decisions-are-proposed-then-accepted §4](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
+Once the ADR is accepted, only a superseding ADR or a normalization changes its text
+([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
 Commit on a branch and hand the ADR to the human as
 [NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)
@@ -111,6 +130,14 @@ moves the citations to the successor:
    from a marker that already names the successor. It reads no file under `docs/adr/`, and an
    accepted ADR keeps its citations
    ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
+   In every other file, but a pinned one or one with a NUL byte, it moves each old identifier
+   that stands as a word, as `--check` prints. Two kinds of move are undone by hand after the
+   apply:
+   - A move in `docs/SPECIFICATION.md`: only a human lands a change there
+     ([NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md)). The hand-off
+     names each such citation.
+   - A move in a sentence that names the old ADR on purpose, as history: the sentence names the
+     old ADR again, and the successor beside it.
 3. **The width.** A longer successor may push a line past the width. Split such a line only
    within its comment or its paragraph, never into the line that follows it. Keep each marker on
    one line: the traceability check reads no marker split over two lines. Leave every other line
@@ -129,3 +156,29 @@ moves the citations to the successor:
    successor, or a split moved it off the marker's line, where the traceability check no longer
    reads it. Check each such file by hand before the commit. Its count of words, `wc -w`, may fall
    only by the identifiers the script dropped.
+5. **The citations left.** After the move, list every citation of an old ADR left in the tree,
+   with the pattern of section 4. `--untracked` reads the new files the script reads too:
+
+   ```bash
+   git grep --untracked -nE '(^|[^A-Za-z0-9-])(<old>|<old>...)([^A-Za-z0-9-]|$)'
+   ```
+
+   A hit of these kinds stays:
+   - A hit in the successor, whose text section 4 read.
+   - A hit in any other ADR, in an old ADR too. Of an old ADR, the change flips only the status
+     line, and a superseded ADR keeps its body until a normalization
+     ([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
+     A rejected ADR is no rule ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)), and nobody
+     rewrites an accepted one
+     ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
+     A proposed ADR binds the work that implements it
+     ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)), so the hand-off names a hit in one.
+   - A hit in any other file under `docs/adr/`, the index among them. The row of each old ADR
+     moves under *Superseded and rejected*
+     ([NUC-adrs-are-named-by-category §5](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
+   - A hit in a file the hooks' blob list pins, which the script skips: it is another
+     repository's file ([`scripts/lib/pin.sh`](../../../scripts/lib/pin.sh)).
+   - A hit step 2 restored, in `docs/SPECIFICATION.md` or in a sentence of history.
+
+   Any other hit is one the script did not move. It moves to the successor by hand, since a
+   superseded ADR is no rule ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)).
