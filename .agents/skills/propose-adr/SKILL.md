@@ -135,10 +135,12 @@ moves the citations to the successor:
    that stands as a word, as `--check` prints. Two kinds of move are undone by hand after the
    apply:
    - A move in `docs/SPECIFICATION.md`: only a human lands a change there
-     ([NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md)). The hand-off
-     names each such citation.
-   - A move in a sentence that names the old ADR on purpose, as history: the sentence names the
-     old ADR again, and the successor beside it.
+     ([NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md)). Once the old ADR
+     is superseded, the docs check fails on each such citation
+     ([NUC-adrs-are-named-by-category §6](../../../docs/adr/NUC-adrs-are-named-by-category.md)). The
+     hand-off hands each to the human, who moves it in the same acceptance.
+   - A move in a sentence that names the old ADR on purpose, as history: the line names the
+     old ADR again, and the successor beside it, which the docs check reads on that line.
 3. **The width.** A longer successor may push a line past the width. Split such a line only
    within its comment or its paragraph, never into the line that follows it. Keep each marker on
    one line: the traceability check fails on a marker that ends in a comma or `and` with a line of
@@ -180,7 +182,9 @@ moves the citations to the successor:
      ([NUC-adrs-are-named-by-category §5](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
    - A hit in a file the hooks' blob list pins, which the script skips: it is another
      repository's file ([`scripts/lib/pin.sh`](../../../scripts/lib/pin.sh)).
-   - A hit step 2 restored, in `docs/SPECIFICATION.md` or in a sentence of history.
+   - A hit in a sentence of history that step 2 restored, its successor on the same line.
 
    Any other hit is one the script did not move. It moves to the successor by hand, since a
    superseded ADR is no rule ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)).
+   A hit in `docs/SPECIFICATION.md` goes to the human, as step 2 says: the docs check fails on it
+   once the old ADR is superseded.
