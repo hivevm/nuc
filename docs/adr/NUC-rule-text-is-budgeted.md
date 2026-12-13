@@ -1,6 +1,6 @@
 # NUC-rule-text-is-budgeted: The template's rule text changes size only with its recorded baseline, and a clause a check decides states only its intent
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-13
 - **Deciders:** NUC maintainer
 - **Applies to:** `AGENTS.md`, `.agents/skills/`, the Decision and Enforcement of every `NUC-` ADR, `scripts/check-budget.sh` and its baseline `scripts/budget.txt`, and every clause a check decides
