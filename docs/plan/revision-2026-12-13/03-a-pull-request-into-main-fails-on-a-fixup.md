@@ -31,6 +31,9 @@ such as the base CI names, and how it stands in the three lists of
 `nuc` ([NUC-hooks-run-nuc](../../adr/NUC-hooks-run-nuc.md)); whether `nuc` refuses the same
 before a push to `main` is a question for `hivevm/nuc-tools`, which the hand-off names.
 
+The human decided on 2026-12-13 to build this check, as described here. It adds a check, so it
+ships with a minor (NUC-releases-are-semver-tags §3): v0.13.0, not yet cut.
+
 ## Acceptance criteria
 
 - [ ] Given a pull request into `main` whose commits since its base include a subject `fixup! x`,
