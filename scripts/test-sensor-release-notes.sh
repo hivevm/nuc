@@ -8,7 +8,8 @@
 # cases assert the field 'A derived project acts on' of each hand-off since the tag, a field that
 # says none, an empty field, a description with CRLF line ends, the pull request of a feat/ branch
 # whose inner merge lies off the first-parent line and is not read, a merge on main that is no
-# pull request, the tag of the highest version as the default, the option --since, and the exit
+# pull request, a branch that ends in a hand-off commit, whose field is read from git, the tag of
+# the highest version as the default, the option --since, and the exit
 # codes.
 #
 # Verifies: NUC-releases-are-semver-tags NUC-checks-are-bash
@@ -133,6 +134,24 @@ expect "a field that says none" "$d" 0 \
 expect "a description without the field says so" "$d" 0 \
   "  - #5 docs/five: its pull request description has no field 'A derived project acts on'."
 absent "a field after the hand-off's Doubts is not read on" "$d" "ADR: none."
+
+# A branch that ends in a hand-off commit: its field is read from that commit, not from the
+# description gh would answer with.
+h="$(repo handoff)"
+tag "$h" v0.1.0
+branch "$h" fix/six main
+g "$h" commit -q --allow-empty -m "docs(handoff): six" -m "$(handoff ' run the new check once.')" \
+  --trailer "Reviewed-tree: abc1234" --trailer "Reviewed-base: $(g "$h" merge-base HEAD main)"
+pr "$h" 6 fix/six "$(handoff ' the description, not read.')"
+expect "a hand-off commit's field is read from git" "$h" 0 \
+  "  - #6 fix/six, from its hand-off commit:
+      run the new check once."
+absent "the description of a branch with a hand-off commit is not read" "$h" "not read."
+branch "$h" fix/seven main
+g "$h" commit -q --allow-empty -m "docs(handoff): seven" --trailer "Reviewed-tree: abc1234"
+pr "$h" 7 fix/seven
+expect "a hand-off commit without the field says so" "$h" 0 \
+  "  - #7 fix/seven: its hand-off commit has no field 'A derived project acts on'."
 absent "a merge before the tag is not read" "$d" "#1 "
 
 # --since an older tag reads from there; a tag that does not exist exits 2.

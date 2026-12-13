@@ -247,14 +247,14 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    branch, `git merge --ff-only <branch>`, which moves it forward to the rebased commits. A
    rebase that stops on a conflict goes on, once resolved and staged, with
    `git rebase --continue`. The push of step 6 runs the checks. The branch's hand-off draft stays
-   under `.scratch/` of the main checkout for the description of step 6. The dispatching session
+   under `.scratch/` of the main checkout for the hand-off commit of step 5. The dispatching session
    copies a ticket's draft there as `.scratch/<spec>-<NN>-<slug>.md` before it removes the
    ticket's worktree, as the `work-tickets` skill says.
 3. Or test it in the pipelines first, so that they run what the local gate cannot, such as
    another platform or a service
    ([NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md)). Rebase it onto the `feat/`
    branch as in step 2, push both, and on the branch
-   `gh pr create --base feat/<topic> --body-file .scratch/<hand-off>.md`. Once it is green, move
+   `gh pr create --base feat/<topic> --fill`. Once it is green, move
    the `feat/` branch forward to it by `git merge --ff-only` as in step 2, and push it. GitHub
    marks the pull request merged only when its current head reaches the base. If the `feat/`
    branch moved since the pull request opened, rebase the branch onto it again, push it with
@@ -267,23 +267,21 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    that need no editor. A pull request still open against the `feat/` branch is rebased onto the
    rework.
 5. After a rework, review the whole branch at its head
-   ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)) and name that commit on the
-   `Reviewed at:` line of the pull request of step 6, which
-   [`review-binding.yml`](.github/workflows/review-binding.yml) reads on every push and edit.
-   A fold that keeps the base and the tree of the reviewed head needs no new review; the
-   hand-off names it on a `Folded from:` line, as section 5 of the
-   [`review`](.agents/skills/review/SKILL.md#5-after-the-review) skill says, with `origin/main`
-   as the `<base>` of its commands.
+   ([NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md)) and append its hand-off commit,
+   as section 5 of the [`review`](.agents/skills/review/SKILL.md#5-after-the-review) skill says.
+   [`review-binding.yml`](.github/workflows/review-binding.yml) reads it on every push. A fold
+   that keeps the base and the tree of the reviewed head keeps the hand-off commit at the head,
+   and needs no new review.
 6. Test it in the pipelines: `git push -u origin feat/<topic>`, then open a draft pull request,
-   `gh pr create --draft --base main --body-file .scratch/<hand-off>.md`, which runs them on every
+   `gh pr create --draft --base main --fill`, which runs them on every
    push against what the merge into `main` would produce. While the branch carries a fixup, the
    last step of its `sensors` job fails on each fixup
    ([`scripts/check-fixups.sh`](scripts/check-fixups.sh)), until the rebuild of step 7. Its
-   description is the hand-off of the whole branch: it gathers the summaries, the doubts, and what
-   a derived project acts on from the hand-off drafts of the branches it integrates, which step 2
-   keeps under `.scratch/`. A branch kept without a pull request, such as an experiment, runs them
-   by hand: `gh workflow run checks.yml --ref feat/<topic>`. A rework already pushed goes out with
-   `git push --force-with-lease`.
+   hand-off commit is the hand-off of the whole branch: it gathers the summaries, the doubts, and
+   what a derived project acts on from the hand-off drafts of the branches it integrates, which
+   step 2 keeps under `.scratch/`. A branch kept without a pull request, such as an experiment,
+   runs them by hand: `gh workflow run checks.yml --ref feat/<topic>`. A rework already pushed
+   goes out with `git push --force-with-lease`.
 7. Make the pull request ready. First rebuild the branch on `main` as one commit per topic:
    `git fetch origin`, then `git rebase -i --autosquash origin/main`, or a form without an editor
    that step 4 points at. A topic that changes ADRs carries them in a commit of ADRs only, before
@@ -317,8 +315,8 @@ Doubts, in the field "A derived project acts on".
 2. Once it has merged, run
    [`scripts/sensor-release-notes.sh`](scripts/sensor-release-notes.sh) on `main`, after
    `git fetch --tags origin`. It lists that field for each pull request merged into `main` since
-   the last tag `v*`, from its description, or from its merge message where `gh` cannot read the
-   description. `--since <tag>` names another tag.
+   the last tag `v*`, from its hand-off commit, else from its description, or from its merge
+   message where `gh` cannot read the description. `--since <tag>` names another tag.
 3. Write the notes from what changed and from that list. Where the release merges, splits, or
    removes a `NUC-` ADR, the notes carry the map from each old identifier and clause to its new
    home ([NUC-releases-are-semver-tags §7](docs/adr/NUC-releases-are-semver-tags.md)). Where the

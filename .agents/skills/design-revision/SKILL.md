@@ -133,9 +133,9 @@ file gained and lost (`git diff --stat`), so the growth of the rule set is seen 
 
 Read what the work in scope cost. Four sources hold it:
 
-- the `Measures:` line of each pull request's hand-off, in the form of
-  [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md): the seconds
-  of the checks and the rounds of review. A `feat/` branch's line gathers its tickets';
+- the `Measures:` line of each branch's hand-off commit, in the form of
+  [`handoff.md`](../review/handoff.md): the seconds of the checks and the rounds of review. A
+  `feat/` branch's line gathers its tickets';
 - [`scripts/sensor-work-measures.sh`](../../../scripts/sensor-work-measures.sh): the hours from
   each branch's first commit to its merge, and the rounds of review. It reads GitHub, so it runs
   on the human's instruction ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md));
