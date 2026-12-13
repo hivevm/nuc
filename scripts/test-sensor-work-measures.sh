@@ -108,6 +108,12 @@ merged "$d" 8 fix/four "2026-11-08T08:00:00Z" "2026-11-08T12:00:00Z"
 expect "a pull request gh cannot read keeps its time" "$d" 0 \
   "  - #8 fix/four: 4 h from its first commit to its merge, rounds of review not read"
 
+# The Measures line in the template's form, without tokens, reads its rounds alike.
+merged "$d" 9 docs/five "2026-11-09T08:00:00Z" "2026-11-09T10:00:00Z"
+printf -- '- Measures: checks 31 s | review rounds 3\n' > "$d/fix/pr-9"
+expect "a Measures line without tokens reads its rounds" "$d" 0 \
+  "  - #9 docs/five: 2 h from its first commit to its merge, 3 rounds of review"
+
 # Only the ten newest merges are read; the eleventh, the oldest, is counted and not listed.
 d3="$(repo many)"
 for n in 1 2 3 4 5 6 7 8 9 10 11; do

@@ -173,11 +173,11 @@ The collector runs on the host, outside the container, which starts no container
 `host.docker.internal`. The collector listens on that interface. The event
 `claude_code.api_request` carries the tokens of each call.
 
-The tokens of a hand-off's `Measures:` line come from there, or from `nuc measure`, run on the
-branch of the hand-off ([its documentation](https://github.com/hivevm/nuc-tools#commands)). It
-reads the transcripts of Claude Code that the working tree's sessions left, and prints
-`tokens <n>`. The steps that write a hand-off name it: `work-tickets` for a ticket and for a
-`feat/` branch, and `review` for the rounds of a review.
+`nuc measure`, run on a branch, reads the tokens from the transcripts of Claude Code that the
+working tree's sessions left, and prints `tokens <n>`
+([its documentation](https://github.com/hivevm/nuc-tools#commands)). It counts every session of
+the working tree, subagents included, so its figure does not tell one change's sessions apart. A
+hand-off's `Measures:` line carries no tokens.
 
 ## Git hooks
 

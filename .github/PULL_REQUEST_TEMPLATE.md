@@ -34,8 +34,7 @@
 - Checks:
 - Demo:
 - Measures:  <!-- what the work cost, in this fixed form, so a reader can collect it:
-     'tokens <n> | checks <n> s | review rounds <n>'. Tokens are those the sessions read and
-     wrote, as the harness reports them; checks are the seconds of the last full run of
+     'checks <n> s | review rounds <n>'. Checks are the seconds of the last full run of
      scripts/check-all.sh; review rounds count the reviews of the change, the first and each that
      saw the fixes of another, as the Review section records them. A value nothing measured
      stands as '-'. -->

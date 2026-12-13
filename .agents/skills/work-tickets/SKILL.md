@@ -112,15 +112,8 @@ The rest of this skill holds as written.
    the pull request's description; on a `feat/` branch, the description of that branch's pull
    request gathers it. A ticket whose spec has no ticket file left hands that spec to
    [`design-revision`](../design-revision/SKILL.md).
-   - Before the hand-off goes out, `nuc measure` fills the tokens of its `Measures:` line, where
-     the harness is one it reads
-     ([Measuring a session](../../../CONTRIBUTING.md#measuring-a-session)).
-   - For a ticket, the session runs it on the ticket's branch in the worktree. Where the review
-     ran in another directory, it runs `nuc measure --transcripts <dir>` for that one too and adds
-     the two figures.
-   - For the pull request of a `feat/` branch, the session adds the tokens of the hand-offs the
-     branch gathered to those `nuc measure` reports for the `feat/` branch itself.
-   - A value nothing measured stands as `-`.
+   - Before the hand-off goes out, the session fills its `Measures:` line in the form of the pull
+     request template.
    - Then [`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh)
      `--hand-off <draft>` lists each heading and field of the pull request template the hand-off
      lacks, as section 5 of [`review`](../review/SKILL.md) says. The session fills each before it

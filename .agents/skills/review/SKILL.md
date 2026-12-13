@@ -180,6 +180,4 @@ a line of its own, so a field named in prose, as a commit body gathered into the
 name it, does not count. The sensor reads no field's value: the session writes the reviewed
 commit on the `Reviewed at:` line itself, and the sensor refuses the line without it.
 
-The `Measures:` line of the hand-off counts this review among its review rounds. Its tokens
-include the reviewer's session: the implementer runs `nuc measure` after the last round, where the
-harness is one it reads ([Measuring a session](../../../CONTRIBUTING.md#measuring-a-session)).
+The `Measures:` line of the hand-off counts this review among its review rounds.
