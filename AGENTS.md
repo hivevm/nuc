@@ -39,18 +39,15 @@ Before any non-trivial work, the agent must read the decisions that bind it. Of 
 read only what the work needs.
 
 1. **The ADRs.** The agent must run
-   [`scripts/sensor-binding-adrs.sh`](scripts/sensor-binding-adrs.sh) `--sections`. While nothing
-   has changed yet, it must name each path the work will touch with a `--path`.
-   - The sensor prints the `NUC-` ADRs like any other. It reads each *Applies to* from the ADR
-     file, not from the index [`docs/adr/README.md`](docs/adr/README.md).
+   [`scripts/sensor-binding-adrs.sh`](scripts/sensor-binding-adrs.sh) `--sections`, with a
+   `--path` for each path the work will touch while nothing has changed yet. It must read what
+   the sensor prints and match the prose it lists against the work by hand.
    - Accepted ADRs are binding
      ([NUC-decisions-are-proposed-then-accepted §5](docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
-   - The agent must match each *Applies to* written in prose against the work by hand. Of each ADR
-     that binds the work, it must read the header, *Decision*, and *Enforcement*.
+     A `proposed` ADR binds the work that implements it. Rejected and superseded ADRs explain
+     *why*. They are not rules.
    - The agent must read the rest of an ADR when the change questions, revises, or supersedes it.
      It must read the mechanics of the index when the change writes one.
-   - A `proposed` ADR binds the work that implements it. Rejected and superseded ADRs explain
-     *why*. They are not rules.
 2. **The specification.** [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) holds the problem,
    the goals, and the success criteria, in the vocabulary of the
    [glossary](docs/GLOSSARY.md). The agent must read it when the work serves or moves a goal

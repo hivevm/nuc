@@ -10,9 +10,10 @@
 # modules under the directory of its name, a Rust library root and a file of another kind do not.
 # Paths named with --path stand in for a change, and --sections prints the header, Decision, and
 # Enforcement of each ADR listed, and nothing else of it, under a banner that names the sections
-# ADR_RULE_SECTIONS lists, and the Applies to of each other ADR in force whose Applies to is
-# prose, read from the ADR files and never from the index, also where the prose comes before a
-# list longer than a pipe holds. A 'NUC-' ADR of the base binds like any other, read from its file.
+# ADR_RULE_SECTIONS lists, and of each other ADR in force the items of its Applies to that no
+# path in the tree decides, a glob kept, read from the ADR files and never from the index, also
+# where the prose comes before a list longer than a pipe holds. A 'NUC-' ADR of the base binds
+# like any other, read from its file.
 # A change inside one numbered check binds the ADRs that name that check, any other line every ADR
 # that names the file; the numbers the checks of scripts/check-docs.sh carry are its header items.
 #
@@ -248,14 +249,41 @@ d="$(repo sections)"
 } >> "$d/docs/adr/$(adr_id 1).md"
 # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
 adr "$d" 0005 "🟢 accepted" '`tools/`, `lib/x.sh`, and `Makefile`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0008 "🟢 accepted" 'the tests `t/*.sh`, the rule `x/y` of `README.md`, and every hook'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0009 "🟢 accepted" '`src/app.sh` and every hook that calls it'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0010 "🟢 accepted" '`src/`, *every hook*, and the CI'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0011 "🟢 accepted" '`gen/x.sh` or `gen/y.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0012 "🟢 accepted" 'every hook, and `nuc` or a binary in its place, and `Verifies:` and its marker'
 nuc=NUC
 printf '# %s: Base\n\n- **Status:** 🟡 proposed\n- **Applies to:** every ADR\n' "$nuc-base-rule" \
   > "$d/docs/adr/$nuc-base-rule.md"
 printf '# ADRs\n\n## Mechanics\n\nHow the record is kept.\n\n### Binding\n\n| [ZZZ-gone-row](ZZZ-gone-row.md) | Gone | a row only |\n' \
   > "$d/docs/adr/README.md"
 base "$d"
-expect_with 0 "--sections prints the Applies to of an ADR in force with prose" "$d" \
-  "- $(adr_id 3): the code under" --sections --path README.md
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+expect_with 0 "--sections prints the prose of an ADR in force whose Applies to no path decides" "$d" \
+  "- $(adr_id 3): "'the `pull request` template' --sections --path README.md
+lacks_with "--sections leaves out a prose item whose path the tree has" "$d" "the code under" \
+  --sections --path README.md
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+expect_with 0 "--sections keeps a glob and drops a rule of a file the tree has" "$d" \
+  "- $(adr_id 8): "'the tests `t/*.sh`, and every hook' --sections --path NOTES.txt
+expect_with 0 "--sections keeps the prose beside a path, split at and" "$d" \
+  "- $(adr_id 9): every hook that calls it" --sections --path NOTES.txt
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+expect_with 0 "--sections splits a path from an item in asterisks" "$d" \
+  "- $(adr_id 10): "'*every hook*, and the CI' --sections --path NOTES.txt
+lacks_with "--sections leaves out paths alone joined by or" "$d" "- $(adr_id 11):" \
+  --sections --path NOTES.txt
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+expect_with 0 "--sections splits at and or or only beside a path of the tree" "$d" \
+  "- $(adr_id 12): "'every hook, and `nuc` or a binary in its place, and `Verifies:` and its marker' \
+  --sections --path NOTES.txt
 lacks_with "--sections leaves out an ADR it lists" "$d" "- $(adr_id 1):" --sections --path README.md
 lacks_with "--sections leaves out an ADR whose Applies to is paths alone" "$d" "- $(adr_id 5):" \
   --sections --path README.md
@@ -279,8 +307,9 @@ mv "$d/docs/adr" "$d/adr.away"
 expect_with 0 "--sections says so when it finds no ADR in force" "$d" "No ADR in force found in docs/adr/" \
   --sections --path README.md
 mv "$d/adr.away" "$d/docs/adr"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
 expect_with 0 "--sections prints the ADRs with prose when nothing changed" "$d" \
-  "- $(adr_id 1): the plan under" --sections base
+  "- $(adr_id 3): "'the `pull request` template' --sections base
 
 # An Applies to whose prose comes before a list longer than a pipe holds: a grep that exits at
 # the prose before the list is written cuts the writer off, and the ADR goes unlisted. Each pad
