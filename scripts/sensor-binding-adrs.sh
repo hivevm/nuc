@@ -125,21 +125,24 @@ adr_list() {
 # drops — the drops of the header's second paragraph: each path of a predecessor's Applies to that
 # a proposed successor names neither itself nor by a directory above it.
 drops() {
-  local file text ids id p o applies own=() named_by out=()
+  local file text id p o applies own=() named_by out=()
+  local -A cited=()
+  # The categories of the index as the change has it, which adr_refs reads identifiers by.
+  adr_categories <(show docs/adr/README.md 2>/dev/null)
   while IFS= read -r file; do
     [[ -n "$file" ]] || continue
     text="$(show "$file")"
     [[ "$(adr_field_line - Status <<< "$text")" == *"🟡"* ]] || continue
-    # Each identifier of the field and its continuation lines, which wrap at the line width,
-    # whether linked, bare, or the target of a link of other text.
-    ids="$(awk '/^## / { exit } /^- [*][*]Supersedes:[*][*]/ { s = 1; sub(/^[^:]*:[*][*]/, ""); print; next }
-      s && /^[[:space:]]+[^[:space:]]/ { print; next } { s = 0 }' <<< "$text" \
-      | grep -oE "(^|[^A-Za-z0-9_-])$ADR_ID_RE" | grep -oE "$ADR_ID_RE" | awk '!seen[$0]++')"
-    [[ -n "$ids" ]] || continue
+    # Each identifier of the field and its continuation lines, read as every script reads it.
+    adr_refs "$(adr_field_block - Supersedes <<< "$text")"
+    ((${#REFS[@]})) || continue
     own=()
     while IFS=$'\t' read -r p _; do own+=("$p"); done \
       < <(adr_rule_paths "$(adr_field_line - 'Applies to' <<< "$text")")
-    for id in $ids; do
+    cited=()
+    for id in "${REFS[@]}"; do
+      [[ -v cited["$id"] ]] && continue
+      cited["$id"]=1
       applies="$(show "docs/adr/$id.md" 2>/dev/null | adr_field_line - 'Applies to')"
       while IFS=$'\t' read -r p _; do
         [[ -n "$p" ]] || continue
@@ -162,13 +165,13 @@ drops() {
 # grep, so that each ADR is not read twice.
 successors() {
   if ((worktree)); then
-    adr_list | xargs -r grep -lE '^- [*][*]Supersedes:[*][*]' 2>/dev/null
+    adr_list | xargs -r grep -lE "${ADR_ITEM_RE}Supersedes:[*][*]" 2>/dev/null
   else
     local line
     while IFS= read -r line; do
       line="${line#"$head":}"
       [[ "$line" =~ ^docs/adr/$ADR_FILE_RE$ ]] && printf '%s\n' "$line"
-    done < <(git grep -lE '^- [*][*]Supersedes:[*][*]' "$head" -- docs/adr/)
+    done < <(git grep -lE "${ADR_ITEM_RE}Supersedes:[*][*]" "$head" -- docs/adr/)
   fi
 }
 
