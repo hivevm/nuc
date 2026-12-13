@@ -19,6 +19,12 @@
 # where the ADR governs a part of it. It reports and never fails, so that the implementing
 # session and the reviewer of AGENTS.md section 5 start from the same list.
 #
+# Whatever paths the run asks about, it also lists, of each proposed ADR with a Supersedes field,
+# each path of a predecessor's Applies to that the ADR does not name, itself or by a directory
+# above it: the reviewer judges each drop. An accepted ADR's drops were judged at its proposal.
+# The field names a predecessor linked, bare, or as the target of a link of other text. Paths are
+# compared, not the rule keys before them.
+#
 # Pure bash + git. Usage:
 #     scripts/sensor-binding-adrs.sh [--root <dir>] [--sections]
 #                                    {[--path <path>]... | [base [head]]}
@@ -116,9 +122,60 @@ adr_list() {
   fi
 }
 
-# finish — print what --sections asks for, and end. Reads 'files', the ADRs listed.
+# drops — the drops of the header's second paragraph: each path of a predecessor's Applies to that
+# a proposed successor names neither itself nor by a directory above it.
+drops() {
+  local file text ids id p o applies own=() named_by out=()
+  while IFS= read -r file; do
+    [[ -n "$file" ]] || continue
+    text="$(show "$file")"
+    [[ "$(adr_field_line - Status <<< "$text")" == *"🟡"* ]] || continue
+    # Each identifier of the field and its continuation lines, which wrap at the line width,
+    # whether linked, bare, or the target of a link of other text.
+    ids="$(awk '/^## / { exit } /^- [*][*]Supersedes:[*][*]/ { s = 1; sub(/^[^:]*:[*][*]/, ""); print; next }
+      s && /^[[:space:]]+[^[:space:]]/ { print; next } { s = 0 }' <<< "$text" \
+      | grep -oE "(^|[^A-Za-z0-9_-])$ADR_ID_RE" | grep -oE "$ADR_ID_RE" | awk '!seen[$0]++')"
+    [[ -n "$ids" ]] || continue
+    own=()
+    while IFS=$'\t' read -r p _; do own+=("$p"); done \
+      < <(adr_rule_paths "$(adr_field_line - 'Applies to' <<< "$text")")
+    for id in $ids; do
+      applies="$(show "docs/adr/$id.md" 2>/dev/null | adr_field_line - 'Applies to')"
+      while IFS=$'\t' read -r p _; do
+        [[ -n "$p" ]] || continue
+        named_by=0
+        for o in "${own[@]}"; do [[ "$p" == "$o" || "$p" == "$o/"* ]] && named_by=1; done
+        ((named_by)) && continue
+        # The path as the predecessor writes it, a directory with its slash.
+        [[ "$applies" == *"\`$p/\`"* ]] && p+=/
+        out+=("$p — in the Applies to of $id, not of its successor $(adr_id "$file")")
+      done < <(adr_rule_paths "$applies")
+    done
+  done < <(successors)
+  ((${#out[@]})) || return 0
+  echo
+  echo "Paths a proposed ADR drops from the Applies to of an ADR it supersedes; judge each drop:"
+  printf '  - %s\n' "${out[@]}"
+}
+
+# successors — the ADR files as the change has them that carry a Supersedes field, found by one
+# grep, so that each ADR is not read twice.
+successors() {
+  if ((worktree)); then
+    adr_list | xargs -r grep -lE '^- [*][*]Supersedes:[*][*]' 2>/dev/null
+  else
+    local line
+    while IFS= read -r line; do
+      line="${line#"$head":}"
+      [[ "$line" =~ ^docs/adr/$ADR_FILE_RE$ ]] && printf '%s\n' "$line"
+    done < <(git grep -lE '^- [*][*]Supersedes:[*][*]' "$head" -- docs/adr/)
+  fi
+}
+
+# finish — print the drops and what --sections asks for, and end. Reads 'files', the ADRs listed.
 files=()
 finish() {
+  drops
   if ((sections)); then
     local file text listed=" " applies status rows=0 prose=() parts part banner="the header"
     # The banner of an ADR names what is printed of it: its header and ADR_RULE_SECTIONS.

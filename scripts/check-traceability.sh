@@ -11,7 +11,9 @@
 #      '## Enforcement' section carries a paragraph starting '**Not mechanically decidable:**'
 #      followed by a reason is exempt.
 #   3. Citations: every marker names an identifier that exists, and no ADR that is ⚪ superseded
-#      or 🔴 rejected.
+#      or 🔴 rejected. A marker stands on one line: one that ends in a comma or 'and', with a
+#      line of identifiers only after it, with or without a comment mark, fails as split, since
+#      that line cites nothing.
 #   4. Sensor self-tests: every scripts/sensor-<name>.sh has its self-test
 #      scripts/test-sensor-<name>.sh, and that self-test carries a marker citing the ADR that
 #      decides the checks (NUC-checks-are-bash §4), whichever else it cites.
@@ -20,8 +22,8 @@
 # does not fail — nothing in the specification marks the state, so meeting a goal touches the
 # tests, not the constitution.
 #
-# A marker is the word 'Verifies', a colon, and one or more identifiers separated by spaces or
-# commas: an ADR's, such as NUC-base-is-fixed, G-1, or Q-2. A
+# A marker is the word 'Verifies', a colon, and one or more identifiers separated by spaces,
+# commas, or 'and': an ADR's, such as NUC-base-is-fixed, G-1, or Q-2. A
 # word of another form fails. Markers count in any file git does not ignore that is not Markdown,
 # which is excluded so that the specification and the ADRs can describe markers without being
 # counted as one.
@@ -59,6 +61,15 @@ ID_RE="$ADR_ID_RE"
 # The ADR that decides the checks, which each self-test of a sensor cites: a NUC- identifier no
 # normalization moves (NUC-decisions-are-proposed-then-accepted §8).
 CHECKS_ADR="NUC-checks-are-bash"
+# The identifiers of a marker, separated by spaces, commas, or 'and'.
+IDS_RE="($ID_RE)(([[:space:],]+|[[:space:]]+and[[:space:]]+)($ID_RE))*"
+# What may close a comment after a marker or its continuation: C, HTML, OCaml, Haskell, Lua, Python.
+TRAIL_RE='[[:space:]]*(\*/|-->|\*\)|-\}|\]\]|"""|'"'''"')?[[:space:]]*$'
+# The rest of a marker after its colon, ending in a comma or 'and' (item 3).
+SPLIT_RE="^[[:space:]]*$IDS_RE([[:space:]]*,|[[:space:]]+and)$TRAIL_RE"
+# A line of identifiers only, behind a comment mark or none: what continues a split marker.
+LEAD_RE='(#+|//+!?|--+(\[\[)?|;+|/?\*+|%+|!+|'"'"'+|\(\*|<!--|\{-)'
+CONTINUED_RE="^[[:space:]]*(${LEAD_RE}[[:space:]]*)?${IDS_RE}[[:space:],]*$TRAIL_RE"
 
 
 # ---------------------------------------------------------------------------------------------
@@ -140,7 +151,14 @@ while IFS= read -r -d '' rel; do
 
   while IFS= read -r hit; do
     lineno="${hit%%:*}"
-    mapfile -t ids < <(grep -oE "Verifies:[[:space:]]*($ID_RE)([[:space:],]+($ID_RE))*" <<< "${hit#*:}" \
+    if [[ "${hit#*Verifies:}" =~ $SPLIT_RE ]]; then
+      next="$(sed -n "$((lineno + 1))p" "$f")"
+      next="${next%$'\r'}"
+      if [[ "$next" =~ $CONTINUED_RE ]]; then
+        add_error "$rel:$lineno: a marker split over two lines, whose next line's identifiers it does not cite — write the marker on one line (NUC-decisions-cite-tests §2) [traceability/citations:split]"
+      fi
+    fi
+    mapfile -t ids < <(grep -oE "Verifies:[[:space:]]*$IDS_RE" <<< "${hit#*:}" \
                        | sed -E 's/^Verifies:[[:space:]]*//' | grep -oE "$ID_RE")
     for id in "${ids[@]}"; do
       cited+=("$id")

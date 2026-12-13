@@ -60,8 +60,9 @@ through merged pull requests.
    - Before its pull request into `main`, the `feat/` branch is rebuilt on `main` as one commit per
      topic. A topic that changes ADRs carries them in a commit of ADRs only, before its code. Each
      topic's message names the work it folds.
-   - The description of that pull request is the hand-off of the whole branch, with a review of
-     the whole branch at its head.
+   - The description of that pull request is the hand-off of the whole branch. It carries a review
+     of the whole branch at its head or, after a fold, the review of the folded head, as
+     [`AGENTS.md` §5](../../AGENTS.md#5-quality-bar--definition-of-done) says.
    - Until the `feat/` branch merges into `main`, the human may rework and push all of it again.
 6. **Hooks.** The git hooks under `.githooks/` must enforce each rule of this ADR that a file
    decides.

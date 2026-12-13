@@ -274,6 +274,14 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)) and name that commit on the
    `Reviewed at:` line of the pull request of step 6, which
    [`review-binding.yml`](.github/workflows/review-binding.yml) reads on every push and edit.
+   A fold that keeps the base and the tree of the reviewed head needs no new review. The reviewed
+   head is the commit on the `Reviewed at:` line, not the head with the fixups after it. Before
+   the fold, note it, `git rev-parse <reviewed head>^{tree}`, and
+   `git merge-base <reviewed head> origin/main`. After it, move `Reviewed at:` to the new head,
+   and write the three on a list item `- Folded from: <reviewed head>, tree <tree>, base <base>`
+   right below it. Without its mark, the line would continue the item above it and go unread.
+   Beside it, add the output of `git range-diff <base>..<reviewed head> <base>..<new head>`, run
+   before the push.
 6. Test it in the pipelines: `git push -u origin feat/<topic>`, then open a draft pull request,
    `gh pr create --draft --base main --body-file .scratch/<hand-off>.md`, which runs them on every
    push against what the merge into `main` would produce. Its description is the hand-off of the
@@ -285,12 +293,18 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
 7. Make the pull request ready. First rebuild the branch on `main` as one commit per topic:
    `git fetch origin`, then `git rebase -i --autosquash origin/main`, or a form of step 4 without
    an editor. A topic that changes ADRs carries them in a commit of ADRs only, before its code.
-   Each topic's message names the work it folds, such as the tickets and the reviewed branches.
+   Each topic's message names the work it folds, such as the reviewed branches and the tickets,
+   as `ticket 03 of <spec>` or `tickets 01 and 02 of <spec>`: the revision count reads that form
+   ([NUC-design-is-revised §4](docs/adr/NUC-design-is-revised.md)).
    [`scripts/ready-for-main.sh`](scripts/ready-for-main.sh) then refuses a fixup the rework left,
    and rebases the branch onto the remote's `main` where it lacks it. The rebuild is a rework, so
-   the review of step 5 follows; then the push the script names, and `gh pr ready`. What `main`
-   gains later is taken up by the script again, and the review of step 5 follows it again. Never
-   take `main` up by GitHub's "Update branch", which writes a merge into the branch.
+   the review of step 5 follows. Only a rebuild that is a fold takes its fold line instead: it
+   joins commits or rewords their messages, and keeps the base and the tree
+   ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)). A rebuild that reorders
+   commits or splits them, such as into a commit of ADRs, needs the review of step 5. Then
+   run the push the script names, and `gh pr ready`. What `main` gains later is taken up by the
+   script again, and the review of step 5 follows it again: a new base is no fold. Never take
+   `main` up by GitHub's "Update branch", which writes a merge into the branch.
 8. Once the pull request into `main` has merged as a merge commit, take it up and drop the branch:
    on it, [`scripts/drop-merged-branch.sh`](scripts/drop-merged-branch.sh) refuses a branch
    `origin/main` lacks, takes up the remote's `main`, and deletes the local branch; then the

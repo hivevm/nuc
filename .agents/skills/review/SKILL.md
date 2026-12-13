@@ -36,8 +36,8 @@ The reviewer runs in a context that did not write the change and is handed only:
   [`scripts/check-all.sh`](../../../scripts/check-all.sh) `--verbose`, whose tests-kept sensor
   lists the test files deleted and the skip markers added since the base;
 - the report of [`scripts/sensor-plain-rules.sh`](../../../scripts/sensor-plain-rules.sh) on the
-  change's commits, run by itself: `check-all.sh` passes a long sentence, and its report stands
-  among a long output;
+  change's commits, run by itself: `check-all.sh` passes a long sentence outside a proposed
+  project ADR, and its report stands among a long output;
 - for a normalization, its map and its clause table, and the record at the base commit
   ([NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
@@ -64,7 +64,8 @@ A second review that sees the fixes is handed two things: the commits after the 
 review saw, and the findings they answer. It judges those. Where the agent can continue a
 session, it continues the first review's, which has read the change already and wrote none of
 the fixes. A later change gets a review session of its own. After a rework, the review is of the
-whole branch at its head ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)).
+whole branch at its head ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)),
+except after a fold that keeps the base and the tree of the reviewed head, which needs none.
 
 ## 2. Report on two axes, kept apart
 
@@ -85,8 +86,9 @@ not met, or met by a test that does not decide it. Scope the task did not ask fo
    is a finding here.
 4. Of each statement the change adds to the rules, whether it is one sentence
    ([`AGENTS.md` §4](../../../AGENTS.md#4-working-style)). Each sentence the plain-rules report
-   names on a line the change adds to a project ADR is a lesser finding. A `proposed` ADR can
-   still be revised. After its acceptance, only a superseding ADR shortens the sentence.
+   names on a line the change adds to a proposed project ADR fails `check-all.sh` and must be
+   split. In an accepted project ADR it is a lesser finding: only a superseding ADR or a
+   normalization shortens it.
 5. Last, the *Doubts*, in their four fields:
    - each point under *Disagreed*, checked against its evidence;
    - each point under *Unsure*, settled or left to the human by name;
@@ -158,23 +160,24 @@ The hand-off records in its *Review* section:
 The fixes come after that commit.
 [`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh) lists them for
 the human who decides the merge, unless a second review sees them first and the line moves.
-After a rework, the pull request's description carries that line.
+After a rework, the pull request's description carries that line. After a fold that keeps the base
+and the tree of the reviewed head, the line moves to the new head, and a list item right below it,
+`- Folded from: <reviewed head>, tree <its tree>, base <its merge base>`, names what the review
+saw. Without its mark, the line would continue the item above it and go unread. Before the fold,
+`git rev-parse <reviewed head>^{tree}` and `git merge-base <reviewed head> <base>` give the tree
+and the base. Beside it stands the output of
+`git range-diff <base>..<reviewed head> <base>..<new head>`, run before the push. The sensor holds
+the tree and the base against the new head and lists the change as unreviewed where either
+differs. A fixup made after the review changes the tree, so a fold of it is no fold here: it
+takes a review that sees the fixups first.
 
 Before the hand-off goes out, it holds each heading and each field of
 [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md), the four of
-*Doubts* and `Reviewed at:` among them. This loop prints each one the draft lacks:
-
-```bash
-grep -oE '^(## .*|- [A-Za-z. ]+:)' .github/PULL_REQUEST_TEMPLATE.md |
-  while read -r f; do
-    grep -qE -- "^[[:space:]]*([-*][[:space:]]+)?${f#- }" <hand-off> || echo "missing: $f"
-  done
-```
-
-It takes a field only at the start of a line, with or without its list mark, as
-[`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh) takes
-`Reviewed at:`. So a field named in prose, as a commit body gathered into the hand-off may name
-it, does not count. The loop does not read a field's value: the session writes the reviewed
+*Doubts* and `Reviewed at:` among them.
+[`scripts/sensor-review-binding.sh --hand-off <draft>`](../../../scripts/sensor-review-binding.sh)
+lists each one the draft lacks, read off the template, and fails nothing. A field counts only on
+a line of its own, so a field named in prose, as a commit body gathered into the hand-off may
+name it, does not count. The sensor reads no field's value: the session writes the reviewed
 commit on the `Reviewed at:` line itself, and the sensor refuses the line without it.
 
 The `Measures:` line of the hand-off counts this review among its review rounds. Its tokens

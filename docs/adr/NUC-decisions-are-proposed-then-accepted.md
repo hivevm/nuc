@@ -127,7 +127,9 @@ These scripts fail nothing:
   change touches or the session names (clause 5). Where an *Applies to* names checks of a file by
   number, it lists that ADR only for a change inside one of those checks. A change it cannot
   attribute to a check lists every ADR that names the file. With `--sections` it prints the parts a
-  session reads. Its self-test cites this ADR.
+  session reads. For each proposed ADR with `Supersedes:`, it lists each path of a predecessor's
+  *Applies to* that the successor does not name. The reviewer judges each drop. Its self-test cites
+  this ADR.
 
 **Not mechanically decidable:** the review judges these (clauses 1 to 4, 8):
 

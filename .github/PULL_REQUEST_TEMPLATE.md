@@ -80,6 +80,9 @@
      its findings on the two axes (does it do what was asked, does it meet the bar), and what
      was fixed. The commit the review saw, by hash: scripts/sensor-review-binding.sh lists what
      landed after it. In the description of a feat/ branch's pull request, the review of the whole
-     branch at its head, which covers every commit it carries. -->
+     branch at its head, which covers every commit it carries. After a fold that keeps the base and
+     the tree of the reviewed head, 'Reviewed at:' moves to the new head. A list item right below
+     it, '- Folded from: <reviewed head>, tree <its tree>, base <its merge base>', names what the
+     review saw, beside the range-diff of the fold; the sensor holds the tree and the base. -->
 
 - Reviewed at:

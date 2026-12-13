@@ -187,8 +187,10 @@ an ADR and to `AGENTS.md`, a renamed file by the lines its rename changes:
   or *ideally*, and each word an _Avoid:_ list names. It reports each sentence over 25 words and
   each item of an _Avoid:_ list it cannot read.
 - With `--require`, it is the check of this clause and that rule. It fails on a soft modal verb
-  and on a word an _Avoid:_ list names, on such a line of a project ADR. On a line of a `NUC-` ADR
-  or of `AGENTS.md`, which a take-up replaces as the release has them, it only reports them.
+  and on a word an _Avoid:_ list names, on such a line of a project ADR. It fails on a sentence
+  over 25 words on such a line of a proposed project ADR, which can still be revised. Only a
+  successor shortens an accepted one. On a line of a `NUC-` ADR or of `AGENTS.md`, which a take-up
+  replaces as the release has them, it only reports them.
 - `scripts/check-all.sh` and the `checks.yml` workflow run it with `--require`.
 
 The rule `docs/project-layout` of `scripts/check-docs.sh` holds the Project Layout of

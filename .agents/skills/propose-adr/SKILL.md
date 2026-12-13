@@ -75,9 +75,10 @@ nobody chose is an alternative in the record.
    status line: the human flips it when accepting this one
    ([mechanics](../../../docs/adr/README.md#mechanics)).
    - Compare the *Applies to* of each old ADR with this one's. A path the old one names and this
-     one drops stops binding once the old one is superseded.
+     one drops stops binding once the old one is superseded, since
      [`scripts/sensor-binding-adrs.sh`](../../../scripts/sensor-binding-adrs.sh) reads only the
-     *Applies to* of the ADRs in force.
+     *Applies to* of the ADRs in force. While this one is proposed, the sensor lists each such
+     path on every run.
    - Keep each path the *Decision* still binds. Name each path this one drops in the hand-off,
      with the reason.
 8. Run [`scripts/check-docs.sh`](../../../scripts/check-docs.sh).
@@ -85,9 +86,9 @@ nobody chose is an alternative in the record.
 ## 4. Submit
 
 Run [`scripts/sensor-plain-rules.sh`](../../../scripts/sensor-plain-rules.sh) by itself and split
-each long sentence it names in the ADR. `--require` passes a long sentence, and after the
-acceptance only a superseding ADR or a normalization shortens it. Do the same after each
-revision of the ADR.
+each long sentence it names in the ADR. `--require`, which `check-all.sh` runs, fails on a long
+sentence while the ADR is proposed; after the acceptance only a superseding ADR or a
+normalization shortens it. Do the same after each revision of the ADR.
 
 An ADR whose `Supersedes:` field names others is read for its own citations of them, before the
 submission and after each revision. `grep` reads the file before its first commit too:
@@ -134,14 +135,16 @@ moves the citations to the successor:
    that stands as a word, as `--check` prints. Two kinds of move are undone by hand after the
    apply:
    - A move in `docs/SPECIFICATION.md`: only a human lands a change there
-     ([NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md)). The hand-off
-     names each such citation.
-   - A move in a sentence that names the old ADR on purpose, as history: the sentence names the
-     old ADR again, and the successor beside it.
+     ([NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md)). Once the old ADR
+     is superseded, the docs check fails on each such citation
+     ([NUC-adrs-are-named-by-category §6](../../../docs/adr/NUC-adrs-are-named-by-category.md)). The
+     hand-off hands each to the human, who moves it in the same acceptance.
+   - A move in a sentence that names the old ADR on purpose, as history: the line names the
+     old ADR again, and the successor beside it, which the docs check reads on that line.
 3. **The width.** A longer successor may push a line past the width. Split such a line only
    within its comment or its paragraph, never into the line that follows it. Keep each marker on
-   one line: the traceability check reads no marker split over two lines. Leave every other line
-   as it was.
+   one line: the traceability check fails on a marker that ends in a comma or `and` with a line of
+   identifiers after it. Leave every other line as it was.
 4. **The comparison.** Compare each changed file with the base before the commit. This loop
    prints each file whose marker lines name fewer identifiers than at the base:
 
@@ -153,9 +156,10 @@ moves the citations to the successor:
    ```
 
    A file it prints lost an identifier from a marker. Either the script dropped it beside its
-   successor, or a split moved it off the marker's line, where the traceability check no longer
-   reads it. Check each such file by hand before the commit. Its count of words, `wc -w`, may fall
-   only by the identifiers the script dropped.
+   successor, or a split moved it off the marker's line. The traceability check fails on a split
+   after a comma or `and`; this loop also finds one without them. Check each such file by hand
+   before the commit. Its count of words, `wc -w`, may fall only by the identifiers the script
+   dropped.
 5. **The citations left.** After the move, list every citation of an old ADR left in the tree,
    with the pattern of section 4. `--untracked` reads the new files the script reads too:
 
@@ -178,7 +182,9 @@ moves the citations to the successor:
      ([NUC-adrs-are-named-by-category §5](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
    - A hit in a file the hooks' blob list pins, which the script skips: it is another
      repository's file ([`scripts/lib/pin.sh`](../../../scripts/lib/pin.sh)).
-   - A hit step 2 restored, in `docs/SPECIFICATION.md` or in a sentence of history.
+   - A hit in a sentence of history that step 2 restored, its successor on the same line.
 
    Any other hit is one the script did not move. It moves to the successor by hand, since a
    superseded ADR is no rule ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)).
+   A hit in `docs/SPECIFICATION.md` goes to the human, as step 2 says: the docs check fails on it
+   once the old ADR is superseded.

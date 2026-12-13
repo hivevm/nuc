@@ -30,7 +30,9 @@ specification that no test cites.
    normalization renumbers them, and it must move every marker
    ([NUC-decisions-are-proposed-then-accepted §8](NUC-decisions-are-proposed-then-accepted.md)).
 2. **Marker.** A test cites what it verifies by `Verifies:` and one or more identifiers of ADRs or
-   criteria. The marker is plain text in any file git does not ignore, except Markdown.
+   criteria. The marker is plain text in any file git does not ignore, except Markdown. It stands
+   on one line: a marker that ends in a comma or `and`, with a line of identifiers after it,
+   fails as split.
 3. **Coverage.** The check fails on an accepted ADR that no marker cites. It ignores proposed ADRs,
    whose tests land before the acceptance
    ([NUC-decisions-are-proposed-then-accepted §4](NUC-decisions-are-proposed-then-accepted.md)).

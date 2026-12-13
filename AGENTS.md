@@ -122,6 +122,7 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
   [`scripts/sensor-plain-rules.sh`](scripts/sensor-plain-rules.sh) reports each sentence over 25
   words, each soft modal verb, and each word the glossary lists under _Avoid:_ on the lines a
   change adds. With `--require`, it fails on a soft modal verb or an avoided word in a project ADR.
+  It also fails on a sentence over 25 words in a proposed project ADR.
 - **Plan work larger than one session:**
   [NUC-large-work-is-planned §1](docs/adr/NUC-large-work-is-planned.md) to
   [NUC-large-work-is-planned §5](docs/adr/NUC-large-work-is-planned.md). Skill: `plan-feature`.
@@ -206,7 +207,12 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
     `--require` makes the plain-rules sensor
     ([NUC-checks-are-bash §4](docs/adr/NUC-checks-are-bash.md)).
   - A rework replaces the commits a review saw. After a rework, only a review of the whole branch
-    at its head binds.
+    at its head binds, except after a fold.
+  - A fold only joins commits or rewords their messages. It keeps the base and the tree of the
+    reviewed head. After a fold, the review of the folded head binds at the new head.
+  - The hand-off names the folded head, its tree, and its base on a `Folded from:` line, beside
+    the range-diff of the fold. A sensor holds the tree and the base. The reader judges the
+    range-diff.
   - The review scales with the change ([§1](#1-principles)). A change with green checks gets a
     light review when it touches only these paths:
     - `.github/ISSUE_TEMPLATE/`;

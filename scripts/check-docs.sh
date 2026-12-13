@@ -64,6 +64,11 @@
 #      Every rule key that the Applies to of an ADR in force names of scripts/check-docs.sh,
 #      'the rule `<key>` of `scripts/check-docs.sh`', is an item of this header or an old key
 #      one carries: a key that names no check binds the ADR to no check, and no check fails.
+#      Outside docs/adr/, a citation of a superseded or rejected ADR fails, unless its line also
+#      names the successor its status names, outside a code span; a rejected ADR has none
+#      (NUC-adrs-are-named-by-category §6). docs/SPECIFICATION.md is no exception, and the message
+#      says only a human lands its change. A file .gitattributes marks 'linguist-generated' is
+#      exempt, as from docs/prose-width. Its reason word is 'inactive'.
 #   docs/adr-link-targets
 #      ADR link agreement: a Markdown link whose text cites an ADR points at that ADR's own
 #      file — the identifier and the file it links to must name the same decision
@@ -977,6 +982,24 @@ check_section_refs() {  # docs/section-refs
   done
 }
 
+# generated_files — fill GENERATED with each text file, by its path from the root, that
+# .gitattributes marks 'linguist-generated': a tool writes it, so docs/prose-width leaves its width
+# and docs/adr-refs its citations of inactive ADRs alone. Asked of git once for every rule.
+declare -A GENERATED=()
+GENERATED_READ=0
+generated_files() {
+  ((GENERATED_READ)) && return 0
+  GENERATED_READ=1
+  local attr f
+  while IFS= read -r attr; do
+    case "$attr" in
+      *": linguist-generated: set" | *": linguist-generated: true")
+        GENERATED["${attr%: linguist-generated: *}"]=1 ;;
+    esac
+  done < <(for f in "${TEXT_FILES[@]}"; do printf '%s\n' "${f#"$ROOT"/}"; done \
+             | git -C "$ROOT" check-attr --stdin linguist-generated 2>/dev/null)
+}
+
 check_adr_refs() {  # docs/adr-refs
   local f files=() lineno line match
   for f in "${TEXT_FILES[@]}"; do
@@ -985,13 +1008,35 @@ check_adr_refs() {  # docs/adr-refs
     files+=("$f")
   done
   ((${#files[@]})) || return 0
+  generated_files
+  local prose msg rel seen
   # One grep over every file; --null ends each file name with a NUL, which no path carries.
   while IFS= read -r -d '' f && IFS=: read -r lineno line; do
+    rel="${f#"$ROOT"/}" seen=" "
     [[ "$f" == *.md ]] && code_spans_out "$line" && line="$LINE"
+    prose="$line"   # the line without its code spans, where a successor is named
     while [[ "$line" =~ $ADR_REF_WORD_RE ]]; do
       match="${BASH_REMATCH[2]}" line="${line#*"${BASH_REMATCH[0]}"}"
-      [[ -v ADR_BY_ID["$match"] ]] \
-        || add_error "${f#"$ROOT"/}:$lineno: reference '$match' matches no ADR file in docs/adr/ [docs/adr-refs:unmatched]"
+      if [[ ! -v ADR_BY_ID["$match"] ]]; then
+        add_error "$rel:$lineno: reference '$match' matches no ADR file in docs/adr/ [docs/adr-refs:unmatched]"
+        continue
+      fi
+      # Outside the record, a citation of a superseded or rejected ADR names on its line the
+      # successor its status names; a rejected ADR has none (NUC-adrs-are-named-by-category §6).
+      # Each such ADR fails once a line.
+      [[ "$f" != "$ADR_DIR"/* && ! -v GENERATED["$rel"] && "$seen" != *" $match "* ]] || continue
+      is_inactive_adr "${ADR_BY_ID["$match"]}" || continue
+      seen+="$match "
+      superseding_id "${ADR_STATUS["${ADR_BY_ID["$match"]}"]-}"
+      [[ -n "$SUCCESSOR" && "$prose" =~ (^|[^$ADR_WORD_CHARS])$SUCCESSOR([^$ADR_WORD_CHARS]|$) ]] \
+        && continue
+      if [[ -n "$SUCCESSOR" ]]; then
+        msg="'$match', which is superseded by $SUCCESSOR — cite the successor on this line"
+      else
+        msg="'$match', which is rejected — cite the decision in force instead"
+      fi
+      [[ "$rel" == docs/SPECIFICATION.md ]] && msg+="; only a human lands a change of docs/SPECIFICATION.md"
+      add_error "$rel:$lineno: cites $msg (NUC-adrs-are-named-by-category §6) [docs/adr-refs:inactive]"
     done
   done < <(grep -Hn --null -E "$ADR_REF_RE" "${files[@]}")
   # A rule key an ADR in force names of this script is a key of its header (see the header).
@@ -1443,22 +1488,14 @@ columns() {
 # is one column; scan_markdown hands over only the lines longer than 100 bytes outside front
 # matter and fences.
 check_prose_width() {  # docs/prose-width
-  local f rel n line indent body in_adr attr COLUMNS_OF
+  local f rel n line indent body in_adr COLUMNS_OF
   local LC_ALL=C.UTF-8
-  # A file git marks as generated is written by a tool, not wrapped by hand; asked once for all.
-  local -A generated=()
-  while IFS= read -r attr; do
-    case "$attr" in
-      *": linguist-generated: set" | *": linguist-generated: true")
-        generated["${attr%: linguist-generated: *}"]=1 ;;
-    esac
-  done < <(for f in "${!MD_WIDE[@]}"; do printf '%s\n' "${f#"$ROOT"/}"; done \
-             | git -C "$ROOT" check-attr --stdin linguist-generated 2>/dev/null)
+  generated_files   # a file git marks as generated is written by a tool, not wrapped by hand
   for f in "${TEXT_FILES[@]}"; do
     [[ -v MD_WIDE["$f"] ]] || continue
     is_inactive_adr "$f" && continue
     rel="${f#"$ROOT"/}"
-    [[ -v generated["$rel"] ]] && continue
+    [[ -v GENERATED["$rel"] ]] && continue
     in_adr=0
     [[ "$f" == "$ADR_DIR"/* ]] && in_adr=1
     while IFS= read -r line; do
