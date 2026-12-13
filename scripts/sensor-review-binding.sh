@@ -99,38 +99,46 @@ findings=()
 
 TEMPLATE=".github/PULL_REQUEST_TEMPLATE.md"
 
-# uncommented — print stdin with its HTML comments cut out, a comment over several lines
-# included; a line left blank by the cut stays, as an empty line. A carriage return at a line's
-# end is dropped, since a pull request body edited on the web may carry one.
-uncommented() {
-  awk '
-    {
-      sub(/\r$/, ""); line = $0; out = ""
-      while (line != "") {
-        if (comment) {
-          at = index(line, "-->")
-          if (!at) { line = ""; break }
-          line = substr(line, at + 3); comment = 0
-        } else {
-          at = index(line, "<!--")
-          if (!at) { out = out line; break }
-          out = out substr(line, 1, at - 1); line = substr(line, at + 4); comment = 1
-        }
+# UNCOMMENT_AWK — the one cutter of HTML comments, an awk function both readers of this sensor
+# share: uncomment(<line>) returns the line with its comments cut out, a comment over several lines
+# included, since 'comment' carries over to the next line. A '<!--' inside inline code opens none,
+# as Markdown reads it.
+# shellcheck disable=SC2016  # the backticks are an awk regular expression, not a command substitution
+UNCOMMENT_AWK='
+  function blanks(k,  b) { b = ""; while (k-- > 0) b = b " "; return b }
+  function uncomment(s,  out, at, masked) {
+    out = ""
+    while (s != "") {
+      if (comment) {
+        at = index(s, "-->")
+        if (!at) return out
+        s = substr(s, at + 3); comment = 0
+      } else {
+        masked = s
+        while (match(masked, /`[^`]*`/))
+          masked = substr(masked, 1, RSTART - 1) blanks(RLENGTH) substr(masked, RSTART + RLENGTH)
+        at = index(masked, "<!--")
+        if (!at) return out s
+        out = out substr(s, 1, at - 1); s = substr(s, at + 4); comment = 1
       }
-      print out
     }
-  '
-}
+    return out
+  }
+'
 
-# template_fields — print each heading and each field of the pull request template, as
-# '## <heading>' and '- <field>:', outside its comments. A field is a list item at the left margin
-# up to its first colon, so a project's own, '- Step 2:' or '- **Demo:**', is read too.
-template_fields() {
+# TEMPLATE_FIELDS — each heading and each field of the pull request template, as '## <heading>'
+# and '- <field>:', outside its comments, read once a run by read_template. A field is a list item
+# at the left margin up to its first colon, so a project's own, '- Step 2:' or '- **Demo:**', is
+# read too. A carriage return at a line's end is dropped, as a template edited on the web may
+# carry one. Without a template it stays empty.
+TEMPLATE_FIELDS=""
+read_template() {
   [[ -f "$TEMPLATE" ]] || return 0
-  uncommented < "$TEMPLATE" | awk '
+  TEMPLATE_FIELDS="$(awk "$UNCOMMENT_AWK"'
+    { sub(/\r$/, ""); $0 = uncomment($0) }
     /^## / { sub(/[[:space:]]+$/, ""); print; next }
     /^- [^:]+:/ { match($0, /^- [^:]+:(\*\*)?/); print substr($0, 1, RLENGTH) }
-  '
+  ' "$TEMPLATE")"
 }
 
 # hand_off_lines <fields> — read a hand-off on stdin and print 'H <heading>' for each heading and
@@ -139,30 +147,11 @@ template_fields() {
 # A fenced block is skipped up to a fence of the same character at least as long, and an HTML
 # comment is cut out outside fences and inline code, as Markdown reads both.
 hand_off_lines() {
-  awk -v fields="$1" '
+  awk -v fields="$1" "$UNCOMMENT_AWK"'
     BEGIN { prev = "blank"; n = split(fields, field, "\n") }
     function is_field(s,  i) {
       for (i = 1; i <= n; i++) if (field[i] != "" && index(s, field[i]) == 1) return 1
       return 0
-    }
-    function blanks(k,  b) { b = ""; while (k-- > 0) b = b " "; return b }
-    function uncomment(s,  out, at, masked) {
-      out = ""
-      while (s != "") {
-        if (comment) {
-          at = index(s, "-->")
-          if (!at) return out
-          s = substr(s, at + 3); comment = 0
-        } else {
-          masked = s
-          while (match(masked, /`[^`]*`/))
-            masked = substr(masked, 1, RSTART - 1) blanks(RLENGTH) substr(masked, RSTART + RLENGTH)
-          at = index(masked, "<!--")
-          if (!at) return out s
-          out = out substr(s, 1, at - 1); s = substr(s, at + 4); comment = 1
-        }
-      }
-      return out
     }
     { sub(/\r$/, "") }
     fence {
@@ -193,7 +182,7 @@ hand_off_lines() {
 # 'Reviewed at:', 'Folded from:', and the template's own, without their list mark.
 known_fields() {
   printf '%s\n' "Reviewed at:" "Folded from:"
-  template_fields | sed -n 's/^- //p' | sed 's/[*][*]$//'
+  sed -n 's/^- //p' <<< "$TEMPLATE_FIELDS" | sed 's/[*][*]$//'
 }
 
 # lacking <hand-off lines> — given the lines hand_off_lines printed, add as one finding each
@@ -211,7 +200,7 @@ lacking() {
       awk -v f="F ${f_key%\*\*}" 'index($0, f) == 1 { found = 1 } END { exit !found }' \
         <<< "$lines" || missing+=("$f")
     fi
-  done < <(template_fields)
+  done <<< "$TEMPLATE_FIELDS"
   ((${#missing[@]})) || return 0
   finding="the hand-off lacks ${#missing[@]} $( ((${#missing[@]} == 1)) && echo "heading or field" || echo "headings and fields") of $TEMPLATE:"
   for f in "${missing[@]}"; do finding+=$'\n'"    $f"; done
@@ -357,6 +346,7 @@ report() {
 
 lines=""
 if [[ -n "$hand_off" ]]; then
+  read_template
   lines="$(hand_off_lines "$(known_fields)" < "$hand_off")"
   lacking "$lines"
 fi

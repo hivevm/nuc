@@ -134,9 +134,8 @@ file gained and lost (`git diff --stat`), so the growth of the rule set is seen 
 Read what the work in scope cost. Four sources hold it:
 
 - the `Measures:` line of each pull request's hand-off, in the form of
-  [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md): the tokens,
-  the seconds of the checks, and the rounds of review. A `feat/` branch's line gathers its
-  tickets';
+  [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md): the seconds
+  of the checks and the rounds of review. A `feat/` branch's line gathers its tickets';
 - [`scripts/sensor-work-measures.sh`](../../../scripts/sensor-work-measures.sh): the hours from
   each branch's first commit to its merge, and the rounds of review. It reads GitHub, so it runs
   on the human's instruction ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md));
@@ -145,13 +144,16 @@ Read what the work in scope cost. Four sources hold it:
 - the times [`scripts/check-all.sh`](../../../scripts/check-all.sh) prints: each check's, the
   slowest, and the whole run's.
 
-Look for what cost much and gave little: a merge with several rounds of review, a branch open
-long, a slow check that found nothing in scope, tokens that stand out, a commit red alone. Name
-the cause of each. A cause in the project's own code, checks, or conventions is a candidate for
-a ticket of step 7. A cause in what the template ships is a finding about the template. What
-the template ships is a section of [`AGENTS.md`](../../../AGENTS.md), a `NUC-` ADR, a script, a
-skill, or another file the template ships and the project carries unchanged. Keep the findings
-about the template apart from the project's tickets
+Tokens come from `nuc measure` or the export of
+[Measuring a session](../../../CONTRIBUTING.md#measuring-a-session) only where the human asks.
+
+Look for what cost much and gave little: a merge with several rounds of review, a branch open long,
+a slow check that found nothing in scope, a commit red alone. Name the cause of each. A cause in
+the project's own code, checks, or conventions is a candidate for a ticket of step 7. A cause in
+what the template ships is a finding about the template. What the template ships is a section of
+[`AGENTS.md`](../../../AGENTS.md), a `NUC-` ADR, a script, a skill, or another file the template
+ships and the project carries unchanged. Keep the findings about the template apart from the
+project's tickets
 ([NUC-template-learns-from-projects §1](../../../docs/adr/NUC-template-learns-from-projects.md)).
 A backlog entry about the template, recorded by another session, is a source of a finding too.
 In the template's own repository, such a cause is a candidate for a ticket of step 7, like any

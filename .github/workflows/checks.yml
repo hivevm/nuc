@@ -12,8 +12,9 @@ name: Checks
 #
 # The sensors report for the reviewer and fail on nothing they count, except the plain rules,
 # which this workflow runs with --require, and the action references once a project runs that
-# sensor with --require; their self-tests fail like any check's. The sensors job checks out the
-# full history because five sensors read it. The review binding sensor runs in
+# sensor with --require; their self-tests fail like any check's. The sensors job also runs the
+# fixups check, which fails a pull request into main that carries a fixup commit. It checks out the
+# full history because five sensors and that check read it. The review binding sensor runs in
 # review-binding.yml, the repository settings sensor on a human's instruction
 # (NUC-checks-are-bash §7); this workflow runs the self-test of each.
 #
@@ -176,6 +177,18 @@ jobs:
       # The red commits sensor itself runs on a human's instruction, for its cost.
       - name: Self-test the red commits sensor
         run: bash scripts/test-sensor-red-commits.sh
+      - name: Self-test the fixups check
+        run: bash scripts/test-check-fixups.sh
+      # Last in the job, so that its failure, as on a draft pull request of a feat/ branch before
+      # its rebuild, skips no self-test. Only a pull request into main is judged; the base and the
+      # head are the pull request's. A push to main, a schedule, and a pull request into a feat/
+      # branch name none, and pass.
+      - name: Check that a pull request into main carries no fixup commit
+        run: bash scripts/check-fixups.sh "$INTO" "$BASE" "$HEAD_SHA"
+        env:
+          INTO: ${{ github.base_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
   shell:
     runs-on: ubuntu-latest

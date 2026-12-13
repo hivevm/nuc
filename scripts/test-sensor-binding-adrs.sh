@@ -417,6 +417,43 @@ expect 0 "a predecessor named bare is read" "$d" \
 expect 0 "a predecessor named by a link of other text is read" "$d" \
   "  - c.sh — in the Applies to of $(adr_id 5), not of its successor $(adr_id 6)"
 
+d="$(repo drops-wrapped)"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0004 "🟢 accepted" '`a.sh` and `b.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0005 "🟢 accepted" '`c.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0006 "🟡 proposed" '`a.sh`'
+printf -- '- **Supersedes:** %s and\n  [the other](%s.md)\n' "$(adr_id 4)" "$(adr_id 5)" \
+  >> "$d/docs/adr/$(adr_id 6).md"
+commit "$d" "a successor that names one predecessor bare, and one by a link of other text on a second line"
+expect 0 "a predecessor named bare on the field's first line is read" "$d" \
+  "  - b.sh — in the Applies to of $(adr_id 4), not of its successor $(adr_id 6)"
+expect 0 "a predecessor named by a link of other text on a continuation line is read" "$d" \
+  "  - c.sh — in the Applies to of $(adr_id 5), not of its successor $(adr_id 6)"
+
+# A category the index defines, not one of the fixed ones: the sensor reads the field by the
+# categories of the index as the change has it, in the working tree and at a head alike.
+d="$(repo drops-category)"
+cat > "$d/docs/adr/README.md" << 'EOF2'
+# Architecture Decision Records
+
+## Categories
+
+- **DOM** The domain.
+EOF2
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+printf '# DOM-old-one: Old\n\n- **Status:** 🟢 accepted\n- **Applies to:** `x.sh` and `y.sh`\n' \
+  > "$d/docs/adr/DOM-old-one.md"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+printf '# DOM-new-one: New\n\n- **Status:** 🟡 proposed\n- **Applies to:** `x.sh`\n- **Supersedes:** [DOM-old-one](DOM-old-one.md)\n' \
+  > "$d/docs/adr/DOM-new-one.md"
+commit "$d" "a successor of a category the index defines"
+expect 0 "a predecessor of a category the index defines is read" "$d" \
+  "  - y.sh — in the Applies to of DOM-old-one, not of its successor DOM-new-one"
+HEADREF=HEAD expect 0 "a predecessor of a category the index defines is read at a head" "$d" \
+  "  - y.sh — in the Applies to of DOM-old-one, not of its successor DOM-new-one"
+
 d="$(repo drops-none)"
 # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
 adr "$d" 0004 "🟢 accepted" '`a.sh` and `lib/x.sh`'

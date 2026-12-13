@@ -14,7 +14,7 @@ template only when its human remembers it and writes to the maintainer.
 
 The template measures its own work since v0.10.0. `scripts/check-all.sh` names the time of each
 check. The pull request template carries the line
-`Measures: tokens <n> | checks <n> s | review rounds <n>`.
+`Measures: checks <n> s | review rounds <n>`.
 `scripts/sensor-work-measures.sh` reports the hours and rounds of review per merge, and
 `scripts/sensor-red-commits.sh` the commits that were red alone. A derived project has the same
 measures. Its design

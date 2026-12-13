@@ -214,6 +214,8 @@ run "Binding ADRs sensor self-test" scripts/test-sensor-binding-adrs.sh
 run "Binding ADRs sensor" scripts/sensor-binding-adrs.sh
 run "Plain rules sensor self-test" scripts/test-sensor-plain-rules.sh
 run "Plain rules check" scripts/sensor-plain-rules.sh --require
+run "Fixups check self-test" scripts/test-check-fixups.sh
+run "Fixups check" scripts/check-fixups.sh
 run "Revision-due sensor self-test" scripts/test-sensor-revision-due.sh
 run "Revision-due sensor" scripts/sensor-revision-due.sh
 run "Plan frontier sensor self-test" scripts/test-sensor-plan-frontier.sh

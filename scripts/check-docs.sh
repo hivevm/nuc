@@ -301,7 +301,8 @@ read_adr_headers() {
       stray) ADR_STRAY["$file"]+="$value"$'\n' ;;
       needle) ADR_NEEDLE["$file"]=1 ;;
     esac
-  done < <(awk -v mark="$ADR_FIELD_MARK_RE" -v item="$ADR_ITEM_RE" -v field="$ADR_FIELD_ITEM_RE" -v needle="$(instruction_needle)" '
+  done < <(awk -v mark="$ADR_FIELD_MARK_RE" -v item="$ADR_ITEM_RE" -v field="$ADR_FIELD_ITEM_RE" \
+    -v contre="$ADR_CONT_RE" -v needle="$(instruction_needle)" '
     function out(k, v) { printf "%s\037%s\037%s\n", FILENAME, k, v }
     FNR == 1 { head = 1; cont = ""; split("", seen) }
     {
@@ -309,7 +310,7 @@ read_adr_headers() {
       if (head && $0 ~ mark && $0 !~ item) out("stray", FNR ":" $0)
       if (needle != "" && !("needle" in seen) && index($0, needle)) { seen["needle"]; out("needle", 1) }
       if (!("heading" in seen) && /^# /) { seen["heading"]; out("heading", $0) }
-      if (cont != "" && /^[[:space:]]+[^[:space:]]/) { out(cont, $0); next }
+      if (cont != "" && $0 ~ contre) { out(cont, $0); next }
       cont = ""
       if (match($0, field)) {
         name = substr($0, 5, RLENGTH - 7)
@@ -593,17 +594,6 @@ superseding_id() {
   SUCCESSOR=""
   [[ "$1" =~ $re ]] && SUCCESSOR="${BASH_REMATCH[1]}"
   return 0
-}
-
-# adr_refs <text> — sets REFS to every ADR identifier the text cites, in order.
-REFS=()
-adr_refs() {
-  local rest="$1"
-  REFS=()
-  while [[ "$rest" =~ $ADR_REF_WORD_RE ]]; do
-    REFS+=("${BASH_REMATCH[2]}")
-    rest="${rest#*"${BASH_REMATCH[0]}"}"
-  done
 }
 
 # A supersession is written into two files: the new ADR's '**Supersedes:**' field, from the

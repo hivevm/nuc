@@ -160,31 +160,22 @@ moves the citations to the successor:
    after a comma or `and`; this loop also finds one without them. Check each such file by hand
    before the commit. Its count of words, `wc -w`, may fall only by the identifiers the script
    dropped.
-5. **The citations left.** After the move, list every citation of an old ADR left in the tree,
-   with the pattern of section 4. `--untracked` reads the new files the script reads too:
+5. **The citations left.** Run [`scripts/check-docs.sh`](../../../scripts/check-docs.sh) after
+   the move. Outside `docs/adr/`, it fails with `docs/adr-refs` and the reason `inactive` on
+   each citation of an old ADR whose line does not name the successor
+   ([NUC-adrs-are-named-by-category §6](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
+   Move each such hit to the successor by hand, since a superseded ADR is no rule
+   ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)). A hit in `docs/SPECIFICATION.md` goes to
+   the human, as step 2 says.
+
+   The check leaves alone what stays: a file under `docs/adr/`, a pinned or generated file, and
+   a sentence of history that step 2 restored. Under `docs/adr/`, only a proposed ADR is still
+   the session's to read, since it binds the work that implements it
+   ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)). The hand-off names each citation of an
+   old ADR in one. This reads the proposed ADRs, new files among them, with the pattern of
+   section 4:
 
    ```bash
-   git grep --untracked -nE '(^|[^A-Za-z0-9-])(<old>|<old>...)([^A-Za-z0-9-]|$)'
+   git grep --untracked -l '^- \*\*Status:\*\* 🟡 proposed' -- 'docs/adr/*.md' ':!docs/adr/template.md' |
+     xargs -r git grep --untracked -nE '(^|[^A-Za-z0-9-])(<old>|<old>...)([^A-Za-z0-9-]|$)' --
    ```
-
-   A hit of these kinds stays:
-   - A hit in the successor, whose text section 4 read.
-   - A hit in any other ADR, in an old ADR too. Of an old ADR, the change flips only the status
-     line, and a superseded ADR keeps its body until a normalization
-     ([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
-     A rejected ADR is no rule ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)), and nobody
-     rewrites an accepted one
-     ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
-     A proposed ADR binds the work that implements it
-     ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)), so the hand-off names a hit in one.
-   - A hit in any other file under `docs/adr/`, the index among them. The row of each old ADR
-     moves under *Superseded and rejected*
-     ([NUC-adrs-are-named-by-category §5](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
-   - A hit in a file the hooks' blob list pins, which the script skips: it is another
-     repository's file ([`scripts/lib/pin.sh`](../../../scripts/lib/pin.sh)).
-   - A hit in a sentence of history that step 2 restored, its successor on the same line.
-
-   Any other hit is one the script did not move. It moves to the successor by hand, since a
-   superseded ADR is no rule ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)).
-   A hit in `docs/SPECIFICATION.md` goes to the human, as step 2 says: the docs check fails on it
-   once the old ADR is superseded.

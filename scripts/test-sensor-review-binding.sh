@@ -319,6 +319,32 @@ change "$d" src/a.py "work"
 hand_off 0 "without a template nothing is asked for" "$d" \
   "the hand-off was reviewed at the head" "lacks" "- Reviewed at: $(g "$d" rev-parse HEAD)"
 
+# A comment of the template hides each field it holds, in a fence too, and ends at its first
+# '-->', inside inline code too; a '<!--' in inline code opens none, as GitHub renders it.
+d="$(repo template-quotes)"
+change "$d" src/a.py "work"
+h="$(g "$d" rev-parse HEAD)"
+mkdir -p "$d/.github"
+cat > "$d/.github/PULL_REQUEST_TEMPLATE.md" << 'EOF2'
+<!-- Write a field as a block:
+```
+- Fenced: in a fence inside a comment
+```
+- Hidden: in a comment
+-->
+
+## Summary
+
+- Tests:
+<!-- a comment ends at `-->` in inline code
+- Closed: after that comment
+Quote `<!--` in inline code, which opens no comment:
+- Opened: after inline code
+EOF2
+hand_off 0 "a field in a comment of the template is not asked for, one after its first --> is, and inline code opens none" "$d" \
+  "the hand-off lacks 3 headings and fields of .github/PULL_REQUEST_TEMPLATE.md:"$'\n'"    - Tests:"$'\n'"    - Closed:"$'\n'"    - Opened:" \
+  "Hidden" "$(printf '## Summary\n\nWork.\n\n- Reviewed at: %s\n' "$h")"
+
 # --- a fold that keeps the reviewed tree -----------------------------------------------------
 # After a fold that keeps the base and the tree of the reviewed head, the review binds at the new
 # head (AGENTS.md, section 5). The hand-off moves 'Reviewed at:' to the new head and names the
