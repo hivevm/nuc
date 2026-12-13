@@ -163,8 +163,8 @@ git commit --allow-empty --cleanup=whitespace -F .scratch/<hand-off>.md \
 branch a ticket goes into, which `scripts/sensor-review-binding.sh feat/<topic>` then reads.
 The commit is appended, never amended
 ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md)).
-[`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh) lists each commit
-the review did not see; a fold that keeps the tree and the base keeps the review.
+[`scripts/check-all.sh`](../../../scripts/check-all.sh) lists each commit the review did not see;
+a fold that keeps the tree and the base keeps the review.
 
 The hand-off records in its *Review* section who reviewed, the findings on both axes, and what
 was fixed. The `--cleanup=whitespace` keeps its `## ` headings, which git would strip as comments

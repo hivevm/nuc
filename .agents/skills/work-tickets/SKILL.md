@@ -37,9 +37,9 @@ The rest of this skill holds as written.
 ## 1. Read the frontier and claim
 
 1. Where the harness ADR has claims made on a remote, fetch it first
-   (`git fetch --prune <remote>`), so that the claims of other clones are seen. Run
-   [`scripts/sensor-plan-frontier.sh`](../../../scripts/sensor-plan-frontier.sh). Its
-   frontier is what may be claimed; the claimed and the blocked are not.
+   (`git fetch --prune <remote>`), so the claims of other clones are seen. Run
+   [`scripts/check-all.sh`](../../../scripts/check-all.sh) `--verbose`. Its frontier is what
+   may be claimed; the claimed and blocked are not.
 2. Choose. Alone, one ticket. In parallel, only tickets that pass all of these:
    - Its *Mode* says unattended.
    - It touches nothing the harness ADR keeps with the human.

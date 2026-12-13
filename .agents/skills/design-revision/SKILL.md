@@ -1,6 +1,6 @@
 ---
 name: design-revision
-description: Revisit the design of what recent work touched — its modules, the architecture overview, and the ADRs and criteria that bind them. Use when a feature spec's tickets have all merged, when scripts/sensor-revision-due.sh reports the revision DUE, or when the human asks for a retro or an architecture review.
+description: Revisit the design of what recent work touched — its modules, the architecture overview, and the ADRs and criteria that bind them. Use when a feature spec's tickets have all merged, when scripts/check-all.sh reports the revision DUE, or when the human asks for a retro or an architecture review.
 ---
 
 # Revise the design
@@ -25,9 +25,9 @@ files the history deleted from its directory (`git log --diff-filter=D -- docs/p
 The modules the commits those tickets landed touched are the scope; the rest of the tree is
 context, not a target. One session, one spec.
 
-Without a spec, when [`scripts/sensor-revision-due.sh`](../../../scripts/sensor-revision-due.sh)
-says the revision is due, the scope is the directories it lists: the changes since the last
-revision. One session, one count.
+Without a spec, when [`scripts/check-all.sh`](../../../scripts/check-all.sh) says the revision is
+due, the scope is the directories it lists: the changes since the last revision. One session, one
+count.
 
 A spec's revision runs the sensor as it begins. Where it says the revision is due, that revision
 takes the directories it lists too: moving the line resets the count, and changes no spec covered
@@ -118,8 +118,7 @@ Then the rules added since the last revision:
 - every step written into a skill.
 
 Read them from the diff of those files since the commit that set the date of the `Last design
-revision` line, where [`scripts/sensor-revision-due.sh`](../../../scripts/sensor-revision-due.sh)
-starts its count. While the line reads `none yet`, read them from all history. A rule in prose is
+revision` line. While the line reads `none yet`, read them from all history. A rule in prose is
 the fallback for what no check can decide
 ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)), so each names the
 mistake it prevents, or it is a candidate to drop. Each that stays is set against the older ones
@@ -222,8 +221,8 @@ directory.
 
 List the backlog entries that touch the modules in scope as candidates for the human
 ([NUC-design-is-revised §3](../../../docs/adr/NUC-design-is-revised.md)). They come from
-[`scripts/sensor-backlog.sh`](../../../scripts/sensor-backlog.sh) or the host's issues. A ticket
-made from one deletes the entry in the same commit.
+`scripts/check-all.sh --verbose` or the host's issues. A ticket made from one deletes the entry in
+the same commit.
 
 The hand-off proposes to the human the deletion of each stale entry
 ([NUC-design-is-revised §6](../../../docs/adr/NUC-design-is-revised.md)). An entry is stale when

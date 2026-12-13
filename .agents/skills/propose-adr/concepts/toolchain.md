@@ -2,7 +2,7 @@
 
 The language, its build, test, and lint commands, and the sensors that check what an agent
 wrote. Every project decides it at setup; the template ships none. The toolchain ADR is the one
-the review skill, the pull request template, and the shape entries of this catalogue name when
+the review skill, its hand-off form, and the shape entries of this catalogue name when
 they speak of "the sensors the toolchain ADR names". It carries the header field
 `Role: toolchain`
 ([NUC-base-is-fixed §3](../../../../docs/adr/NUC-base-is-fixed.md)).
@@ -65,8 +65,8 @@ the local runner, and the required checks of `CONTRIBUTING.md` together.
 ## Sensors
 
 The tools the ADR names. Two ship with the template because no toolchain has them:
-`scripts/sensor-tests-kept.sh` reports the test files deleted and the skip markers added since
-the base, and `scripts/sensor-action-refs.sh` the forms of the action references. The checks also
+one reports the test files deleted and the skip markers added since the base, the other the forms
+of the action references. The checks also
 run once a week against `main`, which catches what changes without a commit: the runner image, a
 retagged action, a toolchain download.
 
