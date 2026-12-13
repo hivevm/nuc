@@ -1,6 +1,6 @@
 ---
 name: design-revision
-description: Revisit the design of what recent work touched — its modules, the architecture overview, and the ADRs and criteria that bind them. Use when a feature spec's tickets have all merged, when scripts/sensor-revision-due.sh reports the revision DUE, or when the human asks for a retro or an architecture review.
+description: Revisit the design of what recent work touched — its modules, the architecture overview, and the ADRs and criteria that bind them. Use when a feature spec's tickets have all merged, when scripts/check-all.sh reports the revision DUE, or when the human asks for a retro or an architecture review.
 ---
 
 # Revise the design
@@ -25,9 +25,9 @@ files the history deleted from its directory (`git log --diff-filter=D -- docs/p
 The modules the commits those tickets landed touched are the scope; the rest of the tree is
 context, not a target. One session, one spec.
 
-Without a spec, when [`scripts/sensor-revision-due.sh`](../../../scripts/sensor-revision-due.sh)
-says the revision is due, the scope is the directories it lists: the changes since the last
-revision. One session, one count.
+Without a spec, when [`scripts/check-all.sh`](../../../scripts/check-all.sh) says the revision is
+due, the scope is the directories it lists: the changes since the last revision. One session, one
+count.
 
 A spec's revision runs the sensor as it begins. Where it says the revision is due, that revision
 takes the directories it lists too: moving the line resets the count, and changes no spec covered
@@ -106,9 +106,12 @@ tickets landed or the counted changes, list what went wrong on the way. For each
 check have caught it? Then it becomes a check. Could a convention have prevented it?
 Then it is an entry in [`docs/CONVENTIONS.md`](../../../docs/CONVENTIONS.md).
 
-Then the reverse: a convention or a check that prevented nothing during the work in scope is
-dropped, unless an ADR or a criterion cites it
-([NUC-decisions-cite-tests §2](../../../docs/adr/NUC-decisions-cite-tests.md)).
+Then the reverse
+([NUC-design-is-revised §7](../../../docs/adr/NUC-design-is-revised.md)): propose to drop at
+least one rule, check, or skill step that prevented nothing since the last revision, or say why
+none qualifies. One an ADR or a criterion cites stays
+([NUC-decisions-cite-tests §2](../../../docs/adr/NUC-decisions-cite-tests.md)). The human
+decides.
 
 Then the rules added since the last revision:
 
@@ -117,25 +120,23 @@ Then the rules added since the last revision:
   [record's mechanics](../../../docs/adr/README.md#mechanics);
 - every step written into a skill.
 
-Read them from the diff of those files since the commit that set the date of the `Last design
-revision` line, where [`scripts/sensor-revision-due.sh`](../../../scripts/sensor-revision-due.sh)
-starts its count. While the line reads `none yet`, read them from all history. A rule in prose is
-the fallback for what no check can decide
+Read them from the diff of those files since the `Last design revision` line was dated, or from
+all history while it reads `none yet`. A rule in prose is the fallback for what no check can decide
 ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)), so each names the
 mistake it prevents, or it is a candidate to drop. Each that stays is set against the older ones
 beside it, and an older one it makes needless is a candidate too. One an ADR decides is dropped
 only as that ADR may change
 ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 The hand-off of the revision lists what was added and what it proposes to drop, with the lines each
-file gained and lost (`git diff --stat`), so the growth of the rule set is seen once per revision.
+file gained and lost (`git diff --stat`).
 
 ## 6. What the work cost and what slowed it
 
 Read what the work in scope cost. Four sources hold it:
 
-- the `Measures:` line of each pull request's hand-off, in the form of
-  [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md): the seconds
-  of the checks and the rounds of review. A `feat/` branch's line gathers its tickets';
+- the `Measures:` line of each branch's hand-off commit, in the form of
+  [`handoff.md`](../review/handoff.md): the seconds of the checks and the rounds of review. A
+  `feat/` branch's line gathers its tickets';
 - [`scripts/sensor-work-measures.sh`](../../../scripts/sensor-work-measures.sh): the hours from
   each branch's first commit to its merge, and the rounds of review. It reads GitHub, so it runs
   on the human's instruction ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md));
@@ -222,8 +223,8 @@ directory.
 
 List the backlog entries that touch the modules in scope as candidates for the human
 ([NUC-design-is-revised §3](../../../docs/adr/NUC-design-is-revised.md)). They come from
-[`scripts/sensor-backlog.sh`](../../../scripts/sensor-backlog.sh) or the host's issues. A ticket
-made from one deletes the entry in the same commit.
+`scripts/check-all.sh --verbose` or the host's issues. A ticket made from one deletes the entry in
+the same commit.
 
 The hand-off proposes to the human the deletion of each stale entry
 ([NUC-design-is-revised §6](../../../docs/adr/NUC-design-is-revised.md)). An entry is stale when

@@ -72,6 +72,9 @@ number of changes without a spec.
    clause 4 are newer than it. The revision proposes to the human the deletion of each stale
    entry, and the human decides. A spec's revision that leaves the line as it reads does not
    count.
+7. **A rule to drop.** Each revision proposes to drop at least one rule, check, or skill step that
+   prevented nothing since the last revision. Where none qualifies, it says why. The human decides,
+   and a drop becomes a ticket of the revision.
 
 **Out of scope:**
 
@@ -146,4 +149,5 @@ count (clause 5). Its self-test cites this ADR.
 - a spec closed without its revision (clause 1);
 - a filed finding about the shape names its evidence (clause 3);
 - a due revision ran and moved the date (clause 5);
-- a revision proposed each stale backlog entry (clause 6).
+- a revision proposed each stale backlog entry (clause 6);
+- a revision proposed a rule to drop, or said why none qualifies (clause 7).

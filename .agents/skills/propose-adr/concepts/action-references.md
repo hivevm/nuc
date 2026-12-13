@@ -39,10 +39,9 @@ to `actions/*` too, so the tag variant needs a zizmor configuration that allows 
 
 ## Sensors
 
-`scripts/sensor-action-refs.sh`, which ships with the template: without a flag it reports mixed
-forms, a branch or a missing ref, and an untagged image, and fails nothing. With `--require` it
-turns the decision into a gate; zizmor (`unpinned-uses` and the other workflow audits) goes
-further.
+That sensor ships with the template: without a flag it reports mixed forms, a branch or a
+missing ref, and an untagged image, and fails nothing. With `--require` it turns the decision into
+a gate; zizmor (`unpinned-uses` and the other workflow audits) goes further.
 
 ## Alternatives
 

@@ -5,9 +5,10 @@
 # For each of the ten newest merges of a pull request on main, it reports the branch, the whole
 # hours from the branch's first commit to its merge, and the rounds of review. A claim made by a
 # local branch has no commit, so the first commit of the branch, by its author date, stands for
-# the claim. The rounds come from the description of the pull request, which the merge commit
-# does not carry: the 'review rounds <n>' of its Measures line (.github/PULL_REQUEST_TEMPLATE.md).
-# Its 'Reviewed at:' line counts none, since the review moves that one line after each round.
+# the claim. The rounds come from the Measures line of the branch's hand-off commit, as
+# find_handoff of scripts/lib/git.sh finds it (AGENTS.md, section 5): its 'review rounds <n>'. A
+# merge from before hand-off commits reads the same line off the description of its pull request,
+# which the merge does not carry.
 # More than one round means a review ran again after the fixes of its findings.
 # The subject of a merge and the gh call that reads its description are those of
 # scripts/sensor-release-notes.sh, its twin.
@@ -30,6 +31,8 @@ set -uo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/git.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
@@ -63,7 +66,11 @@ for entry in "${merges[@]:0:read_n}"; do
   merged_at="$(git -C "$ROOT" log -1 --format=%ct "$merge")"
   first_at="$(git -C "$ROOT" log --reverse --format=%at "$merge^1..$merge^2" | head -n 1)"
   hours=$(( (merged_at - ${first_at:-$merged_at}) / 3600 ))
-  if body="$(cd "$ROOT" && "$GH" pr view "$pr" --json body --jq .body 2>/dev/null)"; then
+  # The hand-off commit of the branch, as find_handoff of scripts/lib/git.sh finds it, carries the
+  # Measures line; a merge from before it reads the description instead.
+  body="" c="$(cd "$ROOT" && find_handoff "$merge^1" "$merge^2")" c="${c%% *}"
+  [[ "$c" == - ]] || body="$(git -C "$ROOT" log -1 --format=%B "$c")"
+  if [[ -n "$body" ]] || body="$(cd "$ROOT" && "$GH" pr view "$pr" --json body --jq .body 2>/dev/null)"; then
     rounds="$(grep -oE 'review rounds [0-9]+' <<< "$body" | head -n 1 | grep -oE '[0-9]+$')"
     if [[ -n "$rounds" ]] && ((rounds > 0)); then reviews="$rounds round$( ((rounds == 1)) || echo s) of review"
     else reviews="rounds of review unknown"; fi

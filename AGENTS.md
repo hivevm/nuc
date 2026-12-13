@@ -39,18 +39,15 @@ Before any non-trivial work, the agent must read the decisions that bind it. Of 
 read only what the work needs.
 
 1. **The ADRs.** The agent must run
-   [`scripts/sensor-binding-adrs.sh`](scripts/sensor-binding-adrs.sh) `--sections`. While nothing
-   has changed yet, it must name each path the work will touch with a `--path`.
-   - The sensor prints the `NUC-` ADRs like any other. It reads each *Applies to* from the ADR
-     file, not from the index [`docs/adr/README.md`](docs/adr/README.md).
+   [`scripts/sensor-binding-adrs.sh`](scripts/sensor-binding-adrs.sh) `--sections`, with a
+   `--path` for each path the work will touch while nothing has changed yet. It must read what
+   the sensor prints and match the prose it lists against the work by hand.
    - Accepted ADRs are binding
      ([NUC-decisions-are-proposed-then-accepted §5](docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
-   - The agent must match each *Applies to* written in prose against the work by hand. Of each ADR
-     that binds the work, it must read the header, *Decision*, and *Enforcement*.
+     A `proposed` ADR binds the work that implements it. Rejected and superseded ADRs explain
+     *why*. They are not rules.
    - The agent must read the rest of an ADR when the change questions, revises, or supersedes it.
      It must read the mechanics of the index when the change writes one.
-   - A `proposed` ADR binds the work that implements it. Rejected and superseded ADRs explain
-     *why*. They are not rules.
 2. **The specification.** [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) holds the problem,
    the goals, and the success criteria, in the vocabulary of the
    [glossary](docs/GLOSSARY.md). The agent must read it when the work serves or moves a goal
@@ -202,17 +199,14 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
   - A finding that must be fixed must be fixed before the hand-off. A lesser one must be fixed or
     named in the doubts of the hand-off.
   - Each existing test that the diff changes or removes must have a reason.
-  - The hand-off must name the commit the review saw. A sensor lists what landed after it. A
-    sensor is a script that reports. It fails only where a decision makes it a check, as
+  - The hand-off is a commit with an empty diff at the head of the branch. Its trailers
+    `Reviewed-tree:` and `Reviewed-base:` name the tree and the merge base the last review saw.
+  - The review binds while the head keeps that tree and base, so a fold keeps it.
+    [`scripts/sensor-review-binding.sh`](scripts/sensor-review-binding.sh) lists each commit the
+    review did not see. A change of the base needs a review of the whole branch.
+  - A sensor is a script that reports. It fails only where a decision makes it a check, as
     `--require` makes the plain-rules sensor
     ([NUC-checks-are-bash §4](docs/adr/NUC-checks-are-bash.md)).
-  - A rework replaces the commits a review saw. After a rework, only a review of the whole branch
-    at its head binds, except after a fold.
-  - A fold only joins commits or rewords their messages. It keeps the base and the tree of the
-    reviewed head. After a fold, the review of the folded head binds at the new head.
-  - The hand-off names the folded head, its tree, and its base on a `Folded from:` line, beside
-    the range-diff of the fold. A sensor holds the tree and the base. The reader judges the
-    range-diff.
   - The review scales with the change ([§1](#1-principles)). A change with green checks gets a
     light review when it touches only these paths:
     - `.github/ISSUE_TEMPLATE/`;

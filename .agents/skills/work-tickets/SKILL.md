@@ -37,9 +37,9 @@ The rest of this skill holds as written.
 ## 1. Read the frontier and claim
 
 1. Where the harness ADR has claims made on a remote, fetch it first
-   (`git fetch --prune <remote>`), so that the claims of other clones are seen. Run
-   [`scripts/sensor-plan-frontier.sh`](../../../scripts/sensor-plan-frontier.sh). Its
-   frontier is what may be claimed; the claimed and the blocked are not.
+   (`git fetch --prune <remote>`), so the claims of other clones are seen. Run
+   [`scripts/check-all.sh`](../../../scripts/check-all.sh) `--verbose`. Its frontier is what
+   may be claimed; the claimed and blocked are not.
 2. Choose. Alone, one ticket. In parallel, only tickets that pass all of these:
    - Its *Mode* says unattended.
    - It touches nothing the harness ADR keeps with the human.
@@ -109,15 +109,11 @@ The rest of this skill holds as written.
    [`review`](../review/SKILL.md), of the agent and model the harness ADR names for reviewing.
 2. The branch reaches `main` by its pull request, or is rebased onto the `feat/` branch the human
    names ([NUC-main-only-via-pr §5](../../../docs/adr/NUC-main-only-via-pr.md)). Its hand-off is
-   the pull request's description; on a `feat/` branch, the description of that branch's pull
-   request gathers it. A ticket whose spec has no ticket file left hands that spec to
-   [`design-revision`](../design-revision/SKILL.md).
-   - Before the hand-off goes out, the session fills its `Measures:` line in the form of the pull
-     request template.
-   - Then [`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh)
-     `--hand-off <draft>` lists each heading and field of the pull request template the hand-off
-     lacks, as section 5 of [`review`](../review/SKILL.md) says. The session fills each before it
-     goes out.
+   the commit at its head, as section 5 of [`review`](../review/SKILL.md) says; on a `feat/`
+   branch, the hand-off commit of that branch gathers it. A ticket whose spec has no ticket file
+   left hands that spec to [`design-revision`](../design-revision/SKILL.md).
+   - Before the hand-off goes out, the session fills its `Measures:` line in the form of
+     [`handoff.md`](../review/handoff.md).
 3. Before it removes a finished worktree, the dispatching session copies the ticket's hand-off
    draft from the worktree's `.scratch/` to `.scratch/<spec>-<NN>-<slug>.md` of the main checkout.
    There the pull request of a `feat/` branch gathers it

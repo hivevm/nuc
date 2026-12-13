@@ -4,14 +4,15 @@
 #
 # The tag annotation and the GitHub release must say what a derived project does to take a
 # release up (NUC-releases-are-semver-tags §2). Every hand-off says it under Doubts, in the field
-# 'A derived project acts on' of .github/PULL_REQUEST_TEMPLATE.md. The hand-off of a branch is the
-# description of its pull request into main; a feat/ branch integrates linearly, so no other
-# merge carries one (NUC-main-only-via-pr §5). For each merge of a pull request on the
-# first-parent line of main since the last release tag, 'Merge pull request #<n> from …', the
-# oldest first, this sensor prints that field, the lines that follow it indented included, and
-# where it came from: the description, read through gh; where gh cannot read it, the merge
-# message, if it carries the field. The subject and the gh call are those of
-# scripts/sensor-work-measures.sh, its twin. Any other merge is not read.
+# 'A derived project acts on' of the hand-off form of the review skill. The hand-off of a branch is
+# its hand-off commit, as find_handoff of scripts/lib/git.sh finds it (AGENTS.md, section 5), and
+# before hand-off commits the description of its pull request into main; a feat/ branch integrates
+# linearly, so no other merge carries one (NUC-main-only-via-pr §5). For each merge of a pull
+# request on the first-parent line of main since the last release tag, 'Merge pull request #<n>
+# from …', the oldest first, this sensor prints that field, the lines that follow it indented
+# included, and where it came from: the hand-off commit; without one, the description, read
+# through gh; where gh cannot read it, the merge message, if it carries the field. The subject and
+# the gh call are those of scripts/sensor-work-measures.sh, its twin. Any other merge is not read.
 #
 # A field that says none, nothing, or '-' stands on one line, as do an empty field and a
 # description without the field. The headline counts the merges listed. Whoever cuts the release
@@ -33,6 +34,8 @@ set -uo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/git.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
@@ -88,7 +91,15 @@ for entry in "${merges[@]}"; do
   message="$(git -C "$ROOT" log -1 --format=%B "$hash")"
   if [[ "$subject" =~ ^Merge\ pull\ request\ \#([0-9]+)\ from\ [^/]+/(.+)$ ]]; then
     pr_of[$hash]="#${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
-    if body="$(cd "$ROOT" && "$GH" pr view "${BASH_REMATCH[1]}" --json body --jq .body 2>/dev/null)"; then
+    pr="${BASH_REMATCH[1]}" handoff=""
+    # The hand-off commit of the branch, as find_handoff of scripts/lib/git.sh finds it, comes
+    # first.
+    c="$(cd "$ROOT" && find_handoff "$hash^1" "$hash^2")" c="${c%% *}"
+    [[ "$c" == - ]] || handoff="$(git -C "$ROOT" log -1 --format=%B "$c")"
+    if [[ -n "$handoff" ]]; then
+      from[$hash]=handoff
+      text[$hash]="$(field <<< "$handoff")" || from[$hash]="handoff-no-field"
+    elif body="$(cd "$ROOT" && "$GH" pr view "$pr" --json body --jq .body 2>/dev/null)"; then
       from[$hash]=description
       text[$hash]="$(field <<< "$body")" || from[$hash]=no-field
     else
@@ -104,8 +115,10 @@ for entry in "${merges[@]}"; do
   [[ -n "${from[$hash]:-}" ]] || continue
   name="${pr_of[$hash]}"
   case "${from[$hash]}" in
+    handoff-no-field) lines+=("  - $name: its hand-off commit has no field 'A derived project acts on'."); continue ;;
     no-field) lines+=("  - $name: its pull request description has no field 'A derived project acts on'."); continue ;;
     unread) lines+=("  - $name: its pull request description was not read, and its merge message has no field 'A derived project acts on'."); continue ;;
+    handoff) source_of="from its hand-off commit" ;;
     description) source_of="from its pull request description" ;;
     message) source_of="from its merge message, since its pull request description was not read" ;;
   esac

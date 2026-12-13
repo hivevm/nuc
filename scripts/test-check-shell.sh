@@ -190,7 +190,7 @@ fi
 # A '--root' that stands where an option of the script takes its value is refused with exit 2
 # and the option's name, not read as the root: the option would be left without its value and
 # the directory as an argument the script may ignore, so that it read its own tree and passed.
-for pair in sensor-binding-adrs.sh:--path sensor-review-binding.sh:--hand-off \
+for pair in sensor-binding-adrs.sh:--path \
   sensor-action-refs.sh:--require; do
   s="${pair%%:*}" opt="${pair#*:}"
   out="$(cd "$work" && bash "$ROOT/scripts/$s" "$opt" --root "$work" 2>&1)"; rc=$?

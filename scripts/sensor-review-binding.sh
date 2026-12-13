@@ -4,38 +4,19 @@
 # section 3 — the ADRs reviewed apart from their implementation).
 #
 # Whether the review ran in a fresh context no script can tell; the session that wrote a change
-# can write any line the reviewer could. What it can tell is which commit the review saw. A
-# branch integrates linearly (NUC-main-only-via-pr §5), so no merge message carries a hand-off:
-# the hand-off of a branch is the description of its pull request. Its *Review* section carries
-# the line 'Reviewed at: <commit>' (.github/PULL_REQUEST_TEMPLATE.md). Given that description as
-# a file with --hand-off, this sensor holds the line against the commits between a base and a
-# head:
+# can write any line the reviewer could. What it can tell is what the review saw.
 #
-#   1. No line, or one without a commit: the review is bound to nothing.
-#   2. Anything but the hash of a commit of the branch since the base: a hash that does not
-#      resolve, a commit elsewhere, or a name such as the branch's, which moves with the branch
-#      and so binds nothing.
-#   3. Commits between the reviewed one and the head: what landed unreviewed, usually the fixes
-#      made after the findings, or a rework. They are listed, with the diffstat they add up to.
-#
-# A field counts only on a line of its own: after a list mark, indented or not, or at the left
-# margin on the first line or after a blank line, a heading, or a field of the template or
-# 'Reviewed at:' there. A line that continues a paragraph or a list item names a field in prose,
-# and a hash on it binds nothing. HTML comments and fenced blocks are not read.
-#
-# With --hand-off, it also lists each heading and each field of .github/PULL_REQUEST_TEMPLATE.md
-# the hand-off lacks, read off the template outside its comments, so a project's own heading and
-# field are asked for too. It reads no value, and a project without the template is asked for
-# nothing.
-#
-# Reviewed at the head, the hand-off covers every commit since the base. Without --hand-off, as
-# scripts/check-all.sh runs it, the sensor counts the commits and says that only a hand-off binds
-# them. A rework, a rebase or a regroup, rewrites the commit the line names; the review that binds
-# after one is a review of the whole branch at its head, except after a fold (AGENTS.md,
-# section 5). The hand-off of a fold moves the line to the new head and names the folded head,
-# its tree, and its base on 'Folded from:'. The sensor holds the recorded tree and base against the
-# head's, and reads not the folded head, which no clone may hold after a force-push. Whether the
-# range-diff shows only joined commits and reworded messages is the reader's to judge.
+# The hand-off is a commit, so any host shows it and no description is read. It is the newest
+# commit since the base whose message carries the trailers 'Reviewed-tree:' and 'Reviewed-base:',
+# the tree and the merge base with the branch's target the last review saw, and it changes no
+# file. Its Reviewed-base is the merge base of the head with the base given, so the hand-off of a
+# ticket on a feat/ branch binds the pull request into that branch, not the branch into main. The
+# review binds while the head keeps both, so a fold keeps it. Where the base moved, or no commit
+# has the reviewed tree, only a review of the whole branch binds. Otherwise the commits after
+# the newest one with the reviewed tree that change the tree are listed, before the hand-off
+# commit or after it. A trailer without a hash, or a hand-off commit that changes files, binds
+# nothing. Without a hand-off commit, as on a branch still at work, the sensor counts the commits
+# and says that only one binds them.
 #
 # A merge between the base and the head is listed, since a feat/ branch carries none
 # (NUC-main-only-via-pr §5); the commits it brought are counted with the others, and its message
@@ -54,15 +35,15 @@
 # such.
 #
 # Pure bash + git. Usage:
-#     scripts/sensor-review-binding.sh [--root <dir>] [--hand-off <file>] [base [head]]
+#     scripts/sensor-review-binding.sh [--root <dir>] [base [head]]
 # It reads the repository it lives in, as the checks do; --root names another, as its self-test
 # does with each fixture.
 # The head defaults to HEAD, the branch checked out. Without a base, the merge base of head with
 # origin/main (else main) is used: the commits of the branch not yet on the remote's main. CI
-# passes the pull request's base and head, never its synthetic merge commit, and its description
-# as the hand-off. A base of zeros, which a push event reports for a new branch, counts as none.
-# Exit code 0 always, except 2 on a base or head that does not resolve, a hand-off that is no
-# file, an argument it does not read, or a root that is no directory.
+# passes the pull request's base and head, never its synthetic merge commit. A base of zeros,
+# which a push event reports for a new branch, counts as none.
+# Exit code 0 always, except 2 on a base or head that does not resolve, an argument it does not
+# read, or a root that is no directory.
 
 set -uo pipefail
 
@@ -74,220 +55,15 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/adr.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/adr.sh"
 
-caller="$PWD"
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
-usage="scripts/sensor-review-binding.sh [--root <dir>] [--hand-off <file>] [base [head]]"
+usage="scripts/sensor-review-binding.sh [--root <dir>] [base [head]]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
-set -- "${ARGS[@]}"
-
-# The hand-off is a path from where the sensor was called.
-hand_off=""
-if [[ "${1:-}" == "--hand-off" ]]; then
-  hand_off="${2:-}"
-  shift 2 2>/dev/null || shift $#
-  [[ -z "$hand_off" || "$hand_off" == /* ]] || hand_off="$caller/$hand_off"
-  [[ -f "$hand_off" ]] \
-    || { echo "Review binding sensor: hand-off '$hand_off' is no file." >&2; exit 2; }
-fi
-
-rest_args "${BASH_SOURCE[0]}" "$usage" 2 "$@"
-resolve_change "Review binding sensor" "${1:-}" "${2:-HEAD}" || exit 0
+rest_args "${BASH_SOURCE[0]}" "$usage" 2 "${ARGS[@]}"
+resolve_change "Review binding sensor" "${ARGS[0]:-}" "${ARGS[1]:-HEAD}" || exit 0
 base="$CHANGE_BASE" head="$CHANGE_HEAD"
 
 findings=()
-
-TEMPLATE=".github/PULL_REQUEST_TEMPLATE.md"
-
-# UNCOMMENT_AWK — the one cutter of HTML comments, an awk function both readers of this sensor
-# share: uncomment(<line>) returns the line with its comments cut out, a comment over several lines
-# included, since 'comment' carries over to the next line. A '<!--' inside inline code opens none,
-# as Markdown reads it.
-# shellcheck disable=SC2016  # the backticks are an awk regular expression, not a command substitution
-UNCOMMENT_AWK='
-  function blanks(k,  b) { b = ""; while (k-- > 0) b = b " "; return b }
-  function uncomment(s,  out, at, masked) {
-    out = ""
-    while (s != "") {
-      if (comment) {
-        at = index(s, "-->")
-        if (!at) return out
-        s = substr(s, at + 3); comment = 0
-      } else {
-        masked = s
-        while (match(masked, /`[^`]*`/))
-          masked = substr(masked, 1, RSTART - 1) blanks(RLENGTH) substr(masked, RSTART + RLENGTH)
-        at = index(masked, "<!--")
-        if (!at) return out s
-        out = out substr(s, 1, at - 1); s = substr(s, at + 4); comment = 1
-      }
-    }
-    return out
-  }
-'
-
-# TEMPLATE_FIELDS — each heading and each field of the pull request template, as '## <heading>'
-# and '- <field>:', outside its comments, read once a run by read_template. A field is a list item
-# at the left margin up to its first colon, so a project's own, '- Step 2:' or '- **Demo:**', is
-# read too. A carriage return at a line's end is dropped, as a template edited on the web may
-# carry one. Without a template it stays empty.
-TEMPLATE_FIELDS=""
-read_template() {
-  [[ -f "$TEMPLATE" ]] || return 0
-  TEMPLATE_FIELDS="$(awk "$UNCOMMENT_AWK"'
-    { sub(/\r$/, ""); $0 = uncomment($0) }
-    /^## / { sub(/[[:space:]]+$/, ""); print; next }
-    /^- [^:]+:/ { match($0, /^- [^:]+:(\*\*)?/); print substr($0, 1, RLENGTH) }
-  ' "$TEMPLATE")"
-}
-
-# hand_off_lines <fields> — read a hand-off on stdin and print 'H <heading>' for each heading and
-# 'F <line>' for each line that stands where a field can, its list mark and indentation dropped,
-# as the header says; <fields> are the fields, newline-separated, a line may follow as a trailer.
-# A fenced block is skipped up to a fence of the same character at least as long, and an HTML
-# comment is cut out outside fences and inline code, as Markdown reads both.
-hand_off_lines() {
-  awk -v fields="$1" "$UNCOMMENT_AWK"'
-    BEGIN { prev = "blank"; n = split(fields, field, "\n") }
-    function is_field(s,  i) {
-      for (i = 1; i <= n; i++) if (field[i] != "" && index(s, field[i]) == 1) return 1
-      return 0
-    }
-    { sub(/\r$/, "") }
-    fence {
-      if (match($0, /^[ \t]*(```+|~~~+)[ \t]*$/)) {
-        mark = $0; gsub(/[ \t]/, "", mark)
-        if (substr(mark, 1, 1) == fence_char && length(mark) >= fence_len) { fence = 0; prev = "blank" }
-      }
-      next
-    }
-    !comment && match($0, /^[ \t]*(```+|~~~+)/) {
-      mark = substr($0, RSTART, RLENGTH); gsub(/[ \t]/, "", mark)
-      fence = 1; fence_char = substr(mark, 1, 1); fence_len = length(mark); prev = "other"; next
-    }
-    { $0 = uncomment($0) }
-    /^[ \t]*$/ { prev = "blank"; next }
-    /^#+([ \t]|$)/ && match($0, /^#+/) && RLENGTH <= 6 {
-      sub(/[ \t]+$/, ""); print "H " $0; prev = "heading"; next
-    }
-    /^[ \t]*[-*+][ \t]+/ { sub(/^[ \t]*[-*+][ \t]+/, ""); print "F " $0; prev = "item"; next }
-    /^[^ \t]/ && (prev == "blank" || prev == "heading" || prev == "field") {
-      print "F " $0; prev = is_field($0) ? "field" : "other"; next
-    }
-    { prev = "other" }
-  '
-}
-
-# known_fields — the fields a line at the left margin may follow as a trailer follows another:
-# 'Reviewed at:', 'Folded from:', and the template's own, without their list mark.
-known_fields() {
-  printf '%s\n' "Reviewed at:" "Folded from:"
-  sed -n 's/^- //p' <<< "$TEMPLATE_FIELDS" | sed 's/[*][*]$//'
-}
-
-# lacking <hand-off lines> — given the lines hand_off_lines printed, add as one finding each
-# heading and field of the pull request template the hand-off lacks. It reads no value: the
-# session writes it, and bind() refuses a 'Reviewed at:' without a commit. Without a template it
-# asks for nothing.
-lacking() {
-  local lines="$1" f f_key finding missing=()
-  while IFS= read -r f; do
-    [[ -n "$f" ]] || continue
-    if [[ "$f" == "## "* ]]; then
-      grep -qxF -- "H $f" <<< "$lines" || missing+=("$f")
-    else
-      f_key="${f#- }"
-      awk -v f="F ${f_key%\*\*}" 'index($0, f) == 1 { found = 1 } END { exit !found }' \
-        <<< "$lines" || missing+=("$f")
-    fi
-  done <<< "$TEMPLATE_FIELDS"
-  ((${#missing[@]})) || return 0
-  finding="the hand-off lacks ${#missing[@]} $( ((${#missing[@]} == 1)) && echo "heading or field" || echo "headings and fields") of $TEMPLATE:"
-  for f in "${missing[@]}"; do finding+=$'\n'"    $f"; done
-  findings+=("$finding")
-}
-
-# bind <label> <lines> <tip> <before> <what> — hold the 'Reviewed at:' line of the lines
-# hand_off_lines printed against the commits after <before> up to <tip>, <what> naming them in a
-# finding. Returns 0 for a review at the tip, 2 with the commits after the review added as a
-# finding, 1 with a finding that it binds nothing.
-bind() {
-  local label="$1" lines="$2" tip="$3" before="$4" what="$5" line reviewed sha n finding c
-  line="$(sed -n 's/^F //p' <<< "$lines" | grep -m1 -E '^Reviewed at:[[:space:]]*[^[:space:]]')"
-  reviewed="$(sed -E 's/^[^:]*:[[:space:]]*//; s/[[:space:],].*$//; s/`//g' <<< "$line")"
-  if [[ -z "$reviewed" ]]; then
-    findings+=("$label: no 'Reviewed at:' commit in its message — the review is bound to nothing")
-    return 1
-  fi
-  # A hash only: a branch name or 'HEAD~1' resolves to wherever it points now, not to what the
-  # review saw, and so does a ref whose name looks like one, which git prefers to the hash.
-  sha=""
-  [[ "$reviewed" =~ ^[0-9a-fA-F]{7,40}$ ]] && sha="$(git rev-parse --verify -q "$reviewed^{commit}" 2>/dev/null)"
-  [[ "$sha" == "${reviewed,,}"* ]] || sha=""
-  if [[ -z "$sha" ]] || ! git merge-base --is-ancestor "$sha" "$tip" \
-    || git merge-base --is-ancestor "$sha" "$before"; then
-    findings+=("$label: reviewed at '$reviewed', which is no commit of $what")
-    return 1
-  fi
-  if [[ "$sha" == "$(git rev-parse "$tip")" ]]; then
-    return 0
-  fi
-  n="$(git rev-list --count "$sha..$tip")"
-  finding="$label: $n commit$( ((n == 1)) || echo s) after the review at $(git rev-parse --short "$sha"), unreviewed:"
-  while IFS= read -r c; do finding+=$'\n'"    $c"; done < <(git log --format='%h %s' "$sha..$tip")
-  while IFS= read -r c; do finding+=$'\n'"   $c"; done < <(git diff --stat "$sha" "$tip")
-  findings+=("$finding")
-  return 2
-}
-
-# fold <lines> — where the hand-off reviewed at the head names a fold on its 'Folded from:' line,
-# hold the tree and the base it recorded against the head's (AGENTS.md, section 5). The folded
-# head itself is not read: after a force-push no clone may hold it. Sets FOLDED to the folded
-# head; returns 0 for a fold that keeps both, 1 with a finding that the fold binds nothing, 2 for
-# a hand-off without the line.
-fold() {
-  local line folded tree base_at head_tree merge finding c
-  local hex='[0-9a-fA-F]{7,40}' sp='[[:space:]]*'
-  line="$(sed -n 's/^F //p' <<< "$1" | grep -m1 -E '^Folded from:' | tr -d '`')"
-  [[ -n "$line" ]] || return 2
-  if [[ ! "$line" =~ ^Folded\ from:$sp($hex)$sp,${sp}tree[[:space:]]+($hex)$sp,${sp}base[[:space:]]+($hex)([^0-9a-fA-F]|$) ]]; then
-    findings+=("the hand-off: its 'Folded from:' line names no '<commit>, tree <tree>, base <commit>' — the fold binds nothing")
-    return 1
-  fi
-  folded="${BASH_REMATCH[1],,}" tree="${BASH_REMATCH[2],,}" base_at="${BASH_REMATCH[3],,}"
-  head_tree="$(git rev-parse "$head^{tree}")" merge="$(git merge-base "$head" "$base")"
-  # Where the folded head resolves, as in the clone that folded it, its own tree and base are
-  # held against the recorded ones: a tree copied from the head after the fixups would bind them
-  # unreviewed.
-  if git cat-file -e "$folded^{commit}" 2> /dev/null; then
-    c="$(git rev-parse "$folded^{tree}")"
-    if [[ "$c" != "$tree"* ]]; then
-      findings+=("the hand-off: the fold from ${folded:0:7} recorded the tree ${tree:0:7}, but the folded head has the tree ${c:0:7}: the review binds nothing")
-      return 1
-    fi
-    c="$(git merge-base "$folded" "$base")"
-    if [[ "$c" != "$base_at"* ]]; then
-      findings+=("the hand-off: the fold from ${folded:0:7} recorded the base ${base_at:0:7}, but the folded head stands on ${c:0:7}: the review binds nothing")
-      return 1
-    fi
-  fi
-  if [[ "$merge" != "$base_at"* ]]; then
-    findings+=("the hand-off: the fold from ${folded:0:7} recorded the base ${base_at:0:7}, but the head stands on $(git rev-parse --short "$merge"): the base moved, and the review binds nothing")
-    return 1
-  fi
-  if [[ "$head_tree" != "$tree"* ]]; then
-    finding="the hand-off: the fold from ${folded:0:7} recorded the tree ${tree:0:7}, but the head has the tree ${head_tree:0:7}: the change is unreviewed"
-    if git cat-file -e "$tree^{tree}" 2> /dev/null; then
-      finding+=":"
-      while IFS= read -r c; do finding+=$'\n'"   $c"; done < <(git diff --stat "$tree" "$head_tree")
-    else
-      finding+="; the recorded tree is not in this clone, so its diff is not shown"
-    fi
-    findings+=("$finding")
-    return 1
-  fi
-  FOLDED="${folded:0:7}"
-}
 
 # adr_text <commit> — the ADR files whose text the commit changes, Status, Date, and Deciders
 # lines aside.
@@ -344,31 +120,79 @@ report() {
   exit 0
 }
 
-lines=""
-if [[ -n "$hand_off" ]]; then
-  read_template
-  lines="$(hand_off_lines "$(known_fields)" < "$hand_off")"
-  lacking "$lines"
-fi
+# trailer <key> <commit> — the first value of the trailer <key> in the commit's message.
+trailer() {
+  git log -1 --format="%(trailers:key=$1,valueonly,separator=%x0A)" "$2" | sed -n '1{s/[[:space:]`]//g;p;}'
+}
+
+# The hand-off commit, and the newest one passed over, as find_handoff of scripts/lib/git.sh finds
+# them: a ticket's hand-off on a feat/ branch is passed over, so the feat/ branch needs one of its
+# own, and the one passed over is reported where none is found. A trailer without a hash makes its
+# commit the hand-off, which then binds nothing.
+merge="$(git merge-base "$head" "$base")"
+read -r handoff other <<< "$(find_handoff "$base" "$head")"
+[[ "$handoff" == - ]] && handoff=""
+[[ "$other" == - ]] && other=""
+
+# git_bind — hold the trailers of the hand-off commit against the head: the review binds while the
+# head keeps the reviewed tree and base. Returns 0 where it binds, 2 with the commits the review
+# did not see added as a finding, and 1 with a finding that it binds nothing.
+git_bind() {
+  local short tree at head_tree seen finding c
+  local hex='^[0-9a-fA-F]{7,40}$'
+  short="$(git rev-parse --short "$handoff")"
+  tree="$(trailer Reviewed-tree "$handoff")" at="$(trailer Reviewed-base "$handoff")"
+  for c in "Reviewed-tree:$tree" "Reviewed-base:$at"; do
+    if [[ ! "${c#*:}" =~ $hex ]]; then
+      findings+=("the hand-off commit $short: its '${c%%:*}:' trailer names no hash — the review is bound to nothing")
+      return 1
+    fi
+  done
+  tree="${tree,,}" at="${at,,}"
+  if [[ "$(git rev-parse "$handoff^{tree}")" != "$(git rev-parse "$handoff~1^{tree}" 2> /dev/null)" ]]; then
+    findings+=("the hand-off commit $short changes files; a hand-off commit has an empty diff — the review is bound to nothing")
+    return 1
+  fi
+  head_tree="$(git rev-parse "$head^{tree}")"
+  [[ "$head_tree" == "$tree"* ]] && return 0
+  # The newest commit with the reviewed tree; what changed the tree after it is unreviewed.
+  seen=""
+  while IFS= read -r c; do
+    [[ "$(git rev-parse "$c^{tree}")" == "$tree"* ]] && { seen="$c"; break; }
+  done < <(git rev-list "$base..$head")
+  if [[ -z "$seen" ]]; then
+    findings+=("the hand-off commit $short: no commit since the base has the reviewed tree ${tree:0:7} — only a review of the whole branch binds")
+    return 1
+  fi
+  finding="the hand-off commit $short: the review saw $(git rev-parse --short "$seen"); these commits change the tree after it, unreviewed:"
+  while IFS= read -r c; do
+    [[ "$(git rev-parse "$c^{tree}")" == "$(git rev-parse "$c~1^{tree}")" ]] && continue
+    finding+=$'\n'"    $(git log -1 --format='%h %s' "$c")"
+  done < <(git rev-list --reverse --no-merges "$seen..$head")
+  while IFS= read -r c; do finding+=$'\n'"   $c"; done < <(git diff --stat "$seen" "$head")
+  findings+=("$finding")
+  return 2
+}
 
 if ((n == 0 && ${#merges[@]} == 0)); then
   echo "Review binding sensor: no commit since $since — nothing to read$(below)."
   report
 fi
 
-if [[ -z "$hand_off" ]]; then
-  echo "Review binding sensor: $commits since $since, bound only by a hand-off: name the pull request's description with --hand-off <file>$(below)."
+if [[ -z "$handoff" && -n "$other" ]]; then
+  findings+=("the hand-off commit $(git rev-parse --short "$other"): the review saw the base $(trailer Reviewed-base "$other" | cut -c1-7), but the head stands on $(git rev-parse --short "$merge") — a rebase since the review, or a ticket's hand-off on a feat/ branch; only a review of the whole branch binds")
+  echo "Review binding sensor: $commits since $since, with no hand-off commit of their own$(below)."
   report
 fi
 
-if bind "the hand-off" "$lines" "$head" "$base" "the branch since the base"; then
-  fold "$lines"
-  case $? in
-    0) echo "Review binding sensor: the hand-off was reviewed at $FOLDED and binds at the head, $(git rev-parse --short "$head"), by a fold of the same tree on the same base, which covers the $commits since $since$(below)." ;;
-    1) echo "Review binding sensor: $commits since $since, bound only by the hand-off$(below)." ;;
-    *) echo "Review binding sensor: the hand-off was reviewed at the head, $(git rev-parse --short "$head"), which covers the $commits since $since$(below)." ;;
-  esac
+if [[ -z "$handoff" ]]; then
+  echo "Review binding sensor: $commits since $since, bound only by a hand-off commit with the trailers Reviewed-tree and Reviewed-base (AGENTS.md, section 5)$(below)."
+  report
+fi
+
+if git_bind; then
+  echo "Review binding sensor: the hand-off commit $(git rev-parse --short "$handoff") binds the review at the head, $(git rev-parse --short "$head"), which covers the $commits since $since$(below)."
 else
-  echo "Review binding sensor: $commits since $since, bound only by the hand-off$(below)."
+  echo "Review binding sensor: $commits since $since, bound only by the hand-off commit $(git rev-parse --short "$handoff")$(below)."
 fi
 report

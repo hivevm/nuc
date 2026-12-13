@@ -114,6 +114,36 @@ printf -- '- Measures: checks 31 s | review rounds 3\n' > "$d/fix/pr-9"
 expect "a Measures line without tokens reads its rounds" "$d" 0 \
   "  - #9 docs/five: 2 h from its first commit to its merge, 3 rounds of review"
 
+# A branch that ends in a hand-off commit carries its Measures line in git: the description, which
+# gh would answer with other rounds, is not read.
+git -C "$d" switch -q -c ticket/spec/02-two main
+echo "10 a" > "$d/10.txt"
+at "2026-11-10T08:00:00Z" "$d" add -A
+at "2026-11-10T08:00:00Z" "$d" commit -q -m "work 10"
+at "2026-11-10T09:00:00Z" "$d" commit -q --allow-empty -m "docs(handoff): two" \
+  -m "- Measures: checks 20 s | review rounds 4" --trailer "Reviewed-tree: abc1234" \
+  --trailer "Reviewed-base: $(git -C "$d" merge-base HEAD main)"
+git -C "$d" switch -q main
+at "2026-11-10T09:00:00Z" "$d" merge -q --no-ff -m "Merge pull request #10 from owner/ticket/spec/02-two" ticket/spec/02-two
+printf -- '- Measures: checks 1 s | review rounds 9\n' > "$d/fix/pr-10"
+expect "the hand-off commit's Measures line is read, not the description" "$d" 0 \
+  "  - #10 ticket/spec/02-two: 1 h from its first commit to its merge, 4 rounds of review"
+
+# A hand-off commit of another base, such as a ticket's on a feat/ branch, is passed over: the
+# description is read.
+git -C "$d" switch -q -c ticket/spec/03-three main
+echo "11 a" > "$d/11.txt"
+at "2026-11-11T08:00:00Z" "$d" add -A
+at "2026-11-11T08:00:00Z" "$d" commit -q -m "work 11"
+at "2026-11-11T09:00:00Z" "$d" commit -q --allow-empty -m "docs(handoff): three" \
+  -m "- Measures: checks 20 s | review rounds 5" --trailer "Reviewed-tree: abc1234" \
+  --trailer "Reviewed-base: $(git -C "$d" rev-parse HEAD)"
+git -C "$d" switch -q main
+at "2026-11-11T09:00:00Z" "$d" merge -q --no-ff -m "Merge pull request #11 from owner/ticket/spec/03-three" ticket/spec/03-three
+printf -- '- Measures: checks 1 s | review rounds 2\n' > "$d/fix/pr-11"
+expect "a hand-off commit of another base is passed over" "$d" 0 \
+  "  - #11 ticket/spec/03-three: 1 h from its first commit to its merge, 2 rounds of review"
+
 # Only the ten newest merges are read; the eleventh, the oldest, is counted and not listed.
 d3="$(repo many)"
 for n in 1 2 3 4 5 6 7 8 9 10 11; do

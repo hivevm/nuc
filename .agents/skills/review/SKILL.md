@@ -18,9 +18,8 @@ The reviewer runs in a context that did not write the change and is handed only:
 - the task: the ticket or the request, with its acceptance criteria;
 - [`AGENTS.md` §1](../../../AGENTS.md#1-principles) and
   [§5](../../../AGENTS.md#5-quality-bar--definition-of-done);
-- the *Doubts* section of the hand-off draft under `.scratch/`, the pull request description that
-  fills the sections of the pull request template
-  ([NUC-main-only-via-pr §5](../../../docs/adr/NUC-main-only-via-pr.md)): what the implementer
+- the *Doubts* section of the hand-off draft under `.scratch/`, in the form of
+  [`handoff.md`](handoff.md): what the implementer
   disagreed with, what it was unsure of, what it could not confirm, and what a derived project
   acts on;
 - [`docs/CONVENTIONS.md`](../../../docs/CONVENTIONS.md);
@@ -64,7 +63,7 @@ A second review that sees the fixes is handed two things: the commits after the 
 review saw, and the findings they answer. It judges those. Where the agent can continue a
 session, it continues the first review's, which has read the change already and wrote none of
 the fixes. A later change gets a review session of its own. After a rework, the review is of the
-whole branch at its head ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)),
+whole branch at its head ([NUC-main-only-via-pr §5](../../../docs/adr/NUC-main-only-via-pr.md)),
 except after a fold that keeps the base and the tree of the reviewed head, which needs none.
 
 ## 2. Report on two axes, kept apart
@@ -150,34 +149,25 @@ How a fix is committed depends on the branch:
 - A fix that spans commits is a commit of its own.
 - Every fix on any other branch is a commit of its own, since `main` keeps what it merges.
 
-The hand-off records in its *Review* section:
+The hand-off is a commit with an empty diff at the head of the branch, written after the last
+review round. Its message is the hand-off, in the form of [`handoff.md`](handoff.md), and its
+trailers name what that round saw:
 
-- who reviewed;
-- the findings on both axes;
-- what was fixed;
-- the commit the reviewer was handed, on its `Reviewed at:` line.
+```bash
+git commit --allow-empty --cleanup=whitespace -F .scratch/<hand-off>.md \
+  --trailer "Reviewed-tree: $(git rev-parse <reviewed>^{tree})" \
+  --trailer "Reviewed-base: $(git merge-base <reviewed> <target>)"
+```
 
-The fixes come after that commit.
-[`scripts/sensor-review-binding.sh`](../../../scripts/sensor-review-binding.sh) lists them for
-the human who decides the merge, unless a second review sees them first and the line moves.
-After a rework, the pull request's description carries that line. After a fold that keeps the base
-and the tree of the reviewed head, the line moves to the new head, and a list item right below it,
-`- Folded from: <reviewed head>, tree <its tree>, base <its merge base>`, names what the review
-saw. Without its mark, the line would continue the item above it and go unread. Before the fold,
-`git rev-parse <reviewed head>^{tree}` and `git merge-base <reviewed head> <base>` give the tree
-and the base. Beside it stands the output of
-`git range-diff <base>..<reviewed head> <base>..<new head>`, run before the push. The sensor holds
-the tree and the base against the new head and lists the change as unreviewed where either
-differs. A fixup made after the review changes the tree, so a fold of it is no fold here: it
-takes a review that sees the fixups first.
+`<reviewed>` is the commit the last round was handed; `<target>` is `origin/main`, or the `feat/`
+branch a ticket goes into, which `scripts/sensor-review-binding.sh feat/<topic>` then reads.
+The commit is appended, never amended
+([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md)).
+[`scripts/check-all.sh`](../../../scripts/check-all.sh) lists each commit the review did not see;
+a fold that keeps the tree and the base keeps the review.
 
-Before the hand-off goes out, it holds each heading and each field of
-[`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md), the four of
-*Doubts* and `Reviewed at:` among them.
-[`scripts/sensor-review-binding.sh --hand-off <draft>`](../../../scripts/sensor-review-binding.sh)
-lists each one the draft lacks, read off the template, and fails nothing. A field counts only on
-a line of its own, so a field named in prose, as a commit body gathered into the hand-off may
-name it, does not count. The sensor reads no field's value: the session writes the reviewed
-commit on the `Reviewed at:` line itself, and the sensor refuses the line without it.
+The hand-off records in its *Review* section who reviewed, the findings on both axes, and what
+was fixed. The `--cleanup=whitespace` keeps its `## ` headings, which git would strip as comments
+where an editor opens.
 
 The `Measures:` line of the hand-off counts this review among its review rounds.
