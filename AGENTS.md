@@ -202,17 +202,14 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
   - A finding that must be fixed must be fixed before the hand-off. A lesser one must be fixed or
     named in the doubts of the hand-off.
   - Each existing test that the diff changes or removes must have a reason.
-  - The hand-off must name the commit the review saw. A sensor lists what landed after it. A
-    sensor is a script that reports. It fails only where a decision makes it a check, as
+  - The hand-off is a commit with an empty diff at the head of the branch. Its trailers
+    `Reviewed-tree:` and `Reviewed-base:` name the tree and the merge base the last review saw.
+  - The review binds while the head keeps that tree and base, so a fold keeps it.
+    [`scripts/sensor-review-binding.sh`](scripts/sensor-review-binding.sh) lists each commit the
+    review did not see. A change of the base needs a review of the whole branch.
+  - A sensor is a script that reports. It fails only where a decision makes it a check, as
     `--require` makes the plain-rules sensor
     ([NUC-checks-are-bash §4](docs/adr/NUC-checks-are-bash.md)).
-  - A rework replaces the commits a review saw. After a rework, only a review of the whole branch
-    at its head binds, except after a fold.
-  - A fold only joins commits or rewords their messages. It keeps the base and the tree of the
-    reviewed head. After a fold, the review of the folded head binds at the new head.
-  - The hand-off names the folded head, its tree, and its base on a `Folded from:` line, beside
-    the range-diff of the fold. A sensor holds the tree and the base. The reader judges the
-    range-diff.
   - The review scales with the change ([§1](#1-principles)). A change with green checks gets a
     light review when it touches only these paths:
     - `.github/ISSUE_TEMPLATE/`;
