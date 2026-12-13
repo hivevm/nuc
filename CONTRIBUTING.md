@@ -284,11 +284,13 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    before the push.
 6. Test it in the pipelines: `git push -u origin feat/<topic>`, then open a draft pull request,
    `gh pr create --draft --base main --body-file .scratch/<hand-off>.md`, which runs them on every
-   push against what the merge into `main` would produce. Its description is the hand-off of the
-   whole branch: it gathers the summaries, the doubts, and what a derived project acts on from the
-   hand-off drafts of the branches it integrates, which step 2 keeps under `.scratch/`. A branch
-   kept without a pull request, such as an experiment, runs them by hand:
-   `gh workflow run checks.yml --ref feat/<topic>`. A rework already pushed goes out with
+   push against what the merge into `main` would produce. While the branch carries a fixup, the
+   last step of its `sensors` job fails on each fixup
+   ([`scripts/check-fixups.sh`](scripts/check-fixups.sh)), until the rebuild of step 7. Its
+   description is the hand-off of the whole branch: it gathers the summaries, the doubts, and what
+   a derived project acts on from the hand-off drafts of the branches it integrates, which step 2
+   keeps under `.scratch/`. A branch kept without a pull request, such as an experiment, runs them
+   by hand: `gh workflow run checks.yml --ref feat/<topic>`. A rework already pushed goes out with
    `git push --force-with-lease`.
 7. Make the pull request ready. First rebuild the branch on `main` as one commit per topic:
    `git fetch origin`, then `git rebase -i --autosquash origin/main`, or a form of step 4 without
