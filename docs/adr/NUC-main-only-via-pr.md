@@ -60,9 +60,9 @@ through merged pull requests.
    - Before its pull request into `main`, the `feat/` branch is rebuilt on `main` as one commit per
      topic. A topic that changes ADRs carries them in a commit of ADRs only, before its code. Each
      topic's message names the work it folds.
-   - The description of that pull request is the hand-off of the whole branch. It carries a review
-     of the whole branch at its head or, after a fold, the review of the folded head, as
-     [`AGENTS.md` §5](../../AGENTS.md#5-quality-bar--definition-of-done) says.
+   - The hand-off of the whole branch is the commit at its head, as
+     [`AGENTS.md` §5](../../AGENTS.md#5-quality-bar--definition-of-done) says. Its review binds
+     while the branch keeps the reviewed tree and base, so a fold keeps it.
    - Until the `feat/` branch merges into `main`, the human may rework and push all of it again.
 6. **Hooks.** The git hooks under `.githooks/` must enforce each rule of this ADR that a file
    decides.
@@ -141,8 +141,8 @@ The catalogue has no entry for the last two choices, and neither needs an ADR.
 ## Consequences
 
 - Positive: nothing reaches `main` or the remote without a human and the required checks.
-- Positive: the history of `main` reads one commit per topic, and the merge of each pull request
-  carries the hand-off of its branch.
+- Positive: the history of `main` reads one commit per topic, and each merged branch ends in its
+  hand-off commit, which any host shows.
 - Positive: the binding sensor routes a change to the hooks or the integration steps here.
 - Negative: every push waits for a human, and an agent cannot finish an integration alone.
 - Negative: hooks are enabled per clone, so a clone without them relies on the remote alone.
@@ -160,9 +160,9 @@ Five self-tests cite this ADR:
   (clause 7);
 - `scripts/test-check-fixups.sh`: a pull request into `main` carries no fixup commit (clause 4).
 
-The ruleset on `main` holds clause 4 on the remote. Given the pull request's description with
-`--hand-off`, `scripts/sensor-review-binding.sh` reports whether the review stands at the head.
-It also lists a merge on the branch (clause 5), and it never fails.
+The ruleset on `main` holds clause 4 on the remote. `scripts/sensor-review-binding.sh` reads the
+hand-off commit at the head of the branch and reports whether its review binds the head. It also
+lists a merge on the branch (clause 5), and it never fails.
 
 **Not mechanically decidable:** the review holds clauses 2 and 3. It also holds whether a `feat/`
 branch is folded by topic before its pull request (clause 5), beyond the fixups

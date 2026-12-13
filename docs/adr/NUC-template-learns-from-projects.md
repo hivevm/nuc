@@ -13,7 +13,7 @@ a path that costs a review round. Today that knowledge stays in the project. It 
 template only when its human remembers it and writes to the maintainer.
 
 The template measures its own work since v0.10.0. `scripts/check-all.sh` names the time of each
-check. The pull request template carries the line
+check. The hand-off carries the line
 `Measures: checks <n> s | review rounds <n>`.
 `scripts/sensor-work-measures.sh` reports the hours and rounds of review per merge, and
 `scripts/sensor-red-commits.sh` the commits that were red alone. A derived project has the same
@@ -79,7 +79,7 @@ revision as issues in one form, sent by a human.
 
 **Out of scope:**
 
-- the measures themselves, which the toolchain and the pull request template carry;
+- the measures themselves, which the toolchain and the hand-off carry;
 - a reader of the harness's tokens, which belongs to `hivevm/nuc-tools`;
 - findings a project's human sends outside a design revision, by any channel they choose;
 - the labels, milestones, and triage of `hivevm/nuc` beyond clause 5.
