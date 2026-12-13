@@ -15,7 +15,8 @@ adapter with one CI file that calls the check runner.
 - [ ] Given the documents, when the documentation check and the budget check run, then they pass;
       the rule text the documents name grows only by the lines the human accepts in the hand-off.
 - [ ] Given the setup guide, when a project on another host follows it, then it names each file
-      of the adapter to delete and the one CI file to write.
+      of the adapter to delete and the one CI file to write. The setup adds no step that asks for
+      the host (the human's decision of 2026-12-13).
 
 ## Read first
 

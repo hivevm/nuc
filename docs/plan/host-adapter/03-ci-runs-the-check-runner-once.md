@@ -36,4 +36,5 @@ the runner and that the contributing guide names that one job as the required ch
 ## Mode
 
 with the human: the change to the required checks is a repository setting only the human makes,
-in the same step as the merge.
+in the same step as the merge. Stop and hand off where the one job takes longer than 5 minutes in
+CI: the human then decides on jobs by group (decision of 2026-12-13).
