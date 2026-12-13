@@ -149,7 +149,7 @@ The catalogue has no entry for the last two choices, and neither needs an ADR.
 
 ## Enforcement
 
-Four self-tests cite this ADR:
+Five self-tests cite this ADR:
 
 - `scripts/test-git-hooks.sh`: no commit or merge on `main` (clause 1), no push to it or move of
   it past `origin/main` (clause 4). It also refuses a merge on a `feat/` branch (clause 5);
@@ -157,12 +157,14 @@ Four self-tests cite this ADR:
   `main`, and the local `main` only takes up the remote's (clause 4). The readiness script also
   refuses a branch that carries a merge (clause 5);
 - `scripts/test-sensor-repo-settings.sh`: the sensor reports each repository setting that differs
-  (clause 7).
+  (clause 7);
+- `scripts/test-check-fixups.sh`: a pull request into `main` carries no fixup commit (clause 4).
 
 The ruleset on `main` holds clause 4 on the remote. Given the pull request's description with
 `--hand-off`, `scripts/sensor-review-binding.sh` reports whether the review stands at the head.
 It also lists a merge on the branch (clause 5), and it never fails.
 
-**Not mechanically decidable:** the review holds clauses 2 and 3, and whether a `feat/` branch is
-folded by topic before its pull request (clause 5). It also holds a bypass under clause 6, and
-clause 7 beyond the repository settings.
+**Not mechanically decidable:** the review holds clauses 2 and 3. It also holds whether a `feat/`
+branch is folded by topic before its pull request (clause 5), beyond the fixups
+`scripts/check-fixups.sh` fails. And it holds a bypass under clause 6, and clause 7 beyond the
+repository settings.
