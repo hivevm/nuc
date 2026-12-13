@@ -24,6 +24,8 @@ Step 5 shrinks to:
   the successor, except one in `docs/SPECIFICATION.md`, which step 2 hands to the human;
 - name in the hand-off each citation of an old ADR in a proposed ADR, which no check reads.
 
+The human decided on 2026-12-13 to shrink the step, as described here.
+
 ## Acceptance criteria
 
 - [ ] Given section 5 of the skill, when step 5 is read, then it names the docs check for the
