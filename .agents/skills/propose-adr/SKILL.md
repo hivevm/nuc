@@ -75,9 +75,10 @@ nobody chose is an alternative in the record.
    status line: the human flips it when accepting this one
    ([mechanics](../../../docs/adr/README.md#mechanics)).
    - Compare the *Applies to* of each old ADR with this one's. A path the old one names and this
-     one drops stops binding once the old one is superseded.
+     one drops stops binding once the old one is superseded, since
      [`scripts/sensor-binding-adrs.sh`](../../../scripts/sensor-binding-adrs.sh) reads only the
-     *Applies to* of the ADRs in force.
+     *Applies to* of the ADRs in force. While this one is proposed, the sensor lists each such
+     path on every run.
    - Keep each path the *Decision* still binds. Name each path this one drops in the hand-off,
      with the reason.
 8. Run [`scripts/check-docs.sh`](../../../scripts/check-docs.sh).

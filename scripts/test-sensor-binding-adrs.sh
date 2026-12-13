@@ -359,6 +359,80 @@ reject "a change in that check binds no ADR that names another rule" "$d" "- $(a
 olds "$d" true :
 reject "an old key binds no other check" "$d" "- $(adr_id 4) ("
 
+# --- the paths a successor drops -------------------------------------------------------------
+
+# successor <dir> <number> <status> <applies to> <predecessor>... — write an ADR header that
+# supersedes the predecessors, its Supersedes field wrapped after the first.
+successor() {
+  local dir="$1" n="$2" status="$3" applies="$4" first=1 p
+  shift 4
+  adr "$dir" "$n" "$status" "$applies"
+  for p in "$@"; do
+    if ((first)); then
+      printf -- '- **Supersedes:** [%s](%s.md)' "$(adr_id "$p")" "$(adr_id "$p")"
+      first=0
+    else
+      printf ',\n  [%s](%s.md)' "$(adr_id "$p")" "$(adr_id "$p")"
+    fi
+  done >> "$dir/docs/adr/$(adr_id "$n").md"
+  echo >> "$dir/docs/adr/$(adr_id "$n").md"
+}
+
+d="$(repo drops)"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0004 "🟢 accepted" '`a.sh` and `b.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+successor "$d" 0005 "🟡 proposed" '`a.sh`' 4
+commit "$d" "a successor"
+drop="b.sh — in the Applies to of $(adr_id 4), not of its successor $(adr_id 5)"
+expect_with 0 "a proposed successor's drop is reported for a named path" "$d" "  - $drop" --path src/app.sh
+expect 0 "a proposed successor's drop is reported for a change" "$d" "  - $drop"
+reject "a path the successor names is no drop" "$d" "a.sh — in the Applies to"
+
+d="$(repo drops-two)"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0004 "🟢 accepted" '`a.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0005 "🟢 accepted" '`lib/` and `c.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+successor "$d" 0006 "🟡 proposed" '`lib/x.sh` and `a.sh`' 4 5
+commit "$d" "a successor of two"
+expect 0 "a drop of the second predecessor, in a wrapped field, is reported" "$d" \
+  "  - c.sh — in the Applies to of $(adr_id 5), not of its successor $(adr_id 6)"
+expect 0 "a directory the successor names only a part of is a drop" "$d" \
+  "  - lib/ — in the Applies to of $(adr_id 5), not of its successor $(adr_id 6)"
+
+d="$(repo drops-bare)"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0004 "🟢 accepted" '`a.sh` and `b.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0005 "🟢 accepted" '`c.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0006 "🟡 proposed" '`a.sh`'
+printf -- '- **Supersedes:** %s and [the other](%s.md)\n' "$(adr_id 4)" "$(adr_id 5)" \
+  >> "$d/docs/adr/$(adr_id 6).md"
+commit "$d" "a successor that names its predecessors bare and by a link of other text"
+expect 0 "a predecessor named bare is read" "$d" \
+  "  - b.sh — in the Applies to of $(adr_id 4), not of its successor $(adr_id 6)"
+expect 0 "a predecessor named by a link of other text is read" "$d" \
+  "  - c.sh — in the Applies to of $(adr_id 5), not of its successor $(adr_id 6)"
+
+d="$(repo drops-none)"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0004 "🟢 accepted" '`a.sh` and `lib/x.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+successor "$d" 0005 "🟡 proposed" '`a.sh`, `lib/`, and `d.sh`' 4
+commit "$d" "a successor that names every path"
+reject "a successor that names every path, or a directory above it, drops none" "$d" "in the Applies to of"
+
+d="$(repo drops-accepted)"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+adr "$d" 0004 "⚪ superseded by $(adr_id 5)" '`a.sh` and `b.sh`'
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
+successor "$d" 0005 "🟢 accepted" '`a.sh`' 4
+commit "$d" "an accepted successor"
+reject "an accepted successor's drop was judged at its proposal" "$d" "in the Applies to of"
+
 # --- summary ---------------------------------------------------------------------------------
 
 summary "Binding ADRs sensor self-test"
