@@ -39,6 +39,9 @@ write the hand-off commit.
       a review of the whole branch binds.
 - [ ] Given a hand-off commit without one of the two trailers, when the sensor runs, then it names
       the missing trailer.
+- [ ] Given a `feat/` branch whose range carries the hand-off commits of the tickets it
+      integrates and one of its own at its head, when the sensor runs, then it reads only the one
+      at the head; without one at the head, it reports that the branch has no hand-off.
 - [ ] Given each existing case of `scripts/test-sensor-review-binding.sh`, when it runs, then it
       passes unchanged.
 

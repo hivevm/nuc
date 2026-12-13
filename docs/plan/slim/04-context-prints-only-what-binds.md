@@ -15,8 +15,8 @@ normalization's.
 ## Acceptance criteria
 
 - [ ] Given the template's tree, when the sensor runs with `--sections --path
-      scripts/check-all.sh`, then its part on the ADRs that paths do not decide prints no path in
-      backticks and no rule key.
+      scripts/check-all.sh`, then its part on the ADRs that paths do not decide prints no path and
+      no rule key that the sensor matches; a token it does not match, such as a glob, stays.
 - [ ] Given the same run, when its words are counted, then that part is shorter than on `main`
       before the ticket; the hand-off names both counts.
 - [ ] Given each existing case of `scripts/test-sensor-binding-adrs.sh` that is not about that

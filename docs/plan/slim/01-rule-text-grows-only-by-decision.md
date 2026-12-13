@@ -15,6 +15,10 @@ check decides states only its intent and names the check. It records today's cou
 baseline, so the check passes on the tree it lands on. The check stands in the three lists of
 NUC-checks-are-bash §5.
 
+The ADR also decides who owns the baseline in a derived project, which edits section 6 of
+`AGENTS.md`, and what a take-up of a release does with the lines of the template's items. The
+hand-off names that under *A derived project acts on*.
+
 ## Acceptance criteria
 
 - [ ] Given the tree with its first baseline, when `scripts/check-all.sh` runs, then the budget
@@ -48,4 +52,6 @@ NUC-checks-are-bash §5.
 ## Mode
 
 with the human: the ticket proposes a `NUC-` ADR, which only the human accepts, and the template
-has no harness ADR to answer a cap on open agent work.
+has no harness ADR to answer a cap on open agent work. The stop: where the ADR, its review, and the
+check do not fit one session, the session hands off after the ADR's commits, and the check goes on
+in a ticket of its own.

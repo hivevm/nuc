@@ -68,7 +68,7 @@ for every agent and every human, and, by moving the hand-off into git, its use o
 1. As an agent starting work, I want only the prose I must match printed besides the ADRs that
    bind my paths, so that I spend my context on the work.
 2. As an agent following a skill, I want one place for the state of the sensors, so that no skill
-   names each sensor at each step.
+   names a sensor the runner already runs.
 3. As the human, I want a check to fail when rule text grows, so that the template grows only when
    I decide it should.
 4. As the human running a design revision, I want it to propose a rule to drop, so that rules
