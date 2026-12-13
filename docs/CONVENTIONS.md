@@ -23,4 +23,7 @@ skimmed. The design revision drops what prevented nothing
   in, such as `[docs/adr-index:twice]`, and the data of the finding, never its wording, so that
   rewording a message breaks no port. That a check has a table and its self-test reads it is the
   rule `docs/check-tables` of `scripts/check-docs.sh`.
+- **A self-test decides by what it sees, never by the clock** — a case asserts an output, a file,
+  or a process, since a case timed in seconds breaks on a loaded runner, as one of the runner's did
+  (#78). A time bound only fails a run that hangs.
 - **<Convention>** — what is done, and why.
