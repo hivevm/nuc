@@ -36,8 +36,8 @@ The reviewer runs in a context that did not write the change and is handed only:
   [`scripts/check-all.sh`](../../../scripts/check-all.sh) `--verbose`, whose tests-kept sensor
   lists the test files deleted and the skip markers added since the base;
 - the report of [`scripts/sensor-plain-rules.sh`](../../../scripts/sensor-plain-rules.sh) on the
-  change's commits, run by itself: `check-all.sh` passes a long sentence, and its report stands
-  among a long output;
+  change's commits, run by itself: `check-all.sh` passes a long sentence outside a proposed
+  project ADR, and its report stands among a long output;
 - for a normalization, its map and its clause table, and the record at the base commit
   ([NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
@@ -86,8 +86,9 @@ not met, or met by a test that does not decide it. Scope the task did not ask fo
    is a finding here.
 4. Of each statement the change adds to the rules, whether it is one sentence
    ([`AGENTS.md` §4](../../../AGENTS.md#4-working-style)). Each sentence the plain-rules report
-   names on a line the change adds to a project ADR is a lesser finding. A `proposed` ADR can
-   still be revised. After its acceptance, only a superseding ADR shortens the sentence.
+   names on a line the change adds to a proposed project ADR fails `check-all.sh` and must be
+   split. In an accepted project ADR it is a lesser finding: only a superseding ADR or a
+   normalization shortens it.
 5. Last, the *Doubts*, in their four fields:
    - each point under *Disagreed*, checked against its evidence;
    - each point under *Unsure*, settled or left to the human by name;

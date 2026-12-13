@@ -85,9 +85,9 @@ nobody chose is an alternative in the record.
 ## 4. Submit
 
 Run [`scripts/sensor-plain-rules.sh`](../../../scripts/sensor-plain-rules.sh) by itself and split
-each long sentence it names in the ADR. `--require` passes a long sentence, and after the
-acceptance only a superseding ADR or a normalization shortens it. Do the same after each
-revision of the ADR.
+each long sentence it names in the ADR. `--require`, which `check-all.sh` runs, fails on a long
+sentence while the ADR is proposed; after the acceptance only a superseding ADR or a
+normalization shortens it. Do the same after each revision of the ADR.
 
 An ADR whose `Supersedes:` field names others is read for its own citations of them, before the
 submission and after each revision. `grep` reads the file before its first commit too:
