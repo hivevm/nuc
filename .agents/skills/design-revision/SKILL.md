@@ -106,9 +106,12 @@ tickets landed or the counted changes, list what went wrong on the way. For each
 check have caught it? Then it becomes a check. Could a convention have prevented it?
 Then it is an entry in [`docs/CONVENTIONS.md`](../../../docs/CONVENTIONS.md).
 
-Then the reverse: a convention or a check that prevented nothing during the work in scope is
-dropped, unless an ADR or a criterion cites it
-([NUC-decisions-cite-tests §2](../../../docs/adr/NUC-decisions-cite-tests.md)).
+Then the reverse
+([NUC-design-is-revised §7](../../../docs/adr/NUC-design-is-revised.md)): propose to drop at
+least one rule, check, or skill step that prevented nothing since the last revision, or say why
+none qualifies. One an ADR or a criterion cites stays
+([NUC-decisions-cite-tests §2](../../../docs/adr/NUC-decisions-cite-tests.md)). The human
+decides.
 
 Then the rules added since the last revision:
 
@@ -117,16 +120,15 @@ Then the rules added since the last revision:
   [record's mechanics](../../../docs/adr/README.md#mechanics);
 - every step written into a skill.
 
-Read them from the diff of those files since the commit that set the date of the `Last design
-revision` line. While the line reads `none yet`, read them from all history. A rule in prose is
-the fallback for what no check can decide
+Read them from the diff of those files since the `Last design revision` line was dated, or from
+all history while it reads `none yet`. A rule in prose is the fallback for what no check can decide
 ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)), so each names the
 mistake it prevents, or it is a candidate to drop. Each that stays is set against the older ones
 beside it, and an older one it makes needless is a candidate too. One an ADR decides is dropped
 only as that ADR may change
 ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 The hand-off of the revision lists what was added and what it proposes to drop, with the lines each
-file gained and lost (`git diff --stat`), so the growth of the rule set is seen once per revision.
+file gained and lost (`git diff --stat`).
 
 ## 6. What the work cost and what slowed it
 
