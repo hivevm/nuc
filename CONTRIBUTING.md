@@ -262,26 +262,18 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    `gh pr merge` or the web interface, which write a merge commit or new commits. Never use
    GitHub's "Update branch", which writes a merge; only "Update with rebase" keeps it linear.
 4. Rework it as often as needed: rebase it, regroup its commits, or drop what did not hold,
-   with `git rebase -i --autosquash`. `--autosquash` folds in the fixups a review leaves, as the
-   `review` skill says. A pull request still open against the `feat/` branch is rebased onto the
+   with `git rebase -i --autosquash`. `--autosquash` folds in the fixups a review leaves; section
+   5 of the [`review`](.agents/skills/review/SKILL.md#5-after-the-review) skill gives the forms
+   that need no editor. A pull request still open against the `feat/` branch is rebased onto the
    rework.
-   - An agent whose harness refuses an interactive flag folds the fixups with
-     `git rebase --autosquash <base>`, which needs no editor from git 2.44 on. Before git 2.44,
-     `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>` does the same.
-     Then check that `git log --oneline <base>.. --grep='^fixup! '` prints nothing, and fold a
-     fixup it prints with the form for git before 2.44.
 5. After a rework, review the whole branch at its head
    ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)) and name that commit on the
    `Reviewed at:` line of the pull request of step 6, which
    [`review-binding.yml`](.github/workflows/review-binding.yml) reads on every push and edit.
-   A fold that keeps the base and the tree of the reviewed head needs no new review. The reviewed
-   head is the commit on the `Reviewed at:` line, not the head with the fixups after it. Before
-   the fold, note it, `git rev-parse <reviewed head>^{tree}`, and
-   `git merge-base <reviewed head> origin/main`. After it, move `Reviewed at:` to the new head,
-   and write the three on a list item `- Folded from: <reviewed head>, tree <tree>, base <base>`
-   right below it. Without its mark, the line would continue the item above it and go unread.
-   Beside it, add the output of `git range-diff <base>..<reviewed head> <base>..<new head>`, run
-   before the push.
+   A fold that keeps the base and the tree of the reviewed head needs no new review; the
+   hand-off names it on a `Folded from:` line, as section 5 of the
+   [`review`](.agents/skills/review/SKILL.md#5-after-the-review) skill says, with `origin/main`
+   as the `<base>` of its commands.
 6. Test it in the pipelines: `git push -u origin feat/<topic>`, then open a draft pull request,
    `gh pr create --draft --base main --body-file .scratch/<hand-off>.md`, which runs them on every
    push against what the merge into `main` would produce. While the branch carries a fixup, the
@@ -293,11 +285,11 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    by hand: `gh workflow run checks.yml --ref feat/<topic>`. A rework already pushed goes out with
    `git push --force-with-lease`.
 7. Make the pull request ready. First rebuild the branch on `main` as one commit per topic:
-   `git fetch origin`, then `git rebase -i --autosquash origin/main`, or a form of step 4 without
-   an editor. A topic that changes ADRs carries them in a commit of ADRs only, before its code.
-   Each topic's message names the work it folds, such as the reviewed branches and the tickets,
-   as `ticket 03 of <spec>` or `tickets 01 and 02 of <spec>`: the revision count reads that form
-   ([NUC-design-is-revised §4](docs/adr/NUC-design-is-revised.md)).
+   `git fetch origin`, then `git rebase -i --autosquash origin/main`, or a form without an editor
+   that step 4 points at. A topic that changes ADRs carries them in a commit of ADRs only, before
+   its code. Each topic's message names the work it folds, such as the reviewed branches and the
+   tickets, as `ticket 03 of <spec>` or `tickets 01 and 02 of <spec>`: the revision count reads
+   that form ([NUC-design-is-revised §4](docs/adr/NUC-design-is-revised.md)).
    [`scripts/ready-for-main.sh`](scripts/ready-for-main.sh) then refuses a fixup the rework left,
    and rebases the branch onto the remote's `main` where it lacks it. The rebuild is a rework, so
    the review of step 5 follows. Only a rebuild that is a fold takes its fold line instead: it

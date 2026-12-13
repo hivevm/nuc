@@ -435,13 +435,14 @@ hand_off 0 "the template of this repository asks no hand-off for Folded from" "$
   "the hand-off was reviewed at the head" "Folded from" \
   "$(sed -E -e ':a' -e '/<!--/{/-->/!{N;ba}}' -e 's/<!--.*-->//' "$ROOT/.github/PULL_REQUEST_TEMPLATE.md" \
     | grep -E '^(## |- [^:]+:)' | sed -E "s/^(- Reviewed at:).*/\1 $(g "$d" rev-parse HEAD)/")"
-# Each text that says how to write the line writes it as a list item: a line at the left margin
-# right after the 'Reviewed at:' item continues that item, and the sensor does not read it.
+# Each text that gives the form of the line writes it as a list item: a line at the left margin
+# right after the 'Reviewed at:' item continues that item, and the sensor does not read it. The
+# template and the review skill give it; any Markdown file that gives it gives it so.
 if ! grep -q -- '- Folded from:' "$ROOT/.github/PULL_REQUEST_TEMPLATE.md" \
-  || ! grep -q -- '`- Folded from:' "$ROOT/CONTRIBUTING.md" \
-  || ! grep -q -- '`- Folded from:' "$ROOT/.agents/skills/review/SKILL.md"; then
+  || ! grep -q -- '`- Folded from:' "$ROOT/.agents/skills/review/SKILL.md" \
+  || grep -qv -- '- Folded from: <' <<< "$(git -C "$ROOT" grep -hE 'Folded from: <' -- '*.md')"; then
   failed=$((failed + 1))
-  echo "FAIL: the template, CONTRIBUTING, and the review skill write Folded from as a list item" >&2
+  echo "FAIL: the template, the review skill, and every Markdown file that gives it write Folded from as a list item" >&2
 else
   passed=$((passed + 1))
 fi
