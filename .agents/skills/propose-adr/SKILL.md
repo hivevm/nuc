@@ -99,13 +99,9 @@ grep -nE '(^|[^A-Za-z0-9-])(<old>|<old>...)([^A-Za-z0-9-]|$)' docs/adr/<successo
 
 The pattern takes an identifier only as a whole, so `<CAT>-a` does not match `<CAT>-a-b`. A hit
 may name an old ADR in the `Supersedes:` field or as history, such as the context of the decision.
-A hit that cites an old ADR as binding is rewritten, since a superseded ADR is no rule
-([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)). Before the submission it goes into the
-proposal's commits of ADRs only
-([NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)),
-and after the review into a revision
-([NUC-decisions-are-proposed-then-accepted §4](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
-Once the ADR is accepted, only a superseding ADR or a normalization changes its text
+A hit that cites an old ADR as binding is rewritten as any change of the ADR before its
+acceptance, since a superseded ADR is no rule ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here));
+after it, only a superseding ADR or a normalization changes its text
 ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
 Commit on a branch and hand the ADR to the human as
