@@ -1,0 +1,30 @@
+# The baseline of the budget check, scripts/check-budget.sh (NUC-rule-text-is-budgeted).
+#
+# One line per item of the template's rule text: '<count> <item>', the count of its words and its
+# path. The check fails where a count differs from its line. A change that raises a line names it
+# in its hand-off, for the human to accept; a change that cuts lowers the line with it. The file
+# belongs to the template, and a take-up replaces it.
+
+2066 .agents/skills/design-revision/
+1742 .agents/skills/normalize/
+1407 .agents/skills/plan-feature/
+8079 .agents/skills/propose-adr/
+1653 .agents/skills/review/
+1010 .agents/skills/setup-project/
+1358 .agents/skills/work-tickets/
+2349 AGENTS.md
+536 docs/adr/NUC-adrs-are-named-by-category.md
+329 docs/adr/NUC-base-is-fixed.md
+850 docs/adr/NUC-checks-are-bash.md
+352 docs/adr/NUC-container-hides-host-daemon.md
+869 docs/adr/NUC-decisions-are-proposed-then-accepted.md
+368 docs/adr/NUC-decisions-cite-tests.md
+622 docs/adr/NUC-design-is-revised.md
+928 docs/adr/NUC-documents-are-fixed.md
+549 docs/adr/NUC-hooks-run-nuc.md
+706 docs/adr/NUC-large-work-is-planned.md
+682 docs/adr/NUC-main-only-via-pr.md
+495 docs/adr/NUC-procedures-are-skills.md
+530 docs/adr/NUC-releases-are-semver-tags.md
+278 docs/adr/NUC-rule-text-is-budgeted.md
+626 docs/adr/NUC-template-learns-from-projects.md

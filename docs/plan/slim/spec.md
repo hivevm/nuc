@@ -91,7 +91,7 @@ for every agent and every human, and, by moving the hand-off into git, its use o
   - A count under its baseline fails too, and names the count to record, so that a cut is locked
     in by the change that makes it.
   - A counted item without a baseline fails, such as a new skill or a new ADR.
-  - A derived project counts its own ADRs the same way.
+  - A derived project counts nothing of its own, by the human's decision of 2026-12-13.
 - **Intent in prose, cases in the check**: where a check decides a clause, the clause states its
   intent in a sentence or two and names the check and its key. The check's table is the full
   rule. New and corrected clauses of this spec follow this at once. Existing clauses follow it when
