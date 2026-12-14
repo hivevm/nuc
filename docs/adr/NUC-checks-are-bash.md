@@ -40,7 +40,8 @@ hooks and CI run them alike, but for the scripts of clause 7.
 6. **Local gate.** The git hooks run the checks before a commit, a merge, and a push. Their other
    refusals are [NUC-main-only-via-pr §6](NUC-main-only-via-pr.md). With `--changed`,
    `scripts/check-all.sh` runs a self-test only where its `# Inputs:` line names a changed path. CI
-   must run every self-test.
+   must run every self-test on `main`, and on a pull request that changes a path under `scripts/`,
+   `.agents/skills/`, or `.githooks/`. On any other pull request it may run as `--changed` does.
 7. **On instruction.** Three kinds of script run only on a human's instruction, never in
    `scripts/check-all.sh` or CI:
    - a sensor that reads what only the host holds, which may need the host's CLI, signed in as
@@ -117,6 +118,9 @@ The catalogue has no entry for the binary, and choosing it needs an ADR that nar
   the repository settings and of red commits.
 - Negative: a project's own script under `scripts/` takes its root as the template's do, a
   binding a take-up carries to it.
+- Negative: a pull request that changes no script, skill, or hook runs a self-test by its
+  `# Inputs:` line, which no check holds. One that names too little lets a red self-test show
+  first on `main`.
 - Follow-ups: whether the template's own checks move to a binary.
 
 ## Enforcement
@@ -128,9 +132,9 @@ The catalogue has no entry for the binary, and choosing it needs an ADR that nar
 - `scripts/check-shell.sh` lints every script, and `scripts/check-all.sh` refuses a bash below 4.4
   by name (clause 1). The rule `shell/bash-floor` of `scripts/check-shell.sh` holds each script
   that sources the floor to stop below it with its name.
-- `scripts/test-check-all.sh` holds `--changed`, and `scripts/test-git-hooks.sh` every refusal of
-  the hooks (clause 6). The enforcement of NUC-hooks-run-nuc holds the hooks to their shims
-  (clause 3).
+- `scripts/test-check-all.sh` holds `--changed` and a pull request's self-tests, and
+  `scripts/test-git-hooks.sh` every refusal of the hooks (clause 6). The enforcement of
+  NUC-hooks-run-nuc holds the hooks to their shims (clause 3).
 - `scripts/check-traceability.sh` fails on a sensor, the adapter's included, without its
   self-test, or a self-test that does not cite this ADR (clause 4). It names this ADR's
   identifier, which no normalization moves.
