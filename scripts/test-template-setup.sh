@@ -3,21 +3,22 @@
 # Self-test of the template setup (TEMPLATE-SETUP.md) against this repository's own files.
 #
 # The setup promises two things the fixture tests of the single checks cannot see, because they
-# hold only on the real scaffold: that the rule docs/template-identity of scripts/check-docs.sh
-# names every placeholder the setup leaves behind once its file is gone, and that a project
-# which has done every step is green. Each case copies the repository's files into a throwaway
-# git repository and runs the checks against the copy:
+# hold only on the real scaffold: that the rule docs/template-identity of scripts/check-docs.sh,
+# with the rule of the same name in the check of each host's adapter (DOC_CHECKS), names every
+# placeholder the setup leaves behind once its file is gone, and that a project which has done
+# every step is green. Each case copies the repository's files into a throwaway git repository
+# and runs the checks against the copy:
 #
-#   1. Setup file deleted, nothing else done: check-docs.sh names each placeholder of steps 1,
+#   1. Setup file deleted, nothing else done: the DOC_CHECKS name each placeholder of steps 1,
 #      2, 3, and 5 that is still in the tree, and the README's notes that point at the setup
 #      file while they are there, and the setup skill left behind. Every file that carries a
 #      token of a placeholder (TOKENS) is named in its output, so a placeholder added to a file
 #      no row knows of fails here.
 #   2. The remaining steps done, as an agent would do them from the steps' wording: no token is
-#      left, and check-docs.sh, check-traceability.sh, and check-devcontainer.sh pass.
+#      left, and the DOC_CHECKS, check-traceability.sh, and check-devcontainer.sh pass.
 #   3. The same, on the path 'No Dev Container?' of 'A small project': .devcontainer/ deleted and
 #      the rest of what the container brings removed as the path lists it, nothing superseded.
-#      check-docs.sh, check-traceability.sh, and check-devcontainer.sh pass. It runs while the
+#      The DOC_CHECKS, check-traceability.sh, and check-devcontainer.sh pass. It runs while the
 #      path is open, before a project has begun it.
 #   4. --close, run by a copy's own script: it refuses on a copy that carries the template's title
 #      (the template's own README, or that title put back where step 1 removed it), and after step
@@ -108,6 +109,13 @@ edit() {
 # run_check <dir> <script> — run one check against the copy; prints its output and exit code.
 run_check() { fixture "$1"; bash "$ROOT/scripts/$2" --root "$1" 2>&1; }
 
+# DOC_CHECKS — the checks that name what the setup leaves open, relative to scripts/:
+# check-docs.sh, and the check of each host's adapter, which holds the placeholders in the
+# adapter's files (NUC-host-is-an-adapter §2). run_checks <dir> runs each against the copy.
+DOC_CHECKS=(check-docs.sh)
+for f in "$ROOT"/scripts/host/*/check-*.sh; do [[ -f "$f" ]] && DOC_CHECKS+=("${f#"$ROOT"/scripts/}"); done
+run_checks() { local s; for s in "${DOC_CHECKS[@]}"; do run_check "$1" "$s"; done; }
+
 # expect_pass <name> <dir> <script> — the check must pass on the copy.
 expect_pass() {
   local name="$1" dir="$2" script="$3" out rc
@@ -129,7 +137,7 @@ open_steps() {
   d="$(copy open)"
   rm "$d/TEMPLATE-SETUP.md"
   stage "$d"
-  run_check "$d" check-docs.sh | grep '^  - ' | grep -v 'TEMPLATE-SETUP\.md'
+  run_checks "$d" | grep '^  - ' | grep -v 'TEMPLATE-SETUP\.md'
   awk -v q="'" '/^## / { section = substr($0, 4); next }
        /(^|[ *])…$/ && !(section in seen) {
          seen[section]; print "  - docs/SPECIFICATION.md: the section " q section q " still reads " q "…" q
@@ -286,8 +294,8 @@ PLACEHOLDERS=(
   "LICENSE|^Copyright .* Maintainer$|docs/template-identity:copyright @ LICENSE"
   "SECURITY.md|TODO: add a security contact|docs/template-identity:security @ SECURITY.md"
   "CODE_OF_CONDUCT.md|TODO: add a contact address|docs/template-identity:conduct @ CODE_OF_CONDUCT.md"
-  ".github/CODEOWNERS|^# /docs/|docs/template-identity:codeowners @ .github/CODEOWNERS"
-  ".github/CODEOWNERS|^# TODO: add a code owner|docs/template-identity:instruction @ .github/CODEOWNERS"
+  ".github/CODEOWNERS|^# /docs/|github/template-identity:codeowners @ .github/CODEOWNERS"
+  ".github/CODEOWNERS|^# TODO: add a code owner|github/template-identity:instruction @ .github/CODEOWNERS"
   "docs/SPECIFICATION.md|^# .*<Project Name>|docs/template-identity:projectname @ docs/SPECIFICATION.md"
   "docs/ARCHITECTURE.md|^# .*<Project Name>|docs/template-identity:projectname @ docs/ARCHITECTURE.md"
   "docs/GLOSSARY.md|^# .*<Project Name>|docs/template-identity:projectname @ docs/GLOSSARY.md"
@@ -297,7 +305,7 @@ PLACEHOLDERS=(
   "docs/GLOSSARY.md|^- \*\*<Term>\*\*|docs/template-identity:term @ docs/GLOSSARY.md"
   "docs/CONVENTIONS.md|^- \*\*<Convention>\*\*|docs/template-identity:convention @ docs/CONVENTIONS.md"
   "README.md|^- \*\*(Build|Test|Lint|Run):\*\* TODO|docs/template-identity:command @ README.md"
-  ".github/ISSUE_TEMPLATE/template-finding.md|^name: Template finding$|docs/template-identity:finding @ .github/ISSUE_TEMPLATE/template-finding.md"
+  ".github/ISSUE_TEMPLATE/template-finding.md|^name: Template finding$|github/template-identity:finding @ .github/ISSUE_TEMPLATE/template-finding.md"
   "README.md|\(TEMPLATE-SETUP\.md\)|docs/links:broken @ README.md @ TEMPLATE-SETUP.md"
   "CONTRIBUTING.md|^TEMPLATE-SETUP\.md |docs/project-layout:missing @ CONTRIBUTING.md @ TEMPLATE-SETUP.md"
   ".agents/skills/setup-project/SKILL.md|\(\.\./\.\./\.\./TEMPLATE-SETUP\.md\)|docs/links:broken @ .agents/skills/setup-project/SKILL.md @ ../../../TEMPLATE-SETUP.md"
@@ -306,7 +314,7 @@ PLACEHOLDERS=(
 d="$(copy pending)"
 rm "$d/TEMPLATE-SETUP.md"
 stage "$d"
-out="$(run_check "$d" check-docs.sh)"
+out="$(run_checks "$d")"
 for row in "${PLACEHOLDERS[@]}"; do
   file="${row%%|*}"
   rest="${row#*|}"
@@ -326,7 +334,7 @@ done
 identity_names() {
   local l
   while IFS= read -r l; do
-    [[ "$l" =~ ^(.*)\[docs/template-identity:[a-z]+\]$ ]] && table_datum "${BASH_REMATCH[1]}" "$1" && return 0
+    [[ "$l" =~ ^(.*)\[[a-z]+/template-identity:[a-z]+\]$ ]] && table_datum "${BASH_REMATCH[1]}" "$1" && return 0
   done <<< "$out"
   return 1
 }
@@ -509,7 +517,7 @@ else
   failed=$((failed + 1))
   echo "FAIL: placeholders no step of the setup replaces, in: $(tr '\n' ' ' <<< "$left")" >&2
 fi
-expect_pass "every step done passes the documentation checks" "$d" check-docs.sh
+for s in "${DOC_CHECKS[@]}"; do expect_pass "every step done passes the documentation checks, $s" "$d" "$s"; done
 expect_pass "every step done passes the traceability check" "$d" check-traceability.sh
 if [[ -f "$ROOT/scripts/check-devcontainer.sh" ]]; then
   expect_pass "every step done passes the Dev Container check" "$d" check-devcontainer.sh
@@ -534,7 +542,7 @@ if [[ -d "$ROOT/.devcontainer" && -f "$ROOT/scripts/check-devcontainer.sh" ]]; t
   stage "$d"
   if ! grep -q '^# Dev Container:' "$d/.gitignore"; then pass
   else fail "the small-project path leaves the lock comment of .gitignore"; fi
-  expect_pass "the small-project path passes the documentation checks" "$d" check-docs.sh
+  for s in "${DOC_CHECKS[@]}"; do expect_pass "the small-project path passes the documentation checks, $s" "$d" "$s"; done
   expect_pass "the small-project path passes the traceability check" "$d" check-traceability.sh
   expect_pass "the small-project path passes the Dev Container check" "$d" check-devcontainer.sh
 fi

@@ -54,8 +54,10 @@ The steps still open follow.
      [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
    - **License.** MIT ships in [`LICENSE`](LICENSE) and in the **License** section of the README.
      For another license, replace the text of both.
-   The rule `docs/template-identity` of [`scripts/check-docs.sh`](scripts/check-docs.sh) fails
-   on any of these placeholders still present once this file is gone.
+   The rules `docs/template-identity` of [`scripts/check-docs.sh`](scripts/check-docs.sh) and
+   `github/template-identity` of
+   [`scripts/host/github/check-github.sh`](scripts/host/github/check-github.sh), for the code
+   owners, fail on any of these placeholders still present once this file is gone.
 
    Then work through [**Repository settings**](CONTRIBUTING.md#repository-settings), before the
    setup's pull request is opened. They are the rules only the GitHub repository can enforce. Until
@@ -130,9 +132,10 @@ The steps still open follow.
    - **The environment** flips with `scripts/check-devcontainer.sh` and what its ADR adds. A
      project without a Dev Container removes it in a commit after the reviewed ADRs, as
      [A small project](#a-small-project) says, and supersedes nothing.
-   - **The supply chain** flips with
-     [`scripts/sensor-action-refs.sh`](scripts/sensor-action-refs.sh) run as its check, wired as
-     its [catalogue entry](.agents/skills/propose-adr/concepts/action-references.md) says.
+   - **The supply chain** flips with the sensor
+     [`scripts/host/github/sensor-action-refs.sh`](scripts/host/github/sensor-action-refs.sh)
+     run as its check, wired as its
+     [catalogue entry](.agents/skills/propose-adr/concepts/action-references.md) says.
    - **The harness and a kept default** usually flip with a `**Not mechanically decidable:**`
      paragraph.
 
@@ -161,11 +164,11 @@ The steps still open follow.
    `main` name its entries. A matrix runs every template check once per entry, so its entries stay
    on Linux runners, where bash and ShellCheck are at hand, or the project accepts the cost.
    That is what makes the pre-push hook and CI refuse a red change
-   ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)). The rule `docs/check-lists` of
-   [`scripts/check-docs.sh`](scripts/check-docs.sh) fails on a job that runs a script itself or
-   does not call the runner, and on required checks that do not name the job. What is too slow to
-   gate a push, such as a nightly suite or a long benchmark, is a workflow of its own on a
-   schedule, not a step here.
+   ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)). The rule `github/check-lists`
+   of [`scripts/host/github/check-github.sh`](scripts/host/github/check-github.sh) fails on a job
+   that runs a script itself or does not call the runner, and on required checks that do not name
+   the job. What is too slow to gate a push, such as a nightly suite or a long benchmark, is a
+   workflow of its own on a schedule, not a step here.
    The sensors the toolchain ADR names run the same way; their output is what the reviewer of
    [`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done) is handed, and a sensor that
    runs only in someone's head is a rule in prose.

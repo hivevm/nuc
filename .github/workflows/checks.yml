@@ -2,11 +2,12 @@ name: Checks
 
 # Enforces the repository's rules as CI, in one job that calls scripts/check-all.sh, the same
 # runner the git hooks run locally (NUC-host-is-an-adapter §4). The runner holds the one list of
-# checks, sensors, and self-tests; the rule docs/check-lists of scripts/check-docs.sh holds that
-# each job of a workflow calls it and runs no script itself, and that the required checks named in
-# CONTRIBUTING.md name this job. The runner runs every self-test here, never in changed mode
-# (NUC-checks-are-bash §6), and shows all each check and sensor printed, with --verbose, for the
-# reviewer. Each script's header says what it checks and which ADR it holds.
+# checks, sensors, and self-tests; the rule github/check-lists of
+# scripts/host/github/check-github.sh holds that each job of a workflow calls it and runs no script
+# itself, and that the required checks named in CONTRIBUTING.md name this job. The runner runs
+# every self-test here, never in changed mode (NUC-checks-are-bash §6), and shows all each check
+# and sensor printed, with --verbose, for the reviewer. Each script's header says what it checks
+# and which ADR it holds.
 #
 # Pure bash + coreutils — nothing is installed but nuc. ShellCheck, which the shell lint needs,
 # ships preinstalled on the GitHub-hosted runner image. The git hooks hand their work to nuc, and

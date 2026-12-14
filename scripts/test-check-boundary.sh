@@ -6,8 +6,8 @@
 # exit code and the key and data of the line it expects. The cases stand in the table
 # scripts/fixtures/check-boundary.txt, which says its format and what each case decides, so that a
 # port of the check is held to them. The table is read twice, the second time against a copy of the
-# check that rewords its messages. A last case reads the template's own table: it exempts no
-# line of the core sensors that read git only, nor of the readiness script.
+# check that rewords its messages. The last cases read the template's own table, which holds no
+# entry once spec host-adapter is done, and run the check on the template.
 #
 # Verifies: NUC-host-is-an-adapter
 # Inputs: scripts/check-boundary.sh scripts/lib/ scripts/fixtures/check-boundary.txt scripts/boundary.txt
@@ -80,12 +80,15 @@ table_cases reworded
 
 # --- the template's table ------------------------------------------------------------------------
 
-# The core sensors read git only, and the readiness script names the host's step in neutral words:
-# the template's table exempts none of them (ticket 03 of host-adapter).
-for f in scripts/sensor-release-notes.sh scripts/sensor-work-measures.sh scripts/ready-for-main.sh; do
-  check "the template's table exempts no line of $f" \
-    test -z "$(grep "^$f " "$ROOT/scripts/boundary.txt")"
-done
+# The tickets of spec host-adapter empty the table: the core sensors read git only, the readiness
+# script names the host's step in neutral words (ticket 03), and what reads the adapter's files
+# moved into the adapter (ticket 05). The template's table holds no entry, and the check passes on
+# the template.
+check "the template's table holds no entry" \
+  test -z "$(grep -vE '^[[:space:]]*(#|$)' "$ROOT/scripts/boundary.txt")"
+out="$(bash "$ROOT/scripts/check-boundary.sh" --root "$ROOT" 2>&1)"; rc=$?
+check "the check passes on the template with no line exempted" \
+  test "$rc" = 0 -a -n "$(grep -F ' 0 lines exempted ' <<< "$out")"
 
 # --- summary -------------------------------------------------------------------------------------
 

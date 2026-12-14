@@ -42,14 +42,14 @@ job. Where it needs a matrix, such as one per operating system, the job becomes 
 required checks of `CONTRIBUTING.md` name its check runs, `checks (ubuntu-latest)`, and not the
 job. A matrix runs every template check once per entry, so its entries stay on Linux runners, or
 the project accepts the cost. The job keeps the name GitHub gives it, with no `name:` of its own,
-since the rule `docs/check-lists` holds the required checks to the job's id. A workflow that
+since the rule `github/check-lists` holds the required checks to the job's id. A workflow that
 publishes, such as a release, is named on a `# Not a gate:` line of `scripts/check-all.sh`.
 
 ## Does not fit
 
 - The build, test, or lint commands as steps of the workflow: they run in CI and never in the
-  pre-push hook. The rule `docs/check-lists` of `scripts/check-docs.sh` fails on a job that does
-  not call the runner, or that runs a script beside it.
+  pre-push hook. The rule `github/check-lists` of `scripts/host/github/check-github.sh` fails on
+  a job that does not call the runner, or that runs a script beside it.
 - A sensor that runs only in someone's head: it is a rule in prose.
 - A slow suite in the job of `checks.yml`: it gates every push; it is a workflow of its own on a
   schedule.
@@ -57,8 +57,8 @@ publishes, such as a release, is named on a `# Not a gate:` line of `scripts/che
 ## The rule a test decides
 
 The golden path's tests cite the toolchain ADR with a `Verifies:` marker, and the ADR flips to
-accepted with them. The rule `docs/check-lists` of `scripts/check-docs.sh` holds the one job,
-the local runner, and the required checks of `CONTRIBUTING.md` together.
+accepted with them. The rule `github/check-lists` of `scripts/host/github/check-github.sh` holds
+the one job, the local runner, and the required checks of `CONTRIBUTING.md` together.
 
 ## Sensors
 

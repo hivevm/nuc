@@ -67,10 +67,12 @@ scripts/lib/          # what the scripts share: the bash floor (bash.sh), the AD
                       # self-tests and check-all.sh takes it, as check-shell.sh checks; the plain
                       # rules (rules.sh), the self-tests (selftest.sh), the ticket path
                       # (ticket.sh), the files the hooks' blob list pins (pin.sh), the scripts of
-                      # a host's adapter check-all.sh finds (host.sh)
+                      # a host's adapter check-all.sh finds (host.sh), the forms that open an
+                      # issue (issue.sh)
 scripts/fixtures/     # the cases of a check as a table, which its self-test reads
 scripts/host/github/  # the GitHub adapter's scripts: check-all.sh runs each self-test, check, and
-                      # sensor it finds there, but sensor-repo-settings.sh, which runs by hand
+                      # sensor it finds there, but sensor-repo-settings.sh, which runs by hand;
+                      # check-github.sh reads the files of .github/, its cases in fixtures/
 scripts/*.sh          # run by hand, steps 7 and 8 of the integration branches: ready-for-main.sh,
                       # drop-merged-branch.sh
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
@@ -344,7 +346,7 @@ or transfer:
   only, since squash folds the topics of a `feat/` branch into one, and rebase writes new
   commits in place of those a review saw
   ([NUC-main-only-via-pr §4](docs/adr/NUC-main-only-via-pr.md)); requires the
-  <!-- required-checks begin — compared with the workflow's jobs by scripts/check-docs.sh -->
+  <!-- required-checks begin — compared with the workflow's jobs by check-github.sh -->
   `checks`
   <!-- required-checks end -->
   job of the **Checks** workflow as a required status check (rulesets list checks as they report:

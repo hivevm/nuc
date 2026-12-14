@@ -94,24 +94,15 @@
 #      supersedes a 'NUC-' ADR, and each clause an 'Extends:' or 'Narrows:' field names, as
 #      'NUC-<slug> §n', is a numbered clause of that ADR's Decision (NUC-base-is-fixed §1).
 #   docs/check-lists
-#      Check-list agreement (NUC-checks-are-bash §5, NUC-host-is-an-adapter §4): every job of a
-#      workflow under .github/workflows/ calls scripts/check-all.sh on a one-line
-#      'run: bash scripts/check-all.sh' step and runs no other script under scripts/ itself; the
-#      required status checks named between the 'required-checks' markers in CONTRIBUTING.md name
-#      the jobs of .github/workflows/checks.yml; and check-all.sh runs every script under
-#      scripts/. A script a job runs beside the runner is a second list that drifts from the
-#      first, and a job that does not call the runner does work CI does and the local gate cannot
-#      (AGENTS.md, section 5). A toolchain is set up as steps of that job, which run no script. A
-#      workflow check-all.sh names on a '# Not a gate:' line, one that publishes rather than
-#      checks, is exempt, while each script it runs must be one check-all.sh runs. A script under
-#      scripts/ that check-all.sh does not run fails, unless check-all.sh names it on an
-#      '# On instruction:' line. The runner's list holds the scripts it finds in a subdirectory of
-#      scripts/host/ (NUC-host-is-an-adapter §3); a script there that the runner does not find is
-#      exempt where its header says '# On instruction: <why>'. A job with a matrix reports one
-#      check run per entry, so CONTRIBUTING.md names it by those, '<job> (<values>)', and never
-#      by its bare name.
-#      A step counts as running a script only on a line 'run: bash scripts/<name>.sh': a script
-#      named in a block scalar ('run: |') or on a folded continuation line is not seen.
+#      Check-list agreement (NUC-checks-are-bash §5): check-all.sh runs every script under
+#      scripts/. A script under scripts/ that check-all.sh does not run fails, unless check-all.sh
+#      names it on an '# On instruction:' line. The runner's list holds the scripts it finds in a
+#      subdirectory of scripts/host/ (NUC-host-is-an-adapter §3); a script there that the runner
+#      does not find is exempt where its header says '# On instruction: <why>'. A runner with no
+#      'run' line fails, since then nothing is compared. The host's CI and the required checks are
+#      the adapter's files, and the check of the adapter holds them to the runner, as the rule
+#      github/check-lists of scripts/host/github/check-github.sh does for GitHub
+#      (NUC-host-is-an-adapter §2).
 #   docs/check-tables
 #      Check cases in a table: every check scripts/check-<name>.sh but check-all.sh whose text
 #      holds a rule key, '[<area>/<rule>:<reason>]', has a table scripts/fixtures/check-<name>.txt
@@ -150,25 +141,26 @@
 #      (NUC-base-is-fixed §3), and none of the template's placeholders is left.
 #      Step 1 of the setup: the project name NUC in the README title, its
 #      intro, its Why NUC section, and the Dev Container name, the template's repository in the
-#      README badges, the copyright holder in LICENSE, the security contact in SECURITY.md, the
-#      reporting contact in CODE_OF_CONDUCT.md, and a CODEOWNERS with no active rule or with its
-#      TODO. Step 3: the '<Project Name>' title of the specification, the overview, the glossary,
-#      and the conventions, a criterion of the specification still reading '…' or '<Quality', and
-#      the scaffold's '<Part>', '<Term>', and '<Convention>' entries. Step 5: a 'TODO' as the
-#      Build, Test, Lint, or Run command of the README, its Overview sentence, and its Usage TODO.
-#      The close: the issue template .github/ISSUE_TEMPLATE/template-finding.md, whose findings go
-#      to the template's repository (NUC-template-learns-from-projects §6). A placeholder that
-#      survives the setup describes the template, not the project. A file that does not exist has
-#      nothing to check.
+#      README badges, the copyright holder in LICENSE, the security contact in SECURITY.md, and the
+#      reporting contact in CODE_OF_CONDUCT.md. Step 3: the '<Project Name>' title of the
+#      specification, the overview, the glossary, and the conventions, a criterion of the
+#      specification still reading '…' or '<Quality', and the scaffold's '<Part>', '<Term>', and
+#      '<Convention>' entries. Step 5: a 'TODO' as the Build, Test, Lint, or Run command of the
+#      README, its Overview sentence, and its Usage TODO. A placeholder that survives the setup
+#      describes the template, not the project. A file that does not exist has nothing to check.
+#      The placeholders in the adapter's files, the code owners and the issue template of
+#      findings, are the check of the adapter's, the rule github/template-identity for GitHub.
 #   docs/opens-no-issue
 #      No file of the template opens an issue on its own: only a human sends a finding
 #      (NUC-template-learns-from-projects §4). While TEMPLATE-SETUP.md exists, the repository is
-#      the template, and the rule reads every text file under scripts/, .githooks/, .github/, and
-#      .agents/ but the fixture tables under scripts/fixtures/, which nothing runs. After the
-#      setup the files are the project's, and the rule reads none. A line whose first non-space
-#      character is '#' is a comment and is not read; a trailing '# comment' on a command line is
-#      read with it. A line that ends in a backslash goes on in the next one. A line fails in five
-#      plain forms, each its reason:
+#      the template, and the rule reads every text file under scripts/, .githooks/, and .agents/
+#      but the fixture tables under scripts/fixtures/ and scripts/host/<host>/fixtures/, which
+#      nothing runs. The adapter's files are the check of the adapter's, the rule
+#      github/opens-no-issue for GitHub. After the setup the files are the project's, and the rule
+#      reads none. A line whose first non-space character is '#' is a comment and is not read; a
+#      trailing '# comment' on a command line is read with it. A line that ends in a backslash goes
+#      on in the next one. A line fails in five plain forms, each its reason, as the library
+#      scripts/lib/issue.sh reads them:
 #        cli      'gh issue create', or its alias 'gh issue new';
 #        api      'gh api' on a path that ends in 'repos/…/issues', with '-X POST', '--method
 #                 POST', or a field, '-f', '-F', '--field', '--raw-field', or '--input', and with
@@ -235,6 +227,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/check.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/host.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/host.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/issue.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/issue.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/pin.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/pin.sh"
 
@@ -1081,84 +1075,9 @@ check_adr_link_targets() {  # docs/adr-link-targets
 }
 
 check_check_lists() {  # docs/check-lists
-  local rel_wf=".github/workflows/checks.yml" rel_all="scripts/check-all.sh"
-  local wf="$ROOT/$rel_wf" all="$ROOT/$rel_all" readme="$ROOT/CONTRIBUTING.md"
-  local f
-  for f in "$wf" "$all" "$readme"; do
-    if [[ ! -f "$f" ]]; then
-      add_error "${f#"$ROOT"/}: not found — the check lists cannot be compared [docs/check-lists:absent]"
-      return
-    fi
-  done
-
-  # The workflows: the jobs of checks.yml, which alone are the required checks, and the scripts
-  # each job of every workflow runs. A gate job calls the local runner, scripts/check-all.sh, and
-  # runs no other script under scripts/ itself (NUC-host-is-an-adapter §4): a script a job runs
-  # beside the runner is a second list to keep in step, and a job that does not call the runner
-  # is work CI does and the local gate cannot, as a derived project's toolchain job written
-  # inline once left the pre-push hook without the build and the tests. A toolchain is set up as
-  # steps of that job, which run no script. A workflow that publishes rather than checks, such as
-  # a release, builds and uploads with commands of its own that no push could run; the local
-  # runner names it on a line '# Not a gate: .github/workflows/<file>', and its jobs may then run
-  # their own commands and scripts, while each script they run must be one the runner runs.
-  # checks.yml is the gate and cannot be named.
-  local not_gate=() name
-  while IFS= read -r name; do
-    if [[ "$ROOT/$name" == "$wf" ]]; then
-      add_error "$rel_all: '# Not a gate: $name' names the workflow of the required checks [docs/check-lists:gate]"
-    elif [[ ! "$name" =~ ^\.github/workflows/[A-Za-z0-9._-]+\.ya?ml$ || ! -f "$ROOT/$name" ]]; then
-      add_error "$rel_all: '# Not a gate: $name' names no workflow of this repository [docs/check-lists:nonworkflow]"
-    fi
-    not_gate+=("$name")
-  done < <(sed -n 's/^#[[:space:]]*Not a gate:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$all")
-  local line job="" job_runner=0 in_jobs=0 file rel is_checks is_gate key="" script
-  local wf_jobs=() published=() matrix_jobs=()
-  # job_done — report the gate job just parsed when none of its steps called the runner.
-  job_done() {
-    [[ -n "$job" ]] && ((is_gate && job_runner == 0)) \
-      && add_error "$rel: job '$job' does not call $rel_all on a one-line 'run: bash $rel_all' step — the local gate cannot run what it does [docs/check-lists:inline]"
-    job=""
-  }
-  for file in "$ROOT"/.github/workflows/*.yml "$ROOT"/.github/workflows/*.yaml; do
-    [[ -f "$file" ]] || continue
-    rel="${file#"$ROOT"/}" in_jobs=0 job="" job_runner=0 is_checks=0 is_gate=1
-    [[ "$file" == "$wf" ]] && is_checks=1
-    _contains "$rel" "${not_gate[@]}" && is_gate=0
-    while IFS= read -r line; do
-      [[ "$line" == "jobs:"* ]] && { in_jobs=1; continue; }
-      ((in_jobs)) || continue
-      if [[ "$line" =~ ^\ \ ([a-z][a-z0-9-]*):[[:space:]]*$ ]]; then
-        job_done
-        job="${BASH_REMATCH[1]}"
-        job_runner=0
-        ((is_checks)) && wf_jobs+=("$job")
-        key=""
-        continue
-      fi
-      # A job with a matrix reports one check run per entry, '<job> (<values>)', never '<job>'.
-      # The matrix is the one under the job's 'strategy:', in block or in flow style; a 'matrix'
-      # elsewhere, such as an output that computes one, is no strategy of this job.
-      [[ "$line" =~ ^\ {4}([a-z][a-z-]*): ]] && key="${BASH_REMATCH[1]}"
-      if ((is_checks)) && [[ -n "$job" ]] \
-        && { [[ "$key" == strategy && "$line" =~ ^\ {6}matrix: ]] \
-          || [[ "$line" =~ ^\ {4}strategy:.*[{,][[:space:]]*matrix: ]]; }; then
-        _contains "$job" "${matrix_jobs[@]}" || matrix_jobs+=("$job")
-      fi
-      [[ "$line" =~ run:[[:space:]]+bash[[:space:]]+(scripts/(host/[A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+\.sh) ]] \
-        || continue
-      script="${BASH_REMATCH[1]}"
-      if [[ "$script" == "$rel_all" ]]; then
-        job_runner=$((job_runner + 1))
-      elif ((is_gate)); then
-        add_error "$rel: job '$job' runs $script itself — a gate job calls $rel_all, which runs it [docs/check-lists:direct]"
-      else
-        published+=("$script")
-      fi
-    done < "$file"
-    job_done
-  done
-  if ((${#wf_jobs[@]} == 0)); then
-    add_error "$rel_wf: no jobs found under 'jobs:' — the check lists cannot be compared [docs/check-lists:jobless]"
+  local rel_all="scripts/check-all.sh" all="$ROOT/scripts/check-all.sh" line name s
+  if [[ ! -f "$all" ]]; then
+    add_error "$rel_all: not found — the check lists cannot be compared [docs/check-lists:absent]"
     return
   fi
 
@@ -1174,12 +1093,6 @@ check_check_lists() {  # docs/check-lists
     return
   fi
   while IFS= read -r line; do all_scripts+=("$line"); done < <(host_scripts "$ROOT")
-
-  local s
-  for s in "${published[@]}"; do
-    _contains "$s" "${all_scripts[@]}" \
-      || add_error "$rel_all: does not run '$s', which a workflow that is no gate runs — CI and the local gate disagree [docs/check-lists:unrun]"
-  done
 
   # Every script under scripts/ runs in the local runner, unless the runner names it on a line
   # '# On instruction: scripts/<name>.sh', as for the scripts of NUC-checks-are-bash §7. A script
@@ -1199,42 +1112,6 @@ check_check_lists() {  # docs/check-lists
     s="${name#"$ROOT"/}"
     _contains "$s" "${all_scripts[@]}" || host_on_instruction "$name" \
       || add_error "$s: $rel_all does not find it — name it test-, check-, or sensor-*.sh, or say in its header '# On instruction: <why>' [docs/check-lists:orphan]"
-  done
-
-  # The contributing guide: the check names fenced by the 'required-checks' markers, which a
-  # maintainer copies into the ruleset. Rulesets name checks as they report: a job by its name, a
-  # job with a matrix by one check run per entry, '<job> (<values>)'. A name that does not report
-  # is a required check that never arrives and blocks every pull request. Which values a matrix
-  # has is the workflow's; the check holds only the form.
-  local in_block=0 readme_names=() readme_jobs=() base
-  while IFS= read -r line; do
-    [[ "$line" == *"required-checks begin"* ]] && { in_block=1; continue; }
-    [[ "$line" == *"required-checks end"* ]] && { in_block=0; continue; }
-    ((in_block)) || continue
-    # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
-    while IFS= read -r name; do
-      readme_names+=("$name")
-    done < <(grep -oE '`[a-z][a-z0-9-]*( \([^`()]+\))?`' <<< "$line" | tr -d '`')
-  done < "$readme"
-  if ((${#readme_names[@]} == 0)); then
-    add_error "CONTRIBUTING.md: no job names between the 'required-checks' markers — the required status checks are unverifiable [docs/check-lists:unnamed]"
-    return
-  fi
-
-  for name in "${readme_names[@]}"; do
-    base="${name%% (*}"
-    readme_jobs+=("$base")
-    if ! _contains "$base" "${wf_jobs[@]}"; then
-      add_error "CONTRIBUTING.md: required check '$name' is not a job of $rel_wf — a ruleset would wait for a check that never reports [docs/check-lists:unreported]"
-    elif [[ "$name" == "$base" ]] && _contains "$base" "${matrix_jobs[@]}"; then
-      add_error "CONTRIBUTING.md: required check '$name' is a job with a matrix, which reports as '$name (<values>)' — name each check run [docs/check-lists:matrix]"
-    elif [[ "$name" != "$base" ]] && ! _contains "$base" "${matrix_jobs[@]}"; then
-      add_error "CONTRIBUTING.md: required check '$name' names a check run of '$base', which has no matrix and reports as '$base' [docs/check-lists:nomatrix]"
-    fi
-  done
-  for job in "${wf_jobs[@]}"; do
-    _contains "$job" "${readme_jobs[@]}" \
-      || add_error "CONTRIBUTING.md: job '$job' of $rel_wf is missing from the required checks — it would run without gating a merge [docs/check-lists:ungated]"
   done
 }
 
@@ -1416,10 +1293,6 @@ check_template_identity() {  # docs/template-identity
   placeholder LICENSE '^Copyright\b.*\bMaintainer\b' "the copyright holder is still the placeholder; name the maintainer" copyright
   placeholder SECURITY.md 'TODO: add a security contact' "the security contact is still the placeholder" security
   placeholder CODE_OF_CONDUCT.md 'TODO: add a contact address' "the reporting contact is still the placeholder" conduct
-  placeholder .github/CODEOWNERS '^# TODO: add a code owner' "the instruction to add a code owner is still there; remove it once the rules are active" instruction
-  if [[ -f "$ROOT/.github/CODEOWNERS" ]] && ! grep -qE '^[^#[:space:]]' "$ROOT/.github/CODEOWNERS"; then
-    add_error ".github/CODEOWNERS: no active rule; name the code owner and uncomment the two rules [docs/template-identity:codeowners]"
-  fi
   local doc
   for doc in SPECIFICATION ARCHITECTURE GLOSSARY CONVENTIONS; do
     placeholder "docs/$doc.md" '^# .*<Project Name>' "the title still carries '<Project Name>'; give the project its name" projectname
@@ -1429,8 +1302,6 @@ check_template_identity() {  # docs/template-identity
   placeholder docs/GLOSSARY.md '^- \*\*<Term>\*\*' "the scaffold's entry is still listed; write the first term, or delete the entry" term
   placeholder docs/CONVENTIONS.md '^- \*\*<Convention>\*\*' "the scaffold's entry is still listed; write the first convention, or delete the entry" convention
   placeholder README.md '^- \*\*(Build|Test|Lint|Run):\*\* TODO' "a Build, Test, Lint, or Run command is still TODO; name the command the toolchain ADR chose" command
-  [[ -f "$ROOT/.github/ISSUE_TEMPLATE/template-finding.md" ]] \
-    && add_error ".github/ISSUE_TEMPLATE/template-finding.md: the template's form for findings about itself is still here; delete it, since a finding goes to the template's repository (NUC-template-learns-from-projects §6) [docs/template-identity:finding]"
   local role n f
   for role in "${ADR_ROLES[@]}"; do
     n=0
@@ -1448,41 +1319,13 @@ check_opens_no_issue() {  # docs/opens-no-issue
   local f files=() file line reason
   for f in "${TEXT_FILES[@]}"; do
     case "${f#"$ROOT"/}" in
-      scripts/fixtures/*) ;;
-      scripts/* | .githooks/* | .github/* | .agents/*) files+=("$f") ;;
+      scripts/fixtures/* | scripts/host/*/fixtures/*) ;;
+      scripts/* | .githooks/* | .agents/*) files+=("$f") ;;
     esac
   done
-  ((${#files[@]})) || return 0
-  # One awk pass: a command is a line and the lines its trailing backslashes join to it, named by
-  # its first line; the first form it matches is its reason.
   while IFS=$'\t' read -r file line reason; do
     add_error "${file#"$ROOT"/}:$line: opens an issue on its own ($reason) — only a human sends a finding, and no file of the template sends anything (NUC-template-learns-from-projects §4) [docs/opens-no-issue:$reason]"
-  done < <(awk '
-    function word(w) { return "(^|[^[:alnum:]_-])" w "([^[:alnum:]_-]|$)" }
-    function form(c) {
-      if (c ~ word("gh[[:space:]]+issue[[:space:]]+(create|new)")) return "cli"
-      if (c ~ word("gh[[:space:]]+api") && c ~ path && c !~ get && (c ~ post || c ~ field)) return "api"
-      if (c ~ /(^|[^[:alnum:]_])createIssue[[:space:]]*[(]/) return "graphql"
-      if (c ~ word("(curl|wget)") && c ~ path && (c ~ post || c ~ data)) return "http"
-      if (c ~ /(^|[^[:alnum:]_])issues\.create[[:space:]]*[(]/ || c ~ /uses:[[:space:]]*[^[:space:]]*create-(an-)?issue/) return "script"
-      return ""
-    }
-    BEGIN {
-      path = "repos/[^[:space:]]*/issues([[:space:]\"\047`]|$)"
-      get = "(-X|--method|--request)[[:space:]=]*GET"
-      post = "(-X|--method|--request)[[:space:]=]*POST"
-      field = "[[:space:]](-f|-F|--field|--raw-field|--input)([[:space:]=]|$)"
-      data = "[[:space:]](-d|--data[a-z-]*|--json|--post-data|--post-file)([[:space:]=]|$)"
-    }
-    FNR == 1 { cmd = "" }
-    {
-      if (cmd == "") { if ($0 ~ /^[[:space:]]*#/) next; at = FNR }
-      if (/\\$/) { cmd = cmd substr($0, 1, length($0) - 1) " "; next }
-      c = cmd $0; cmd = ""
-      r = form(c)
-      if (r != "") printf "%s\t%s\t%s\n", FILENAME, at, r
-    }
-  ' "${files[@]}")
+  done < <(issue_openers "${files[@]}")
 }
 
 # LINK_SPACE_RE — a space inside the text of a link; docs/prose-width reads a link as one word.

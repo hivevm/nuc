@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # The scripts of a host's adapter that the check runner finds by convention
-# (NUC-host-is-an-adapter §3). Sourced by scripts/check-all.sh, which runs them, and by
-# scripts/check-docs.sh, whose rule docs/check-lists counts them. Neither names a host.
+# (NUC-host-is-an-adapter §3). Sourced by scripts/check-all.sh, which runs them, by
+# scripts/check-docs.sh, whose rule docs/check-lists counts them, and by a host's check, as the
+# rule github/check-lists of the GitHub adapter counts them. None of the core names a host.
 
 # host_on_instruction <file> — whether the header of a script, the comment lines it starts
 # with, holds a line '# On instruction: <why>': a script that runs only on a human's instruction

@@ -17,7 +17,7 @@
 # line asks for it.
 #
 # Verifies: NUC-checks-are-bash
-# Inputs: scripts/check-shell.sh scripts/lib/ scripts/fixtures/check-shell.txt scripts/check-devcontainer.sh scripts/check-docs.sh scripts/sensor-action-refs.sh scripts/sensor-binding-adrs.sh scripts/sensor-review-binding.sh
+# Inputs: scripts/check-shell.sh scripts/lib/ scripts/fixtures/check-shell.txt scripts/check-devcontainer.sh scripts/check-docs.sh scripts/sensor-binding-adrs.sh scripts/sensor-review-binding.sh
 #
 # Usage:
 #     scripts/test-check-shell.sh
@@ -190,16 +190,9 @@ fi
 # A '--root' that stands where an option of the script takes its value is refused with exit 2
 # and the option's name, not read as the root: the option would be left without its value and
 # the directory as an argument the script may ignore, so that it read its own tree and passed.
-for pair in sensor-binding-adrs.sh:--path \
-  sensor-action-refs.sh:--require; do
-  s="${pair%%:*}" opt="${pair#*:}"
-  out="$(cd "$work" && bash "$ROOT/scripts/$s" "$opt" --root "$work" 2>&1)"; rc=$?
-  if ((rc == 2)) && [[ "$out" == "$s: '$opt' needs a value, not '--root'"* ]]; then
-    passed=$((passed + 1))
-  else
-    failed=$((failed + 1)); echo "FAIL: $s refuses '$opt --root <dir>' (exit $rc): $out" >&2
-  fi
-done
+out="$(cd "$work" && bash "$ROOT/scripts/sensor-binding-adrs.sh" --path --root "$work" 2>&1)"; rc=$?
+check "sensor-binding-adrs.sh refuses '--path --root <dir>'" \
+  test "$rc" = 2 -a "${out%% — *}" = "sensor-binding-adrs.sh: '--path' needs a value, not '--root'"
 out="$(cd "$work" && bash "$ROOT/scripts/check-docs.sh" "" --root "$work" 2>&1)"; rc=$?
 check "an empty argument before --root is no option that takes a value" \
   test "$rc" = 2 -a "${out%% — *}" = "check-docs.sh: unknown argument ''"

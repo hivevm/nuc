@@ -4,10 +4,11 @@
 #
 # AGENTS.md §5 requires these checks to pass before pushing. The host's CI runs this script, once,
 # in one job, with --ci (NUC-host-is-an-adapter §4); the rule docs/check-lists of check-docs.sh
-# holds that each gate job calls it and runs no script itself, that the required status checks
-# named in CONTRIBUTING.md name that job, and that every script under scripts/ runs here. A
-# script that runs on a human's instruction only is named on an '# On instruction:' line below,
-# and a workflow that publishes rather than checks, such as a release, on a '# Not a gate:' line.
+# holds that every script under scripts/ runs here, and the check of the host's adapter holds that
+# each gate job calls it and runs no script itself, and that the required status checks name that
+# job. A script that runs on a human's instruction only is named on an '# On instruction:' line
+# below, and a workflow that publishes rather than checks, such as a release, on a '# Not a gate:'
+# line.
 # The scripts of a host's adapter are not listed: the runner finds them in each subdirectory of
 # scripts/host/ by their names, and one there that runs on instruction says so in its header
 # (NUC-host-is-an-adapter §3, scripts/lib/host.sh). The runner names no host.
@@ -254,8 +255,6 @@ run "Plan frontier sensor self-test" scripts/test-sensor-plan-frontier.sh
 run "Plan frontier sensor" scripts/sensor-plan-frontier.sh
 run "Backlog sensor self-test" scripts/test-sensor-backlog.sh
 run "Backlog sensor" scripts/sensor-backlog.sh
-run "Action references sensor self-test" scripts/test-sensor-action-refs.sh
-run "Action references sensor" scripts/sensor-action-refs.sh
 run "Review binding sensor self-test" scripts/test-sensor-review-binding.sh
 run "Review binding sensor" scripts/sensor-review-binding.sh "${range_review[@]}"
 run "Work measures sensor self-test" scripts/test-sensor-work-measures.sh
