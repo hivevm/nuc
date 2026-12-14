@@ -266,22 +266,20 @@ printf '# ADRs\n\n## Mechanics\n\nHow the record is kept.\n\n### Binding\n\n| [Z
   > "$d/docs/adr/README.md"
 base "$d"
 # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
-expect_with 0 "--sections prints the prose of an ADR in force whose Applies to no path decides" "$d" \
-  "- $(adr_id 3): "'the `pull request` template' --sections --path README.md
-lacks_with "--sections leaves out a prose item whose path the tree has" "$d" "the code under" \
-  --sections --path README.md
+expect_with 0 "--sections prints the Applies to of an ADR in force with prose, whole" "$d" \
+  "- $(adr_id 3): "'the code under `src/`, and the `pull request` template' --sections --path README.md
 # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
-expect_with 0 "--sections keeps a glob and drops a rule of a file the tree has" "$d" \
-  "- $(adr_id 8): "'the tests `t/*.sh`, and every hook' --sections --path NOTES.txt
-expect_with 0 "--sections keeps the prose beside a path, split at and" "$d" \
-  "- $(adr_id 9): every hook that calls it" --sections --path NOTES.txt
+expect_with 0 "--sections keeps the paths of an Applies to with prose" "$d" \
+  "- $(adr_id 8): "'the tests `t/*.sh`, the rule `x/y` of `README.md`, and every hook' --sections --path NOTES.txt
+expect_with 0 "--sections keeps the path the prose refers back to" "$d" \
+  "- $(adr_id 9): \`src/app.sh\` and every hook that calls it" --sections --path NOTES.txt
 # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
-expect_with 0 "--sections splits a path from an item in asterisks" "$d" \
-  "- $(adr_id 10): "'*every hook*, and the CI' --sections --path NOTES.txt
+expect_with 0 "--sections keeps a path before an item in asterisks" "$d" \
+  "- $(adr_id 10): "'`src/`, *every hook*, and the CI' --sections --path NOTES.txt
 lacks_with "--sections leaves out paths alone joined by or" "$d" "- $(adr_id 11):" \
   --sections --path NOTES.txt
 # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
-expect_with 0 "--sections splits at and or or only beside a path of the tree" "$d" \
+expect_with 0 "--sections prints an Applies to without paths of the tree whole" "$d" \
   "- $(adr_id 12): "'every hook, and `nuc` or a binary in its place, and `Verifies:` and its marker' \
   --sections --path NOTES.txt
 lacks_with "--sections leaves out an ADR it lists" "$d" "- $(adr_id 1):" --sections --path README.md
@@ -309,7 +307,7 @@ expect_with 0 "--sections says so when it finds no ADR in force" "$d" "No ADR in
 mv "$d/adr.away" "$d/docs/adr"
 # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
 expect_with 0 "--sections prints the ADRs with prose when nothing changed" "$d" \
-  "- $(adr_id 3): "'the `pull request` template' --sections base
+  "- $(adr_id 3): "'the code under `src/`, and the `pull request` template' --sections base
 
 # An Applies to whose prose comes before a list longer than a pipe holds: a grep that exits at
 # the prose before the list is written cuts the writer off, and the ADR goes unlisted. Each pad

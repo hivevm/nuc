@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-12-13
 - **Deciders:** NUC maintainer
-- **Applies to:** `.github/`, the host directory `scripts/host/` and each subdirectory of it, `scripts/check-all.sh` where it runs a host directory, the boundary check and its table, and every script of the core: `scripts/*.sh`, `scripts/lib/`, `.githooks/`, and the scripts under `.agents/skills/`
+- **Applies to:** `.github/`, the host directory `scripts/host/` and each subdirectory of it, `scripts/check-all.sh` where it runs a host directory, the boundary check, and every script of the core: `scripts/*.sh`, `scripts/lib/`, `.githooks/`, and the scripts under `.agents/skills/`
 
 ## Context
 
@@ -43,7 +43,7 @@ adapter, which a project on another host deletes.
    steps of that job, or makes the job a matrix. The required checks name that job, or its
    matrix entries.
 5. **Boundary.** A core script must not call the host's CLI or name the adapter's directory. The
-   boundary check holds this under its own key, with a table of exemptions.
+   boundary check holds this under its own key.
 6. **Another host.** A project on another host deletes the GitHub adapter. It writes one CI file
    that installs `nuc` and calls `scripts/check-all.sh`, and protects `main` with its host's
    setting. It needs no ADR of its own for that.
@@ -91,7 +91,7 @@ GitHub adapter beside it.
 
 ## Enforcement
 
-The boundary check and its table decide clause 5. `scripts/test-check-all.sh` holds clause 3 on a
+The boundary check decides clause 5. `scripts/test-check-all.sh` holds clause 3 on a
 fixture host directory. The rule `github/check-lists` of the check in `scripts/host/github/` holds
 clause 4. `scripts/test-template-setup.sh` runs the core green without the adapter and without
 `gh` (clauses 1 and 6). Their self-tests cite this ADR.

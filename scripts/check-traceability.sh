@@ -14,9 +14,10 @@
 #      or 🔴 rejected. A marker stands on one line: one that ends in a comma or 'and', with a
 #      line of identifiers only after it, with or without a comment mark, fails as split, since
 #      that line cites nothing.
-#   4. Sensor self-tests: every scripts/sensor-<name>.sh has its self-test
-#      scripts/test-sensor-<name>.sh, and that self-test carries a marker citing the ADR that
-#      decides the checks (NUC-checks-are-bash §4), whichever else it cites.
+#   4. Sensor self-tests: every scripts/sensor-<name>.sh or scripts/host/<host>/sensor-<name>.sh has
+#      its self-test test-sensor-<name>.sh in the same directory, and that self-test carries a
+#      marker citing the ADR that decides the checks (NUC-checks-are-bash §4), whichever else it
+#      cites.
 #
 # A criterion that no marker cites is pending work: the check lists it in its closing line and
 # does not fail — nothing in the specification marks the state, so meeting a goal touches the
@@ -52,6 +53,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/check.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/host.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/host.sh"
 usage="scripts/check-traceability.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
@@ -181,11 +184,13 @@ done < <(git -C "$ROOT" ls-files --cached --others --exclude-standard -z)
 # 4. Sensor self-tests: each sensor has one, and it cites the ADR that decides the checks.
 
 while IFS= read -r -d '' rel; do
-  [[ "$rel" =~ ^scripts/sensor-([^/]+)\.sh$ && -f "$ROOT/$rel" ]] || continue
+  name="${rel##*/}"
+  held_script "$rel" || continue
+  [[ "$name" == sensor-*.sh && -f "$ROOT/$rel" ]] || continue
   if [[ ! -f "$ROOT/$ADR_DIR/$CHECKS_ADR.md" ]]; then
     add_error "$CHECKS_ADR, which the self-test of each sensor cites, is not in $ADR_DIR/ [traceability/sensor-tests:adr]"; break
   fi
-  self_test="scripts/test-sensor-${BASH_REMATCH[1]}.sh"
+  self_test="${rel%/*}/test-$name"
   if [[ ! -f "$ROOT/$self_test" ]]; then
     add_error "$rel has no self-test $self_test — each sensor runs after one that cites $CHECKS_ADR [traceability/sensor-tests:absent]"
   elif [[ " ${cited_in[$self_test]:-}" != *" $CHECKS_ADR "* ]]; then

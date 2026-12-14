@@ -38,8 +38,8 @@ The rest of this skill holds as written.
 
 1. Where the harness ADR has claims made on a remote, fetch it first
    (`git fetch --prune <remote>`), so the claims of other clones are seen. Run
-   [`scripts/check-all.sh`](../../../scripts/check-all.sh) `--verbose`. Its frontier is what
-   may be claimed; the claimed and blocked are not.
+   [`scripts/sensor-plan-frontier.sh`](../../../scripts/sensor-plan-frontier.sh). Its frontier is
+   what may be claimed; the claimed and blocked are not.
 2. Choose. Alone, one ticket. In parallel, only tickets that pass all of these:
    - Its *Mode* says unattended.
    - It touches nothing the harness ADR keeps with the human.
@@ -114,16 +114,12 @@ The rest of this skill holds as written.
    left hands that spec to [`design-revision`](../design-revision/SKILL.md).
    - Before the hand-off goes out, the session fills its `Measures:` line in the form of
      [`handoff.md`](../review/handoff.md).
-3. Before it removes a finished worktree, the dispatching session copies the ticket's hand-off
-   draft from the worktree's `.scratch/` to `.scratch/<spec>-<NN>-<slug>.md` of the main checkout.
-   There the pull request of a `feat/` branch gathers it
-   ([Integration branches](../../../CONTRIBUTING.md#integration-branches), step 6). Then remove
-   the worktree (`git worktree remove .scratch/worktrees/<spec>-<NN>-<slug>`) and, once its work
-   is on `main`, its branch. A ticket rebased onto a `feat/` branch keeps its branch until then,
-   since `main` still has its file and the branch is what claims it. The rebuild of the `feat/`
-   branch by topic rewrites its commits, so its deletion then takes `git branch -D`. Prune the
-   branches a remote has deleted (`git fetch --prune`), since the sensor reads remote ones as
-   claims; run it again, and claim from the new frontier.
+3. Remove a finished worktree (`git worktree remove .scratch/worktrees/<spec>-<NN>-<slug>`) and,
+   once its work is on `main`, its branch. A ticket rebased onto a `feat/` branch keeps its
+   branch until then, since `main` still has its file and the branch is what claims it. The
+   rebuild of the `feat/` branch by topic rewrites its commits, so its deletion then takes
+   `git branch -D`. Prune the branches a remote has deleted (`git fetch --prune`), since the
+   sensor reads remote ones as claims; run it again, and claim from the new frontier.
    A claim given up without landing is released by deleting its branch, only on the human's
    instruction ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md)); on a
    remote, the human deletes it, since the push the harness ADR grants only creates.

@@ -6,11 +6,10 @@
 # exit code and the key and data of the line it expects. The cases stand in the table
 # scripts/fixtures/check-boundary.txt, which says its format and what each case decides, so that a
 # port of the check is held to them. The table is read twice, the second time against a copy of the
-# check that rewords its messages. The last cases read the template's own table, which holds no
-# entry once spec host-adapter is done, and run the check on the template.
+# check that rewords its messages. The last case runs the check on the template.
 #
 # Verifies: NUC-host-is-an-adapter
-# Inputs: scripts/check-boundary.sh scripts/lib/ scripts/fixtures/check-boundary.txt scripts/boundary.txt
+# Inputs: scripts/check-boundary.sh scripts/lib/ scripts/fixtures/check-boundary.txt
 #
 # Usage:
 #     scripts/test-check-boundary.sh
@@ -33,9 +32,6 @@ step() {
       path="${arg%% *}"
       mkdir -p "$(dirname "$dir/$path")"
       printf '%s\n' "${arg#"$path" }" >> "$dir/$path" ;;
-    exempt)
-      mkdir -p "$dir/scripts"
-      printf '%s\n' "$arg" >> "$dir/scripts/boundary.txt" ;;
     *) echo "fixture table: unknown step '$op'" >&2; exit 2 ;;
   esac
 }
@@ -78,17 +74,12 @@ check "a copy of the check rewords each message with a key" \
 CHECK="$copy/check-boundary.sh"
 table_cases reworded
 
-# --- the template's table ------------------------------------------------------------------------
+# --- the template --------------------------------------------------------------------------------
 
-# The tickets of spec host-adapter empty the table: the core sensors read git only, the readiness
-# script names the host's step in neutral words (ticket 03), and what reads the adapter's files
-# moved into the adapter (ticket 05). The template's table holds no entry, and the check passes on
-# the template.
-check "the template's table holds no entry" \
-  test -z "$(grep -vE '^[[:space:]]*(#|$)' "$ROOT/scripts/boundary.txt")"
+# The core of the template calls no host and names none of its files.
 out="$(bash "$ROOT/scripts/check-boundary.sh" --root "$ROOT" 2>&1)"; rc=$?
-check "the check passes on the template with no line exempted" \
-  test "$rc" = 0 -a -n "$(grep -F ' 0 lines exempted ' <<< "$out")"
+check "the check passes on the template" \
+  test "$rc" = 0 -a -n "$(grep -F "[boundary/check:passed]" <<< "$out")"
 
 # --- summary -------------------------------------------------------------------------------------
 

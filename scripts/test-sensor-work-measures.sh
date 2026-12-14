@@ -149,6 +149,18 @@ out="$(bash "$SENSOR" --root "$d3" 2>&1)"
 check "the oldest of eleven merges is not listed" \
   test "$(grep -c '^  - #' <<< "$out")" = 10 -a -z "$(grep -F '#1 fix/m1:' <<< "$out")"
 
+# A branch that gathers others writes the sum of their rounds, which reads as one figure; a line
+# that lists several figures reads as none, never as its first.
+d4="$(repo gathered)"
+merged "$d4" 1 feat/sum "2026-11-01T08:00:00Z" "2026-11-01T09:00:00Z" \
+  '- Measures: checks 36 s | review rounds 6'
+merged "$d4" 2 feat/list "2026-11-02T08:00:00Z" "2026-11-02T09:00:00Z" \
+  '- Measures: checks 36 s | review rounds 2 (ticket 01), 4 (tickets 02 to 06)'
+expect "a gathered line reads its sum" "$d4" 0 \
+  "  - #1 feat/sum: 1 h from its first commit to its merge, 6 rounds of review"
+expect "a line of several figures is not read as its first" "$d4" 0 \
+  "  - #2 feat/list: 1 h from its first commit to its merge, rounds of review unknown"
+
 # Nothing merged, no repository, and an unknown argument.
 d2="$(repo empty)"
 expect "no merge on main says so" "$d2" 0 \

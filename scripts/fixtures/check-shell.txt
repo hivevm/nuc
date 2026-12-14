@@ -80,6 +80,8 @@ pass | - | a flag dropped by 'set -- "${@:2}"', a positional '$2' read after | s
 pass | - | a flag test that ends in 'fi', a positional '$2' read on the line after | script scripts/build.sh fiflag
 pass | - | a script tracked executable | script scripts/build.sh rooted; mode scripts/build.sh 100755
 fail | shell/mode:exec @ scripts/build.sh @ 100644 @ NUC-checks-are-bash @ §9 | a script tracked without the executable bit | script scripts/build.sh rooted; mode scripts/build.sh 100644
+fail | shell/mode:exec @ scripts/host/x/check-x.sh @ 100644 @ NUC-checks-are-bash @ §9 | an adapter's script tracked without the executable bit | script scripts/host/x/check-x.sh rooted; mode scripts/host/x/check-x.sh 100644
+pass | - | a fixture of an adapter is data, not a script | script scripts/host/x/check-x.sh rooted; mode scripts/host/x/check-x.sh 100755; script scripts/host/x/fixtures/case.sh unrooted; mode scripts/host/x/fixtures/case.sh 100644
 pass | - | a skill script tracked executable | script .agents/skills/x/run.sh unrooted; mode .agents/skills/x/run.sh 100755
 fail | shell/mode:exec @ .agents/skills/x/run.sh @ 100644 @ NUC-checks-are-bash @ §9 | a skill script tracked without the executable bit | script .agents/skills/x/run.sh unrooted; mode .agents/skills/x/run.sh 100644
 pass | - | a library under scripts/lib/ is sourced, not run, and is not held to the mode | write scripts/lib/extra.sh # shellcheck shell=bash; mode scripts/lib/extra.sh 100644

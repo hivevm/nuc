@@ -23,7 +23,9 @@
 #   - is brought in by the merge of a branch ticket/<spec>/, which the merge's subject names as
 #     the branch merged, not as the target after 'into';
 #   - is brought in by the closing merge, the innermost merge whose range holds the closing
-#     commit, unless it merges a feat/ branch, which carries topics of no spec too;
+#     commit, unless it merges a feat/ branch, which carries topics of no spec too, or one of the
+#     other items gives the change to another spec, any spec whose spec.md the history holds, so
+#     that a pull request gathering a revision and another spec's tickets leaves those counted;
 #   - names in its message a ticket of the spec, 'ticket 03 of <spec>' or 'tickets 01, 02 and 03
 #     of <spec>', or the spec, 'spec <spec>', with <spec> a word of its own, not inside
 #     NUC-<spec>. The message is read with its lines joined, and only for a name of letters,
@@ -101,12 +103,47 @@ fi
 changes=()
 ((${#range[@]})) && mapfile -t changes < <(git -C "$ROOT" rev-list --no-merges "${range[@]}" -- . ':(exclude)docs')
 
+# named_commits <range> <spec> — each commit of the range whose message names a ticket of the spec
+# or the spec, as a word of its own, read with its lines joined. Only a name of letters, digits,
+# '.', '_', and '-' is read so.
+named_commits() {
+  [[ "$2" =~ ^[A-Za-z0-9._-]+$ ]] || return 0
+  git -C "$ROOT" log --no-merges --format='%x01%H%n%B' "$1" | awk -v spec="$2" '
+    function names(b) { gsub(/[ \t]+/, " ", b); return b ~ re }
+    BEGIN { s = spec; gsub(/[.]/, "[.]", s); w = "[^A-Za-z0-9_-]"
+            re = "(^|" w ")([Tt]ickets? [0-9]+(( ?, ?|,? and )[0-9]+)* of|[Ss]pec) " s "(" w "|$)" }
+    /^\001/ { if (c != "" && names(body)) print c; c = substr($0, 2); body = ""; next }
+    { body = body " " $0 }
+    END { if (c != "" && names(body)) print c }'
+}
+
+# elsewhere <range> <spec> — each commit of the range that another item of the clause gives to
+# another spec: it deletes a file of docs/plan/<other>/, the merge of a branch ticket/<other>/
+# brings it in, or its message names <other>. An <other> is any spec of all_specs.
+elsewhere() {
+  local m subject branch other
+  git -C "$ROOT" log --diff-filter=D --format=%x01%H --name-only "$1" -- docs/plan/ \
+    | awk -v spec="$2" -v specs=" ${all_specs[*]} " '/^\001/ { c = substr($0, 2); next }
+        /^docs\/plan\/[^\/]+\// { split($0, p, "/"); if (p[3] != spec && index(specs, " " p[3] " ")) print c }'
+  while read -r m subject; do
+    branch="$(merged_branch "$subject")" other="${branch#ticket/}" other="${other%%/*}"
+    [[ "$branch" == ticket/*/* && "$other" != "$2" && " ${all_specs[*]} " == *" $other "* ]] || continue
+    git -C "$ROOT" rev-list "$m^1..$m"
+  done < <(git -C "$ROOT" log --merges --format='%H %s' "$1")
+  for other in "${all_specs[@]}"; do
+    [[ "$other" == "$2" ]] || named_commits "$1" "$other"
+  done
+}
+
 # left — the changes a closed spec covers, each mapped to its spec (NUC-design-is-revised §4).
 declare -A left=()
 closed=()   # the closed specs that leave a change out, each once
 declare -A named=()
 if ((${#changes[@]})); then
   first_parent="$(git -C "$ROOT" rev-list --first-parent HEAD)"
+  # Every spec the history has held a spec.md for, closed or open.
+  mapfile -t all_specs < <(git -C "$ROOT" log --format= --name-only HEAD -- 'docs/plan/*/spec.md' \
+    | sed -n 's|^docs/plan/\([^/]*\)/spec\.md$|\1|p' | LC_ALL=C sort -u)
   while read -r closer spec; do
     # A spec closed before the line covers no change of the count.
     [[ "${range[0]}" == *..HEAD ]] \
@@ -131,20 +168,18 @@ if ((${#changes[@]})); then
     while read -r m; do
       git -C "$ROOT" merge-base --is-ancestor "$closer" "$m^1" || closing="$m"
     done < <(git -C "$ROOT" rev-list --merges --topo-order --ancestry-path "$closer..$bound")
+    # Of its commits, the spec takes only those no other item gives to another spec, so that a
+    # pull request that gathers a revision and another spec's tickets leaves the latter counted.
     if [[ -n "$closing" \
           && "$(merged_branch "$(git -C "$ROOT" log -1 --format=%s "$closing")")" != feat/* ]]; then
-      while read -r c; do of_spec[$c]=1; done < <(git -C "$ROOT" rev-list "$closing^1..$closing")
+      declare -A other=()
+      while read -r c; do other[$c]=1; done < <(elsewhere "$closing^1..$closing" "$spec")
+      while read -r c; do [[ -n "${other[$c]-}" ]] || of_spec[$c]=1; done \
+        < <(git -C "$ROOT" rev-list "$closing^1..$closing")
+      unset other
     fi
-    # A change whose message names a ticket of the spec or the spec, as a word of its own, read
-    # with its lines joined. Only a name of letters, digits, '.', '_', and '-' is read so.
-    [[ "$spec" =~ ^[A-Za-z0-9._-]+$ ]] && while read -r c; do of_spec[$c]=1; done \
-      < <(git -C "$ROOT" log --no-merges --format='%x01%H%n%B' "$span" | awk -v spec="$spec" '
-          function names(b) { gsub(/[ \t]+/, " ", b); return b ~ re }
-          BEGIN { s = spec; gsub(/[.]/, "[.]", s); w = "[^A-Za-z0-9_-]"
-                  re = "(^|" w ")([Tt]ickets? [0-9]+(( ?, ?|,? and )[0-9]+)* of|[Ss]pec) " s "(" w "|$)" }
-          /^\001/ { if (c != "" && names(body)) print c; c = substr($0, 2); body = ""; next }
-          { body = body " " $0 }
-          END { if (c != "" && names(body)) print c }')
+    # A change whose message names a ticket of the spec or the spec.
+    while read -r c; do of_spec[$c]=1; done < <(named_commits "$span" "$spec")
     n=0
     while read -r c; do
       [[ -n "${of_spec[$c]-}" && -z "${left[$c]-}" ]] && { left[$c]="$spec"; n=$((n + 1)); }

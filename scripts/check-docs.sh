@@ -104,11 +104,12 @@
 #      github/check-lists of scripts/host/github/check-github.sh does for GitHub
 #      (NUC-host-is-an-adapter §2).
 #   docs/check-tables
-#      Check cases in a table: every check scripts/check-<name>.sh but check-all.sh whose text
-#      holds a rule key, '[<area>/<rule>:<reason>]', has a table scripts/fixtures/check-<name>.txt
-#      or check-<name>-*.txt, and its self-test scripts/test-check-<name>.sh names one on a line
-#      that is no comment, so that a port of the checks is held to the same cases
-#      (docs/CONVENTIONS.md). A check without a key, such as the one that runs a project's
+#      Check cases in a table: every check <dir>/check-<name>.sh but check-all.sh whose text holds
+#      a rule key, '[<area>/<rule>:<reason>]', has a table <dir>/fixtures/check-<name>.txt or
+#      check-<name>-*.txt, and its self-test <dir>/test-check-<name>.sh names one on a line that is
+#      no comment, so that a port of the checks is held to the same cases (docs/CONVENTIONS.md). The
+#      <dir> is scripts/, or the subdirectory of scripts/host/ of a host's adapter
+#      (NUC-checks-are-bash §8). A check without a key, such as the one that runs a project's
 #      toolchain, has no case a table could state. A check may be a symlink. A table
 #      check-<name>-<more>.txt is not check-<name>'s where a longer-named check owns it, as
 #      check-<name>-<more>.sh owns check-<name>-<more>.txt and check-<name>-<more>-*.txt.
@@ -1116,17 +1117,29 @@ check_check_lists() {  # docs/check-lists
 }
 
 check_check_tables() {  # docs/check-tables
-  local key_re='\[[a-z]+/[a-z-]+:[a-z]+\]' check name other base test table tables owned
+  local dir
+  # Each directory of the checks held_script names, the core's and each adapter's, with its
+  # tables under fixtures/ and its self-test beside it (NUC-checks-are-bash §8).
+  while IFS= read -r dir; do
+    tables_in_dir "$dir"
+  done < <(find "$ROOT/scripts" \( -type f -o -type l \) -name 'check-*.sh' 2>/dev/null \
+    | while IFS= read -r s; do s="${s#"$ROOT"/}"; held_script "$s" && echo "${s%/*}"; done \
+    | LC_ALL=C sort -u)
+}
+
+# tables_in_dir <dir> — the rule docs/check-tables over the checks of one directory.
+tables_in_dir() {
+  local dir="$1" key_re='\[[a-z]+/[a-z-]+:[a-z]+\]' check name other base test table tables owned
   local -a names
   # A check, a file or a symlink; the names of all of them decide who owns a table.
-  mapfile -t names < <(find "$ROOT/scripts" -maxdepth 1 \( -type f -o -type l \) -name 'check-*.sh' 2>/dev/null \
+  mapfile -t names < <(find "$ROOT/$dir" -maxdepth 1 \( -type f -o -type l \) -name 'check-*.sh' 2>/dev/null \
     | sed 's|.*/||; s|\.sh$||' | LC_ALL=C sort)
   for name in "${names[@]}"; do
-    check="$ROOT/scripts/$name.sh"
+    check="$ROOT/$dir/$name.sh"
     [[ "$name" == check-all ]] && continue
     grep -qE "$key_re" "$check" 2>/dev/null || continue
     tables=()
-    for table in "$ROOT/scripts/fixtures/$name.txt" "$ROOT/scripts/fixtures/$name"-*.txt; do
+    for table in "$ROOT/$dir/fixtures/$name.txt" "$ROOT/$dir/fixtures/$name"-*.txt; do
       [[ -f "$table" ]] || continue
       # check-<name>-<more>.txt is a longer-named check's when that check exists.
       base="$(basename "$table" .txt)" owned=""
@@ -1135,13 +1148,13 @@ check_check_tables() {  # docs/check-tables
       done
       [[ -n "$owned" ]] || tables+=("${table#"$ROOT"/}")
     done
-    test="scripts/test-$name.sh"
+    test="$dir/test-$name.sh"
     if ((${#tables[@]} == 0)); then
-      add_error "scripts/$name.sh: no table scripts/fixtures/$name.txt or $name-*.txt holds its cases — a check with rule keys writes its cases into a table, so that a port of the checks is held to them (docs/CONVENTIONS.md) [docs/check-tables:absent]"
+      add_error "$dir/$name.sh: no table $dir/fixtures/$name.txt or $name-*.txt holds its cases — a check with rule keys writes its cases into a table, so that a port of the checks is held to them (docs/CONVENTIONS.md) [docs/check-tables:absent]"
     elif [[ ! -f "$ROOT/$test" ]]; then
-      add_error "scripts/$name.sh: has a table, but no self-test $test reads it [docs/check-tables:untested]"
+      add_error "$dir/$name.sh: has a table, but no self-test $test reads it [docs/check-tables:untested]"
     elif ! grep -qF -f <(printf '%s\n' "${tables[@]}") <<< "$(grep -v '^[[:space:]]*#' "$ROOT/$test")"; then
-      add_error "$test: names no table of scripts/$name.sh, ${tables[*]}, on a line that is no comment — the self-test reads its cases from the table (docs/CONVENTIONS.md) [docs/check-tables:unread]"
+      add_error "$test: names no table of $dir/$name.sh, ${tables[*]}, on a line that is no comment — the self-test reads its cases from the table (docs/CONVENTIONS.md) [docs/check-tables:unread]"
     fi
   done
 }

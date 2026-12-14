@@ -40,7 +40,8 @@
 # floor does not stop it, and that the root rule does not hold, such as a self-test, runs in full.
 #
 #   shell/mode
-#      A tracked script scripts/*.sh, or a skill's .agents/skills/<name>/*.sh, has the mode 100755
+#      A tracked script scripts/*.sh or scripts/host/<host>/*.sh, or a skill's
+#      .agents/skills/<name>/*.sh, has the mode 100755
 #      in the index (NUC-checks-are-bash §9), '[shell/mode:exec]'. Each is run, and AGENTS.md calls
 #      some directly, which a file without the executable bit refuses. The rule reads the mode with
 #      git ls-files -s, so it holds on a file system that keeps no mode, as on Windows. A file below
@@ -86,6 +87,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/host.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/host.sh"
 usage="scripts/check-shell.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
@@ -153,7 +156,7 @@ while IFS= read -r -d '' entry; do
   mode="${meta%% *}" stage="${meta##* }"
   [[ "$stage" == 0 ]] || continue
   if [[ "$rel" == scripts/* ]]; then
-    [[ "${rel#scripts/}" != */* ]] || continue
+    held_script "$rel" || continue
   else
     [[ "${rel#.agents/skills/*/}" != */* ]] || continue
   fi
@@ -197,8 +200,7 @@ match($0, /--[a-z][a-z0-9-]*"?[[:space:]]*(\|[^)]*)?\)|== "?--[a-z][a-z0-9-]*"?/
 }'
 for f in "${scripts[@]}"; do
   rel="${f#"$ROOT"/}" name="${f##*/}" own=0
-  [[ "$rel" == scripts/* && "${rel#scripts/}" != */* ]] && own=1
-  [[ "$rel" == scripts/host/*/* && "${rel#scripts/host/*/}" != */* ]] && own=1
+  held_script "$rel" && own=1
   ((own)) || [[ "$rel" == .agents/skills/*/* && "${rel#.agents/skills/*/}" != */* ]] || continue
   held=""
   [[ "$own" == 1 && "$name" != test-*.sh && "$name" != check-all.sh ]] && held=1

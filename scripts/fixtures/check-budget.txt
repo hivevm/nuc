@@ -30,6 +30,7 @@ pass | budget/check:passed | every item on its line | template; file AGENTS.md 3
 pass | budget/check:passed | an ADR counts only its Decision and Enforcement, without their headings | template; adr docs/adr/NUC:x.md 2; line 2 docs/adr/NUC:x.md
 pass | budget/check:passed | a comment and a blank line of the list are skipped | template; line # a comment; line ; file AGENTS.md 1; line 1 AGENTS.md
 pass | budget/check:passed | a file of a skill that is no Markdown is not counted | template; file .agents/skills/a/SKILL.md 2; file .agents/skills/a/remap.sh 9; line 2 .agents/skills/a/
+pass | budget/check:passed | a correction of an ADR carries its raised line, as one commit of ADRs only does | template; adr docs/adr/NUC:x.md 4; line 4 docs/adr/NUC:x.md
 
 # --- the template: a count that differs fails either way ----------------------------------------
 

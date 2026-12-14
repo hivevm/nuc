@@ -16,7 +16,7 @@ What the change does, and why.
 - Tests changed: each existing test changed or removed, with its reason, or none
 - Checks: the result of scripts/check-all.sh and the sensors the toolchain ADR names
 - Demo: a command and its output, where a test cannot show it
-- Measures: checks <n> s | review rounds <n>
+- Measures: checks <n> s | review rounds <n, the sum where the branch gathers others>
 
 ## Doubts
 

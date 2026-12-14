@@ -19,7 +19,6 @@
 # its sides:
 #
 #   line <path> <text>    the line <text> appended to the file <path>
-#   exempt <text>         the line <text> appended to the table scripts/boundary.txt
 
 # --- the core: a script, its library, a hook, a skill's script ------------------------------------
 
@@ -70,7 +69,7 @@ pass | boundary/check:passed | a word that starts with the letters is no assignm
 pass | boundary/check:passed | gh-pages is another command and an argument, not the CLI | line scripts/check-x.sh gh-pages -d dist;git push origin gh-pages
 pass | boundary/check:passed | a pattern in a string matches the CLI after a separator | line scripts/check-x.sh grep -E '(^|;)gh ' x
 pass | boundary/check:passed | a keyword before a word that holds the letters is no call | line scripts/check-x.sh if ghost;then sigh;fi
-fail | boundary/core:adapter @ scripts/check-x.sh:1 | a code line that says it is not a gate is exempted by the table only | line scripts/check-x.sh echo "Not a gate: .github/workflows/release.yml"
+fail | boundary/core:adapter @ scripts/check-x.sh:1 | a code line that says it is not a gate names the directory all the same | line scripts/check-x.sh echo "Not a gate: .github/workflows/release.yml"
 pass | boundary/check:passed | the runner's comment names a workflow that is not a gate | line scripts/check-all.sh # Not a gate: .github/workflows/release.yml
 pass | boundary/check:passed | a self-test names the directory and calls the CLI | line scripts/test-check-x.sh mkdir -p .github/workflows; line scripts/test-check-x.sh gh api x
 pass | boundary/check:passed | a fixture table names the directory and the CLI | line scripts/fixtures/check-x.txt cat .github/x; line scripts/fixtures/check-x.txt gh api x
@@ -78,13 +77,3 @@ pass | boundary/check:passed | a host subdirectory's script calls the CLI | line
 pass | boundary/check:passed | a skill's self-test calls the CLI | line .agents/skills/s/test-run.sh gh api x
 pass | boundary/check:passed | a file of a skill that is no script is not read | line .agents/skills/s/SKILL.md gh pr list
 
-# --- the table of exemptions ----------------------------------------------------------------------
-
-pass | boundary/check:passed | an entry exempts the line it names | line scripts/check-x.sh   cat .github/x; exempt scripts/check-x.sh host-adapter/05 cat .github/x
-pass | boundary/check:passed | an entry exempts a call of the CLI | line scripts/sensor-x.sh GH="${GH:-gh}"; exempt scripts/sensor-x.sh host-adapter/03 GH="${GH:-gh}"
-pass | boundary/check:passed | a comment and a blank line of the table are skipped | line scripts/check-x.sh git log; exempt # a comment; exempt
-fail | boundary/core:adapter @ scripts/check-y.sh:1 | an entry exempts the line in its own file only | line scripts/check-y.sh cat .github/x; exempt scripts/check-x.sh host-adapter/05 cat .github/x
-fail | boundary/core:adapter @ scripts/check-x.sh:1 | an entry exempts the line it names only | line scripts/check-x.sh cat .github/y; exempt scripts/check-x.sh host-adapter/05 cat .github/x
-fail | boundary/table:stale @ scripts/boundary.txt:1 @ scripts/check-x.sh | an entry whose line is gone | line scripts/check-x.sh git log; exempt scripts/check-x.sh host-adapter/05 cat .github/x
-fail | boundary/table:malformed @ scripts/boundary.txt:1 | an entry without the ticket that removes its line | line scripts/check-x.sh cat .github/x; exempt scripts/check-x.sh cat .github/x
-fail | boundary/table:malformed @ scripts/boundary.txt:1 | an entry without a line | exempt scripts/check-x.sh host-adapter/05

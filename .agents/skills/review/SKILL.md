@@ -49,9 +49,6 @@ and reads nothing beyond them:
 
 A path outside that section is its one finding, and the change goes to a full review.
 
-The reviewer is the harness's inferential sensor: it judges what the computational ones, the
-tests and checks, cannot decide.
-
 If the implementer's reasoning, plan, or conversation is offered, decline it. The review holds
 the diff against the standards, not against the story of how it came to be.
 
@@ -64,7 +61,7 @@ review saw, and the findings they answer. It judges those. Where the agent can c
 session, it continues the first review's, which has read the change already and wrote none of
 the fixes. A later change gets a review session of its own. After a rework, the review is of the
 whole branch at its head ([NUC-main-only-via-pr §5](../../../docs/adr/NUC-main-only-via-pr.md)),
-except after a fold that keeps the base and the tree of the reviewed head, which needs none.
+except one that keeps the base and tree of the reviewed head, which needs none.
 
 ## 2. Report on two axes, kept apart
 
@@ -82,7 +79,8 @@ not met, or met by a test that does not decide it. Scope the task did not ask fo
    applies, in its order. Of the tests, also whether they take their expected values from the
    criterion rather than from the code under test.
 3. The conventions, the ADRs, and the sensor output. A sensor finding the implementer suppressed
-   is a finding here.
+   is a finding here. A script that enters or leaves the runner or an `On instruction:`
+   line is searched across documents: two stale mentions slipped by.
 4. Of each statement the change adds to the rules, whether it is one sentence
    ([`AGENTS.md` §4](../../../AGENTS.md#4-working-style)). Each sentence the plain-rules report
    names on a line the change adds to a proposed project ADR fails `check-all.sh` and must be
@@ -116,8 +114,8 @@ It gives no account of what is in order, and it applies no fixes. For example:
 
 ```markdown
 **Does it do what was asked?**
-1. Must fix — `scripts/foo.sh:42`: criterion 2 is met by a test that does not decide it; the
-   test passes with the new branch removed. Scenario: an empty input still exits 0.
+1. Must fix — `scripts/foo.sh:42`: criterion 2 is met by a test that does not decide it.
+   Scenario: an empty input still exits 0.
 
 **Does it meet the bar?**
 2. Must fix — `scripts/foo.sh:57`: the `--force` flag nothing asked for; delete it.

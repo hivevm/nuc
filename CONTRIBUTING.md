@@ -258,10 +258,8 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
 2. Integrate a reviewed branch linearly. On it, `git rebase feat/<topic>`; then, on the `feat/`
    branch, `git merge --ff-only <branch>`, which moves it forward to the rebased commits. A
    rebase that stops on a conflict goes on, once resolved and staged, with
-   `git rebase --continue`. The push of step 6 runs the checks. The branch's hand-off draft stays
-   under `.scratch/` of the main checkout for the hand-off commit of step 5. The dispatching session
-   copies a ticket's draft there as `.scratch/<spec>-<NN>-<slug>.md` before it removes the
-   ticket's worktree, as the `work-tickets` skill says.
+   `git rebase --continue`. The push of step 6 runs the checks. The branch's hand-off commit comes
+   along at its head.
 3. Or test it in the pipelines first, so that they run what the local gate cannot, such as
    another platform or a service
    ([NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md)). Rebase it onto the `feat/`
@@ -290,26 +288,29 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    fixups check in its `checks` job fails on each fixup
    ([`scripts/check-fixups.sh`](scripts/check-fixups.sh)), until the rebuild of step 7. Its
    hand-off commit is the hand-off of the whole branch: it gathers the summaries, the doubts, and
-   what a derived project acts on from the hand-off drafts of the branches it integrates, which
-   step 2 keeps under `.scratch/`. A branch kept without a pull request, such as an experiment,
+   what a derived project acts on from the hand-off commits of the branches it integrates,
+   `git log --grep='^Reviewed-tree: ' --format=%B origin/main..feat/<topic>`, before step 7
+   folds them away. A branch kept without a pull request, such as an experiment,
    runs them by hand: `gh workflow run checks.yml --ref feat/<topic>`. A rework already pushed
    goes out with `git push --force-with-lease`.
-7. Make the pull request ready. First rebuild the branch on `main` as one commit per topic:
+7. Make the pull request ready. The rebuild folds the tickets' hand-off commits, so step 6 reads
+   them first. Then rebuild the branch on `main` as one commit per topic:
    `git fetch origin`, then `git rebase -i --autosquash origin/main`, or a form without an editor
    that step 4 points at. A topic that changes ADRs carries them in a commit of ADRs only, before
-   its code. Each topic's message names the work it folds, such as the reviewed branches and the
-   tickets, as `ticket 03 of <spec>` or `tickets 01 and 02 of <spec>`: the revision count reads
-   that form ([NUC-design-is-revised §4](docs/adr/NUC-design-is-revised.md)).
+   its code. The template's correction of a `NUC-` ADR carries its lines of `scripts/budget.txt`
+   and `docs/adr/NUC.blobs` there; the line of `AGENTS.md` in `NUC.blobs` goes with the commit
+   that changes `AGENTS.md`, so that neither commit is red alone. Each topic's message names the
+   work it folds, such as the reviewed branches and the tickets, as `ticket 03 of <spec>` or
+   `tickets 01 and 02 of <spec>`: the revision count reads that form
+   ([NUC-design-is-revised §4](docs/adr/NUC-design-is-revised.md)).
    [`scripts/ready-for-main.sh`](scripts/ready-for-main.sh) then refuses a fixup the rework left,
-   and rebases the branch onto the remote's `main` where it lacks it. The rebuild is a rework, so
-   the review of step 5 follows. Only a rebuild that is a fold takes its fold line instead: it
-   joins commits or rewords their messages, and keeps the base and the tree
-   ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)). A rebuild that reorders
-   commits or splits them, such as into a commit of ADRs, needs the review of step 5. Then
-   run the push the script names, and mark the pull request ready for review: on GitHub,
-   `gh pr ready`. What `main` gains later is taken up by the script again, and the review of step
-   5 follows it again: a new base is no fold. Never take `main` up by GitHub's "Update branch",
-   which writes a merge into the branch.
+   and rebases the branch onto the remote's `main` where it lacks it. A rebuild that keeps the
+   reviewed tree and base keeps the review
+   ([NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md)); one that changes either needs
+   the review of step 5. Then run the push the script names, and mark the pull request ready for
+   review: on GitHub, `gh pr ready`. What `main` gains later is taken up by the script again, and
+   the review of step 5 follows it again, since the base changes. Never take `main` up by
+   GitHub's "Update branch", which writes a merge into the branch.
 8. Once the pull request into `main` has merged as a merge commit, take it up and drop the branch:
    on it, [`scripts/drop-merged-branch.sh`](scripts/drop-merged-branch.sh) refuses a branch
    `origin/main` lacks, takes up the remote's `main`, and deletes the local branch; then the
@@ -333,15 +334,16 @@ Doubts, in the field "A derived project acts on".
 3. Write the notes from what changed and from that list. Where the release merges, splits, or
    removes a `NUC-` ADR, the notes carry the map from each old identifier and clause to its new
    home ([NUC-releases-are-semver-tags §7](docs/adr/NUC-releases-are-semver-tags.md)). Where the
-   release changes the form of a row of a table under [`scripts/fixtures/`](scripts/fixtures/),
-   the notes give the new form: a project's own rows in the old form stop the table's self-test.
+   release changes the form of a row of a table under [`scripts/fixtures/`](scripts/fixtures/) or
+   `scripts/host/<host>/fixtures/`, the notes give the new form: a project's own rows in the old
+   form stop the table's self-test.
 4. Tag the merge commit of the pull request of step 1 with those notes as its annotation:
    `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
 5. Build the GitHub release from that tag, with the same notes.
 
-The sensor reads git only. It reads the commits of every merge since the tag, so it runs on a
-human's instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)). A derived
-project that ships releases of its own may run the sensor for their notes.
+The sensor reads git only, so [`scripts/check-all.sh`](scripts/check-all.sh) runs it and prints
+its list on every run; step 2 runs it alone, after the tags are fetched, or with `--since <tag>`.
+A derived project that ships releases of its own reads that list for their notes.
 
 ## Repository settings
 
