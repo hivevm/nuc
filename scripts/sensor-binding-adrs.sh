@@ -33,7 +33,7 @@
 # record (AGENTS.md section 2): of each ADR listed its header and the sections ADR_RULE_SECTIONS of
 # scripts/lib/adr.sh names, so that no session opens a whole ADR for them, and the Applies to of
 # every other ADR in force that paths alone do not decide, the 'NUC-' ones of the base included,
-# read from its file: only the items no path decides, as prose_of below says, for the session to
+# read from its file whole, where it holds prose, as has_prose below says, for the session to
 # match by their words. Each --path names a path the work is about to touch, for a session that
 # has changed nothing yet; the paths stand in for the change, and the ADRs are read as the working
 # tree has them. A named directory also binds an ADR that names a path under
@@ -175,62 +175,15 @@ successors() {
   fi
 }
 
-# known <path> — whether the path is in the tree as the change has it.
-known() {
-  if ((worktree)); then [[ -e "$1" ]]; else git cat-file -e "$head:$1" 2>/dev/null; fi
-}
-
-# prose_of <applies> — the items of an Applies to that no path decides, in its own words. The
-# field splits at ', ' and ', and ', except inside a list, where a backtick stands on both sides,
-# or an asterisk does; and at ' and ' or ' or ' between a path of the tree in backticks and prose.
-# An item goes when a token of it in backticks, with no space and no glob character, is in the
-# tree, since the list above matched it, or when it is nothing but such tokens, paths the tree
-# lacks. Each item kept keeps the separator before it.
+# has_prose <applies> — whether an Applies to holds a word outside its tokens in backticks and the
+# separators of a list, so that no path alone decides it and a session reads it whole.
 # shellcheck disable=SC2016  # the backticks are Markdown to match, not a command substitution
-prose_of() {
-  local rest="$1" cur="" part sep items=() seps=() res="" i t p w words prose kept tok='`[^`]+`'
-  # add <separator> <item> — an item and the separator before it, split once more where a path of
-  # the tree in backticks and prose stand on either side of ' and ' or ' or '.
-  add() {
-    local m=(); p=""
-    if [[ "$2" =~ ^($tok)\ (and|or)\ ([^\`].*)$ ]]; then m=("${BASH_REMATCH[@]}") p="${m[1]}"
-    elif [[ "$2" =~ ^(.*[^\`])\ (and|or)\ ($tok)$ ]]; then m=("${BASH_REMATCH[@]}") p="${m[3]}"
-    fi
-    p="${p/#\`}" p="${p%\`}"
-    if ((${#m[@]})) && known "${p%/}"; then
-      items+=("${m[1]}" "${m[3]}") seps+=("$1" " ${m[2]} ")
-    else
-      items+=("$2") seps+=("$1")
-    fi
-  }
-  sep=""
-  while [[ "$rest" == *", "* ]]; do
-    part="${rest%%, *}" rest="${rest#*, }"
-    w=", "
-    [[ "$rest" == "and "* ]] && rest="${rest#and }" w=", and "
-    if [[ ( "${part: -1}" == \` && "${rest:0:1}" == \` ) || ( "${part: -1}" == '*' && "${rest:0:1}" == '*' ) ]]; then
-      cur+="$part$w"
-    else
-      add "$sep" "$cur$part"
-      sep="$w" cur=""
-    fi
-  done
-  add "$sep" "$cur$rest"
-  for i in "${!items[@]}"; do
-    t="${items[$i]}" kept=1 prose=0
-    while [[ "$t" =~ \`([^\`]*)\`(.*) ]]; do
-      p="${BASH_REMATCH[1]}" t="${BASH_REMATCH[2]}"
-      [[ "$p" =~ ^[^[:space:]*?[]+$ ]] || { prose=1; continue; }
-      known "${p%/}" && kept=0
-    done
-    # A word outside the tokens in backticks, but for the separators of a list, is prose.
-    read -r -a words <<< "$(sed -E 's/`[^`]*`/ /g; s/,/ /g' <<< "${items[$i]}")"
-    for w in "${words[@]}"; do [[ "$w" == and || "$w" == or ]] || prose=1; done
-    ((prose)) || kept=0
-    ((kept)) || continue
-    res+="${res:+${seps[$i]}}${items[$i]}"
-  done
-  printf '%s' "$res"
+has_prose() {
+  local w
+  local -a words
+  read -r -a words <<< "$(sed -E 's/`[^`]*`/ /g; s/,/ /g' <<< "$1")"
+  for w in "${words[@]}"; do [[ "$w" == and || "$w" == or ]] || return 0; done
+  return 1
 }
 
 # finish — print the drops and what --sections asks for, and end. Reads 'files', the ADRs listed.
@@ -253,7 +206,8 @@ finish() {
       rows=$((rows + 1))
       [[ "$listed" == *" $file "* ]] && continue
       adr_field_value "$(adr_field_line - 'Applies to' <<< "$text")" 'Applies to'
-      applies="$(prose_of "${ADR_VALUE#"${ADR_VALUE%%[![:space:]]*}"}")"
+      applies="${ADR_VALUE#"${ADR_VALUE%%[![:space:]]*}"}"
+      has_prose "$applies" || applies=""
       [[ -n "$applies" ]] && prose+=("$(adr_id "$file"): $applies")
     done < <(adr_list)
     echo
