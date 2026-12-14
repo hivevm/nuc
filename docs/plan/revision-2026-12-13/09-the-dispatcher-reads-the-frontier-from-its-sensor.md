@@ -45,3 +45,6 @@ The human chooses one:
 
 with the human: the human chooses the option, and a change to the runner touches every gate.
 Stop and hand off where the second option needs more than one new option of the runner.
+
+The human chose on 2026-12-14 the first option: the skill names
+`scripts/sensor-plan-frontier.sh`, and the convention adds the case of a sensor read in a loop.

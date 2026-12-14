@@ -55,3 +55,6 @@ The cause is a field that mixes paths and prose in one sentence. The human choos
 
 with the human: the human chooses the option, and the first is a decision the human accepts.
 Stop and hand off after two rounds of review that each find a new case of the parser.
+
+The human chose on 2026-12-14 the second option: the sensor prints the prose items whole, and
+`prose_of` goes.

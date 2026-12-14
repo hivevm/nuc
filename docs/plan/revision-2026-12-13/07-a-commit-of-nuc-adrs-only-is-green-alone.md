@@ -64,3 +64,7 @@ The human chooses how the second cause goes, from these or another:
 with the human: each option corrects a `NUC-` clause, which only the human accepts, and the
 commit of ADRs comes before its implementation for the human's review. Stop and hand off where the
 option chosen needs a third ADR changed.
+
+The human chose on 2026-12-14 the first option: the exception carries the lines. It corrects
+clause 4 in place; the text is reviewed once, with the other ADR text of the revisions of
+2026-12-13 and 2026-12-14, before the code.

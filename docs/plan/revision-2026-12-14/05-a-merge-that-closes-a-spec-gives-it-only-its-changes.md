@@ -54,3 +54,5 @@ gives to an open spec stays in the count until that spec closes.
 with the human: it corrects [NUC-design-is-revised §4](../../adr/NUC-design-is-revised.md) in
 place, which only the human accepts, and the commit of ADRs comes before the code for the human's
 review. Stop and hand off where the history does not show which spec a change belongs to.
+The human agreed on 2026-12-14 to the correction in place; the text is reviewed once, with the
+other ADR text of this revision, before the code.

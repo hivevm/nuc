@@ -62,3 +62,5 @@ core's.
 
 with the human: the ticket corrects clauses 4, 8, and 9 of a `NUC-` ADR in place, which only the
 human accepts, and the commit of ADRs comes before the code for the human's review.
+The human agreed on 2026-12-14 to the correction in place; the text is reviewed once, with the
+other ADR text of this revision, before the code.

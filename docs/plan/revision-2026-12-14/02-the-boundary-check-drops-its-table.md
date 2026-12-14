@@ -17,9 +17,9 @@ clause 5 in place by NUC-decisions-are-proposed-then-accepted §6, and the citat
 drop.
 
 A line that must break the boundary belongs in the adapter, which clause 2 already says. The
-human weighs the drop against a derived project that needs an exemption while it moves its own
-scripts, which is the case the table served
-([NUC-design-is-revised §7](../../adr/NUC-design-is-revised.md)).
+human decided on 2026-12-14 to drop the table
+([NUC-design-is-revised §7](../../adr/NUC-design-is-revised.md)). A derived project that needs an
+exemption while it moves its own scripts brings one back by an ADR of its own.
 
 ## Acceptance criteria
 
