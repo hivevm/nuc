@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # The scripts of a host's adapter that the check runner finds by convention
 # (NUC-host-is-an-adapter §3). Sourced by scripts/check-all.sh, which runs them, by
-# scripts/check-docs.sh, whose rule docs/check-lists counts them, and by a host's check, as the
+# scripts/check-docs.sh, whose rule docs/check-lists counts them, by scripts/check-shell.sh and
+# scripts/check-traceability.sh, which hold its scripts as the core's, and by a host's check, as the
 # rule github/check-lists of the GitHub adapter counts them. None of the core names a host.
 
 # host_on_instruction <file> — whether the header of a script, the comment lines it starts
@@ -32,4 +33,12 @@ host_scripts() {
     esac
     echo "${f#"$1"/}"
   done
+}
+
+# held_script <path> — whether a path relative to the root is a script the template's rules hold
+# alike: scripts/<name>.sh or scripts/host/<host>/<name>.sh, and nothing in a directory below
+# either, such as scripts/lib/ or a fixture (NUC-checks-are-bash §4, §8, §9).
+held_script() {
+  [[ "$1" == scripts/*.sh && "${1#scripts/}" != */* ]] && return 0
+  [[ "$1" == scripts/host/*/*.sh && "${1#scripts/host/*/}" != */* ]]
 }
