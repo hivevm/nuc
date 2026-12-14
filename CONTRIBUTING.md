@@ -93,10 +93,11 @@ nuc.toml              # the minimum nuc the hooks need and the hook/ rules they 
 ```
 
 The scripts and their library, the git hooks, and the scripts of the skills are the core. It
-needs git and bash, and no host or its CLI. The host adapter is what the host reads and the
-scripts that call the host: for GitHub, `.github/` and `scripts/host/github/`. A project on
-another host deletes that adapter and writes one CI file of its own that installs `nuc` and calls
-`scripts/check-all.sh` ([NUC-host-is-an-adapter](docs/adr/NUC-host-is-an-adapter.md)). The rule
+needs git and bash, `nuc` for its hooks, and no host or its CLI. The host adapter is what the host
+reads and the scripts that call the host: for GitHub, `.github/` and `scripts/host/github/`. A
+project on another host deletes that adapter and writes one CI file of its own that installs `nuc`
+and calls `scripts/check-all.sh`
+([NUC-host-is-an-adapter](docs/adr/NUC-host-is-an-adapter.md)). The rule
 `boundary/core` of `scripts/check-boundary.sh` fails on a core script that calls the host's CLI or
 names the adapter's directory.
 

@@ -19,8 +19,8 @@ than anywhere else, and none beats one that has stopped being true.
 
 The host crosses the boundary through its adapter alone: what the host reads and the scripts
 that call it, on GitHub `.github/` and `scripts/host/github/`. The core of the template, its
-scripts and their library, the git hooks, and the scripts of the skills, needs git and bash only
-([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
+scripts and their library, the git hooks, and the scripts of the skills, needs git and bash, and
+`nuc` for its hooks ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
 
 TODO — fill in once the system has a boundary worth drawing.
 
