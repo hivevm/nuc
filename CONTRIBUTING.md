@@ -336,7 +336,10 @@ Doubts, in the field "A derived project acts on".
    home ([NUC-releases-are-semver-tags §7](docs/adr/NUC-releases-are-semver-tags.md)). Where the
    release changes the form of a row of a table under [`scripts/fixtures/`](scripts/fixtures/) or
    `scripts/host/<host>/fixtures/`, the notes give the new form: a project's own rows in the old
-   form stop the table's self-test.
+   form stop the table's self-test. The notes may quote the first line of
+   [`scripts/sensor-rule-load.sh`](scripts/sensor-rule-load.sh) on `main`, and that of the same
+   script with `--root` on a worktree of the last tag: the words a session starts from, before
+   and after.
 4. Tag the merge commit of the pull request of step 1 with those notes as its annotation:
    `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
 5. Build the GitHub release from that tag, with the same notes.

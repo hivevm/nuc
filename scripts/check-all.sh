@@ -261,6 +261,8 @@ run "Work measures sensor self-test" scripts/test-sensor-work-measures.sh
 run "Work measures sensor" scripts/sensor-work-measures.sh
 run "Release notes sensor self-test" scripts/test-sensor-release-notes.sh
 run "Release notes sensor" scripts/sensor-release-notes.sh
+run "Rule load sensor self-test" scripts/test-sensor-rule-load.sh
+run "Rule load sensor" scripts/sensor-rule-load.sh
 # The red commits sensor runs the checks of every commit it reads and runs on a human's
 # instruction for its cost (NUC-checks-are-bash §7); its self-test runs here.
 # On instruction: scripts/sensor-red-commits.sh
