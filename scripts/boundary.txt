@@ -1,0 +1,18 @@
+# The table of exemptions of scripts/check-boundary.sh (NUC-host-is-an-adapter §5): each line of a
+# core script that still calls the host's CLI or names the adapter's directory. One entry per line,
+# '<file> <ticket> <line>': the file, the ticket '<spec>/<nn>' that removes the line, and the line
+# with its leading and trailing blanks left out. The tickets of spec host-adapter empty it.
+scripts/check-docs.sh host-adapter/05 local rel_wf=".github/workflows/checks.yml" rel_all="scripts/check-all.sh"
+scripts/check-docs.sh host-adapter/05 elif [[ ! "$name" =~ ^\.github/workflows/[A-Za-z0-9._-]+\.ya?ml$ || ! -f "$ROOT/$name" ]]; then
+scripts/check-docs.sh host-adapter/05 for file in "$ROOT"/.github/workflows/*.yml "$ROOT"/.github/workflows/*.yaml; do
+scripts/check-docs.sh host-adapter/05 placeholder .github/CODEOWNERS '^# TODO: add a code owner' "the instruction to add a code owner is still there; remove it once the rules are active" instruction
+scripts/check-docs.sh host-adapter/05 if [[ -f "$ROOT/.github/CODEOWNERS" ]] && ! grep -qE '^[^#[:space:]]' "$ROOT/.github/CODEOWNERS"; then
+scripts/check-docs.sh host-adapter/05 add_error ".github/CODEOWNERS: no active rule; name the code owner and uncomment the two rules [docs/template-identity:codeowners]"
+scripts/check-docs.sh host-adapter/05 [[ -f "$ROOT/.github/ISSUE_TEMPLATE/template-finding.md" ]] \
+scripts/check-docs.sh host-adapter/05 && add_error ".github/ISSUE_TEMPLATE/template-finding.md: the template's form for findings about itself is still here; delete it, since a finding goes to the template's repository (NUC-template-learns-from-projects §6) [docs/template-identity:finding]"
+scripts/check-docs.sh host-adapter/05 scripts/* | .githooks/* | .github/* | .agents/*) files+=("$f") ;;
+scripts/sensor-action-refs.sh host-adapter/05 WORKFLOWS=".github/workflows"
+scripts/sensor-action-refs.sh host-adapter/05 && ! grep -qE '^[[:space:]]*-?[[:space:]]*package-ecosystem:[[:space:]]*.?github-actions' "$ROOT/.github/dependabot.yml" 2>/dev/null; then
+scripts/sensor-action-refs.sh host-adapter/05 excluded+=(".github/dependabot.yml: no 'github-actions' entry — a major tag without Dependabot never learns of the next major")
+scripts/sensor-release-notes.sh host-adapter/03 GH="${GH:-gh}"
+scripts/sensor-work-measures.sh host-adapter/03 GH="${GH:-gh}"
