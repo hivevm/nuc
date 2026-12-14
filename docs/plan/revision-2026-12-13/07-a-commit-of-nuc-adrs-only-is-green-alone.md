@@ -50,8 +50,9 @@ The human chooses how the second cause goes, from these or another:
   `scripts/test-check-budget.sh`, `scripts/fixtures/check-budget.txt`, `scripts/budget.txt`,
   `CONTRIBUTING.md`; with the third option `scripts/ready-for-main.sh` and its self-test
 - The rule `docs/base-blobs` in the header of `scripts/check-docs.sh`.
-- Tickets 01 and 06 of `docs/plan/host-adapter/` correct `NUC-` ADRs and `docs/adr/NUC.blobs` too,
-  and meet the same commit red alone until this ticket lands.
+- 1d5f566, the commit of ADRs of spec `host-adapter`, was red alone on the budget the same way.
+  Tickets 01, 02, and 05 of `docs/plan/revision-2026-12-14/` correct `NUC-` ADRs and
+  `docs/adr/NUC.blobs` too, and meet the same commit red alone until this ticket lands.
 - `git show --stat ee86967 e5a8da2`, the two commits of the evidence.
 
 ## Blocked by
