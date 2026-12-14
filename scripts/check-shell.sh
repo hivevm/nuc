@@ -16,7 +16,8 @@
 # The two sources may differ in release: the Dev Container takes the Debian package of its base
 # image, and the runner image ships a newer release that moves with the image. A newer release
 # may report a code the older one does not, so a disable comment may need the codes of both, and a
-# green local lint does not imply a green shell job. The shell job in CI is the gate.
+# green local lint does not imply a green lint in CI. The shell lint in CI's run of check-all.sh
+# is the gate.
 #
 # Beyond ShellCheck it refuses GNU sed's in-place flag, `sed -i`, which BSD sed on macOS reads as
 # taking a suffix: check-all.sh, and with it the pre-push hook, runs on any host. Comment lines are
@@ -50,13 +51,15 @@
 #      conflict is not held: it has no entry at stage 0, and its mode is open until it is resolved.
 #      A finding names the command that sets the bit, the path quoted for the shell.
 #   shell/bash-floor
-#      A script scripts/*.sh, or a skill's .agents/skills/<name>/*.sh, with a line that sources
-#      lib/bash.sh or lib/selftest.sh stops below bash 4.4 with exit 2, its file name, and both
-#      versions (NUC-checks-are-bash §1), as BASH_GUARD_VERSION=3.2 makes the floor believe.
+#      A script scripts/*.sh or scripts/host/<host>/*.sh, or a skill's .agents/skills/<name>/*.sh,
+#      with a line that sources lib/bash.sh or lib/selftest.sh stops below bash 4.4 with exit 2,
+#      its file name, and both versions (NUC-checks-are-bash §1), as BASH_GUARD_VERSION=3.2 makes
+#      the floor believe.
 #   shell/root
-#      A script scripts/*.sh but the self-tests and check-all.sh calls enter_root of
-#      scripts/lib/root.sh on a line of its own, and exits 2 with its file name on --verbose and
-#      on a --root that is no directory (NUC-checks-are-bash §9). A finding names the call and the
+#      A script scripts/*.sh or scripts/host/<host>/*.sh but the self-tests and check-all.sh calls
+#      enter_root of scripts/lib/root.sh on a line of its own, and exits 2 with its file name on
+#      --verbose and on a --root that is no directory (NUC-checks-are-bash §9). Without --root it
+#      reads the repository two levels above scripts/lib/. A finding names the call and the
 #      Project Layout of CONTRIBUTING.md, where a project reads the rule. A script that declares
 #      a positional argument and changes into it passes: the rule runs the script, and reads no
 #      cd in its text.
@@ -195,6 +198,7 @@ match($0, /--[a-z][a-z0-9-]*"?[[:space:]]*(\|[^)]*)?\)|== "?--[a-z][a-z0-9-]*"?/
 for f in "${scripts[@]}"; do
   rel="${f#"$ROOT"/}" name="${f##*/}" own=0
   [[ "$rel" == scripts/* && "${rel#scripts/}" != */* ]] && own=1
+  [[ "$rel" == scripts/host/*/* && "${rel#scripts/host/*/}" != */* ]] && own=1
   ((own)) || [[ "$rel" == .agents/skills/*/* && "${rel#.agents/skills/*/}" != */* ]] || continue
   held=""
   [[ "$own" == 1 && "$name" != test-*.sh && "$name" != check-all.sh ]] && held=1

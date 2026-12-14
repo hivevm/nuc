@@ -3,12 +3,15 @@
 # Self-test of scripts/check-all.sh, its --changed mode and its output in particular.
 #
 # Each case runs a copy of this repository's check-all.sh in a throwaway git repository whose
-# scripts are stubs: every script the copy runs is replaced by one that prints its own name, so
-# the test sees which ran. The self-test stubs declare their inputs in an '# Inputs:' line — a
-# file, a directory, a path that does not exist, or no line at all — and the cases change one
-# path on a branch and assert which self-tests ran. The checks themselves run in every case.
+# scripts are stubs: every script the copy runs is replaced by one that prints its own name, and
+# the arguments it was given where it was given any, so the test sees which ran and with what.
+# The self-test stubs declare their inputs in an '# Inputs:' line — a file, a directory, a path
+# that does not exist, or no line at all — and the cases change one path on a branch and assert
+# which self-tests ran. The checks themselves run in every case.
+# A host subdirectory of stubs, and one with the headers of the template's own host scripts, show
+# which of its scripts the runner finds.
 #
-# Inputs: scripts/check-all.sh scripts/lib/
+# Inputs: scripts/check-all.sh scripts/lib/ scripts/host/
 #
 # Usage:
 #     scripts/test-check-all.sh
@@ -49,11 +52,14 @@ fi
 by_file="${tests[0]}" no_line="${tests[1]}" by_dir="${tests[2]}" missing="${tests[3]}"
 others="${tests[*]:4}"
 
-# stub <dir> <script> <inputs or empty> — a script that prints its name, with an Inputs line.
+# stub <dir> <script> <inputs or empty> — a script that prints the arguments it was given, where
+# it was given any, and then its name, with an Inputs line.
 stub() {
   {
     printf '#!/usr/bin/env bash\n'
     [[ -n "$3" ]] && printf '# Inputs: %s\n' "$3"
+    # shellcheck disable=SC2016 # the stub's arguments, not this script's
+    printf '(($#)) && echo "ARGS %s: $*"\n' "$2"
     printf 'echo "RAN %s"\n' "$2"
   } > "$1/$2"
 }
@@ -64,7 +70,7 @@ repo() {
   local dir="$work/$1" s
   mkdir -p "$dir/scripts" "$dir/src" "$dir/lib"
   cp "$RUNNER" "$dir/scripts/check-all.sh"
-  mkdir -p "$dir/scripts/lib" && cp "$ROOT/scripts/lib/git.sh" "$ROOT/scripts/lib/bash.sh" "$dir/scripts/lib/"
+  mkdir -p "$dir/scripts/lib" && cp "$ROOT/scripts/lib/git.sh" "$ROOT/scripts/lib/bash.sh" "$ROOT/scripts/lib/host.sh" "$dir/scripts/lib/"
   for s in "${checks[@]}"; do stub "$dir" "$s" ""; done
   for s in "${tests[@]}"; do
     case "$s" in
@@ -189,6 +195,81 @@ expect "--changed compares with origin/main, not with a local main moved to the 
 d="$(repo on-main)"
 git -C "${d:?}" switch -q main
 expect "--changed on main runs everything" "$d" "${scripts[*]}" "" --changed
+
+# Discovery (NUC-host-is-an-adapter §3): the runner runs each self-test, check, and sensor of a
+# subdirectory of scripts/host/, but a sensor whose header says it runs on instruction and a
+# script of no such kind, and it names no host. A host's sensor reports as a sensor does, and a
+# host's self-test runs in changed mode only where its inputs changed. Without the directory the
+# runner runs none of them and is green.
+# Verifies: NUC-host-is-an-adapter
+host="scripts/host/acme"
+host_ran="$host/test-acme.sh $host/check-acme.sh $host/sensor-acme.sh"
+d="$(repo host)"
+mkdir -p "$d/$host"
+for s in $host_ran; do stub "$d" "$s" "src/by-file.sh"; done
+printf '#!/usr/bin/env bash\n#\n# Sensor: acme.\n#\n# On instruction: it reads the host.\n\necho "RAN %s"\n' \
+  "$host/sensor-acme-by-hand.sh" > "$d/$host/sensor-acme-by-hand.sh"
+printf '#!/usr/bin/env bash\necho "RAN %s"\n' "$host/helper.sh" > "$d/$host/helper.sh"
+g "$d" add -A
+g "$d" commit -q -m host
+git -C "${d:?}" branch -f main feature
+expect "the runner runs a host subdirectory's self-test, check, and sensor" \
+  "$d" "$host_ran" "$host/sensor-acme-by-hand.sh $host/helper.sh"
+out="$(bash "$d/scripts/check-all.sh" 2>&1)"
+check "a host's sensor shows as a sensor" \
+  grep -q "^sensor: .*sensor-acme.sh ([0-9][0-9]* s) — RAN $host/sensor-acme.sh" <<< "$out"
+check "the runner names no host subdirectory" test -z "$(grep -E 'acme|scripts/host/[A-Za-z0-9]' "$RUNNER")"
+expect "--changed skips a host self-test whose inputs did not change" \
+  "$d" "$host/check-acme.sh $host/sensor-acme.sh" "$host/test-acme.sh" --changed
+echo change > "$d/src/by-file.sh"
+expect "--changed runs a host self-test whose input changed" "$d" "$host/test-acme.sh" "" --changed
+rm -rf "${d:?}/scripts/host"
+expect "without a host directory the runner runs none of its scripts and is green" \
+  "$d" "" "$host_ran $host/sensor-acme-by-hand.sh"
+
+# The template's GitHub adapter: the repository-settings self-test runs from its subdirectory,
+# and the sensor, on instruction by its header, does not. Each script of the template's host
+# directories stands in the fixture with its header as it is. A project that removed the adapter
+# (NUC-host-is-an-adapter §6) has nothing here to hold.
+if [[ -d "$ROOT/scripts/host/github" ]]; then
+  d="$(repo template-host)"
+  for f in "$ROOT"/scripts/host/*/*.sh; do
+    [[ -f "$f" ]] || continue
+    rel="${f#"$ROOT"/}"
+    mkdir -p "$d/${rel%/*}"
+    { awk '!/^#/ { exit } { print }' "$f"; printf 'echo "RAN %s"\n' "$rel"; } > "$d/$rel"
+  done
+  expect "the template's repository-settings self-test runs from the GitHub subdirectory, and the sensor does not" \
+    "$d" "scripts/host/github/test-sensor-repo-settings.sh" "scripts/host/github/sensor-repo-settings.sh"
+fi
+
+# The CI option (NUC-host-is-an-adapter §4): '--ci <target> <base> <head>' hands the pull
+# request's range to each script that reads one, in the form that script takes, and no other
+# script gets an argument. An empty target is no pull request, as on a push or the weekly run:
+# the runner reads as it does without the option. The option wants its three values.
+# Verifies: NUC-host-is-an-adapter
+declare -A ranged=(
+  [scripts/sensor-tests-kept.sh]="B0"
+  [scripts/sensor-binding-adrs.sh]="B0"
+  [scripts/sensor-plain-rules.sh]="--require B0"
+  [scripts/sensor-review-binding.sh]="B0 H0"
+  [scripts/check-fixups.sh]="T0 B0 H0"
+)
+d="$(repo ci)"
+out="$(bash "$d/scripts/check-all.sh" --ci T0 B0 H0 --verbose 2>&1)"; rc=$?
+check "--ci passes" test "$rc" -eq 0
+for s in "${!ranged[@]}"; do
+  check "--ci hands $s '${ranged[$s]}'" grep -qxF "ARGS $s: ${ranged[$s]}" <<< "$out"
+done
+check "--ci hands no other script an argument" \
+  test "$(grep -c '^ARGS ' <<< "$out")" -eq "${#ranged[@]}"
+out="$(bash "$d/scripts/check-all.sh" --verbose 2>&1)"
+check "without --ci only the plain rules get an argument, --require" \
+  test "$(grep '^ARGS ' <<< "$out")" = "ARGS scripts/sensor-plain-rules.sh: --require"
+out="$(bash "$d/scripts/check-all.sh" --ci "" "" "" --verbose 2>&1)"
+check "--ci with an empty target reads as without it" \
+  test "$(grep '^ARGS ' <<< "$out")" = "ARGS scripts/sensor-plain-rules.sh: --require"
+expect_exit "--ci without its three values exits 2" 2 "$d" --ci T0 B0
 
 # The checks run side by side; their output follows the order of the list, the first check
 # finishing last included, and one at a time on CHECK_ALL_JOBS=1.

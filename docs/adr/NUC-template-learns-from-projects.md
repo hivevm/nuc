@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-11-14
 - **Deciders:** NUC maintainer
-- **Applies to:** the `design-revision` skill, `.github/ISSUE_TEMPLATE/template-finding.md`, `TEMPLATE-SETUP.md`, `scripts/test-template-setup.sh`, the rule `docs/template-identity` of `scripts/check-docs.sh`, and every file of the template, its skills, scripts, hooks, and workflows (clause 4)
+- **Applies to:** the `design-revision` skill, `.github/ISSUE_TEMPLATE/template-finding.md`, `TEMPLATE-SETUP.md`, `scripts/test-template-setup.sh`, the rule `docs/template-identity` of `scripts/check-docs.sh`, the rules `github/template-identity` and `github/opens-no-issue` of the check in `scripts/host/github/`, and every file of the template, its skills, scripts, hooks, and workflows (clause 4)
 
 ## Context
 
@@ -148,14 +148,15 @@ The catalogue has no entry for these choices, and none of them needs an ADR.
 
 ## Enforcement
 
-The rule `docs/template-identity` of `scripts/check-docs.sh` fails a derived project whose setup
-is done and which still carries `.github/ISSUE_TEMPLATE/template-finding.md` (clause 6). Its
-self-test, `scripts/test-check-docs.sh`, cites this ADR with a `Verifies:` marker. The case of
+The rule `github/template-identity` of the check in `scripts/host/github/` fails a derived
+project whose setup is done and which still carries `.github/ISSUE_TEMPLATE/template-finding.md`
+(clause 6). Its self-test cites this ADR with a `Verifies:` marker. The case of
 `scripts/test-template-setup.sh` that closes the setup asserts that the file is gone.
 
 The rule `docs/opens-no-issue` of `scripts/check-docs.sh` fails a file under `scripts/`,
-`.githooks/`, `.github/`, or `.agents/` that opens an issue on its own, while `TEMPLATE-SETUP.md`
-exists (clause 4). The same self-test holds its cases.
+`.githooks/`, or `.agents/` that opens an issue on its own, while `TEMPLATE-SETUP.md` exists
+(clause 4). Its self-test, `scripts/test-check-docs.sh`, holds its cases. The rule
+`github/opens-no-issue` of the check in `scripts/host/github/` does the same for `.github/`.
 
 **Not mechanically decidable:** the review and the human hold these judgements, each for its
 reason:
@@ -166,7 +167,7 @@ reason:
   a draft nor the human's decision (clause 1);
 - whether a draft carries nothing of the project: what is the project's is a judgement, not a
   pattern (clause 2);
-- whether a file sends anything the rule `docs/opens-no-issue` does not match: the rule finds
-  the plain forms only, and the review holds the rest (clause 4);
+- whether a file sends anything the rules `docs/opens-no-issue` and `github/opens-no-issue` do
+  not match: the rules find the plain forms only. The review holds the rest (clause 4);
 - whether the template's revision listed the open findings: they live on GitHub, outside the
   tree (clause 5).

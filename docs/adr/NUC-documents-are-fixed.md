@@ -191,13 +191,13 @@ an ADR and to `AGENTS.md`, a renamed file by the lines its rename changes:
   over 25 words on such a line of a proposed project ADR, which can still be revised. Only a
   successor shortens an accepted one. On a line of a `NUC-` ADR or of `AGENTS.md`, which a take-up
   replaces as the release has them, it only reports them.
-- `scripts/check-all.sh` and the `checks.yml` workflow run it with `--require`.
+- `scripts/check-all.sh` runs it with `--require`, locally and in CI.
 
 The rule `docs/project-layout` of `scripts/check-docs.sh` holds the Project Layout of
 `CONTRIBUTING.md` against the tree (clause 8).
 
-[`.github/CODEOWNERS`](../../.github/CODEOWNERS) routes a specification change to the owner's
-review once the repository requires it (clause 2).
+On GitHub, `.github/CODEOWNERS` routes a specification change to the owner's review once the
+repository requires it (clause 2).
 
 **Not mechanically decidable:** the review judges these:
 

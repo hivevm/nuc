@@ -38,13 +38,14 @@ with its files:
   [Git hooks](../../../CONTRIBUTING.md#git-hooks) in the contributing guide says; a Dev Container
   rebuilt from the new configuration does it on every start.
 - **Before the take-up reaches `main`,** a maintainer walks
-  [Repository settings](../../../CONTRIBUTING.md#repository-settings) against the GitHub
+  [Repository settings](../../../CONTRIBUTING.md#repository-settings) against the host's
   repository. For an adoption, the maintainer walks all of it. For a release, the maintainer walks
   what changed in the template's section between the two tags, such as the merge method or a
   required check.
-  [`scripts/sensor-repo-settings.sh`](../../../scripts/sensor-repo-settings.sh), run on the
-  maintainer's instruction ([NUC-checks-are-bash §7](../../../docs/adr/NUC-checks-are-bash.md)),
-  reports what differs once the new contributing guide is in.
+  `scripts/host/github/sensor-repo-settings.sh`,
+  run on the maintainer's instruction
+  ([NUC-checks-are-bash §7](../../../docs/adr/NUC-checks-are-bash.md)), reports what differs once
+  the new contributing guide is in.
   A ruleset that still requires a check the workflow no longer runs blocks the merge; one that
   lacks a new check lets the merge through while that check fails.
 

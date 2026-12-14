@@ -64,3 +64,14 @@ find_handoff() {
   done < <(git rev-list --no-merges "$1..$2")
   echo "- $other"
 }
+
+# merge_name <subject> — how a sensor names a merge by its subject: '#<n> <branch>' where the
+# subject is GitHub's, 'Merge pull request #<n> from <owner>/<branch>', else the subject itself.
+# Any host's merge commit counts; only GitHub's subject carries a number to read.
+merge_name() {
+  if [[ "$1" =~ ^Merge\ pull\ request\ \#([0-9]+)\ from\ [^/]+/(.+)$ ]]; then
+    echo "#${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
+  else
+    echo "$1"
+  fi
+}

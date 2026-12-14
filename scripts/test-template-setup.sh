@@ -3,21 +3,22 @@
 # Self-test of the template setup (TEMPLATE-SETUP.md) against this repository's own files.
 #
 # The setup promises two things the fixture tests of the single checks cannot see, because they
-# hold only on the real scaffold: that the rule docs/template-identity of scripts/check-docs.sh
-# names every placeholder the setup leaves behind once its file is gone, and that a project
-# which has done every step is green. Each case copies the repository's files into a throwaway
-# git repository and runs the checks against the copy:
+# hold only on the real scaffold: that the rule docs/template-identity of scripts/check-docs.sh,
+# with the rule of the same name in the check of each host's adapter (DOC_CHECKS), names every
+# placeholder the setup leaves behind once its file is gone, and that a project which has done
+# every step is green. Each case copies the repository's files into a throwaway git repository
+# and runs the checks against the copy:
 #
-#   1. Setup file deleted, nothing else done: check-docs.sh names each placeholder of steps 1,
+#   1. Setup file deleted, nothing else done: the DOC_CHECKS name each placeholder of steps 1,
 #      2, 3, and 5 that is still in the tree, and the README's notes that point at the setup
 #      file while they are there, and the setup skill left behind. Every file that carries a
 #      token of a placeholder (TOKENS) is named in its output, so a placeholder added to a file
 #      no row knows of fails here.
 #   2. The remaining steps done, as an agent would do them from the steps' wording: no token is
-#      left, and check-docs.sh, check-traceability.sh, and check-devcontainer.sh pass.
+#      left, and the DOC_CHECKS, check-traceability.sh, and check-devcontainer.sh pass.
 #   3. The same, on the path 'No Dev Container?' of 'A small project': .devcontainer/ deleted and
 #      the rest of what the container brings removed as the path lists it, nothing superseded.
-#      check-docs.sh, check-traceability.sh, and check-devcontainer.sh pass. It runs while the
+#      The DOC_CHECKS, check-traceability.sh, and check-devcontainer.sh pass. It runs while the
 #      path is open, before a project has begun it.
 #   4. --close, run by a copy's own script: it refuses on a copy that carries the template's title
 #      (the template's own README, or that title put back where step 1 removed it), and after step
@@ -30,20 +31,26 @@
 #      .github/ISSUE_TEMPLATE/template-finding.md, so the design-revision skill carries its fields
 #      in the code block of its section on what the work cost and what slowed it: each field of
 #      the form, and no field the form lacks.
+#   6. Another host (NUC-host-is-an-adapter §6): the GitHub adapter deleted, one CI file written,
+#      and every step done as in case 2. On a PATH without gh, the copy's own check runner is
+#      green, and its hooks pass a commit off main and refuse one on main.
+#   7. The setup file names each path the GitHub adapter tracks, so its section on another host
+#      lists everything that goes.
 #
 # A project partway through the setup has replaced some placeholders already. Case 1 asks only
 # for those still present, and an edit of case 2 that finds nothing to change does nothing, so
 # the test holds at every point of the setup. A placeholder the scaffold rewords so that an edit
 # no longer applies stays in the copy, and case 2 fails on it.
 #
-# The setup file goes together with this script, its 'run' line in scripts/check-all.sh, and its
-# step in the docs job, which --close removes. Should the script outlive the file, it says there
+# The setup file goes together with this script and its 'run' line in scripts/check-all.sh,
+# which --close removes; the one job of CI runs it through that line, so the workflow keeps no
+# step of its own to remove. Should the script outlive the file, it says there
 # is nothing left to test and passes.
 #
 # With --open it tests nothing and lists what the setup still leaves open, for a session that
 # resumes it: what check-docs.sh names on the copy of case 1, its findings about the setup file
-# aside, each section of the specification still reading '…', step 6 while checks.yml has no
-# job beside the template's and the README names a command, and step 7 while the Building
+# aside, each section of the specification still reading '…', step 6 while the job of checks.yml
+# sets no toolchain up and the README names a command, and step 7 while the Building
 # blocks of docs/ARCHITECTURE.md name no golden path. Case 1 holds the listing to what
 # check-docs.sh names, to the sections that carry a '…', and to the two steps, which close also
 # where what they read is longer than a pipe holds.
@@ -107,6 +114,13 @@ edit() {
 # run_check <dir> <script> — run one check against the copy; prints its output and exit code.
 run_check() { fixture "$1"; bash "$ROOT/scripts/$2" --root "$1" 2>&1; }
 
+# DOC_CHECKS — the checks that name what the setup leaves open, relative to scripts/:
+# check-docs.sh, and the check of each host's adapter, which holds the placeholders in the
+# adapter's files (NUC-host-is-an-adapter §2). run_checks <dir> runs each against the copy.
+DOC_CHECKS=(check-docs.sh)
+for f in "$ROOT"/scripts/host/*/check-*.sh; do [[ -f "$f" ]] && DOC_CHECKS+=("${f#"$ROOT"/scripts/}"); done
+run_checks() { local s; for s in "${DOC_CHECKS[@]}"; do run_check "$1" "$s"; done; }
+
 # expect_pass <name> <dir> <script> — the check must pass on the copy.
 expect_pass() {
   local name="$1" dir="$2" script="$3" out rc
@@ -128,7 +142,7 @@ open_steps() {
   d="$(copy open)"
   rm "$d/TEMPLATE-SETUP.md"
   stage "$d"
-  run_check "$d" check-docs.sh | grep '^  - ' | grep -v 'TEMPLATE-SETUP\.md'
+  run_checks "$d" | grep '^  - ' | grep -v 'TEMPLATE-SETUP\.md'
   awk -v q="'" '/^## / { section = substr($0, 4); next }
        /(^|[ *])…$/ && !(section in seen) {
          seen[section]; print "  - docs/SPECIFICATION.md: the section " q section q " still reads " q "…" q
@@ -137,16 +151,33 @@ open_steps() {
   open_golden_path "$ROOT"
 }
 
-# open_toolchain <dir> — step 6: no job of checks.yml beside the template's own, while the README
-# names a command to run.
+# open_toolchain <dir> — step 6: no job of checks.yml that calls scripts/check-all.sh has a step
+# beside the checkout, the install of nuc, and the runner, while the README names a command to
+# run. A step is a list item under a job's 'steps:', and a job of the project's own that does not
+# call the runner sets nothing up for it (NUC-host-is-an-adapter §4).
 open_toolchain() {
   local wf="$1/.github/workflows/checks.yml" none
   [[ -f "$wf" ]] || return 0
   none="$(grep -cE '^- \*\*(Build|Test|Lint|Run):\*\* none$' "$1/README.md" 2>/dev/null)"
   ((none == 4)) && return 0
-  (($(awk '/^jobs:/ { j = 1; next } j && /^  [a-z][a-z0-9_-]*:$/ { print substr($0, 3, length($0) - 3) }' "$wf" \
-    | grep -cvxE 'docs|traceability|devcontainer|sensors|shell'))) \
-    || echo "  - step 6: .github/workflows/checks.yml has no job of the project's toolchain"
+  awk 'function step_done() {
+         if (step != "") {
+           if (step ~ /run:[[:space:]]+bash[[:space:]]+scripts\/check-all\.sh/) runner = 1
+           else if (step !~ /uses:[[:space:]]+(actions\/checkout|hivevm\/nuc-tools)@/) other = 1
+         }
+         step = ""
+       }
+       function job_done() { step_done(); if (runner && other) found = 1; runner = other = in_steps = 0 }
+       /^[[:space:]]*(#|$)/ { next }
+       /^jobs:/ { j = 1; next }
+       !j { next }
+       /^  [a-z][a-z0-9_-]*:[[:space:]]*$/ { job_done(); next }
+       /^    steps:[[:space:]]*$/ { in_steps = 1; next }
+       /^    [a-z]/ { step_done(); in_steps = 0; next }
+       in_steps && /^(    |      )- / { step_done(); step = $0; next }
+       in_steps { step = step "\n" $0 }
+       END { job_done(); exit !found }' "$wf" \
+    || echo "  - step 6: the job of .github/workflows/checks.yml sets no toolchain up before scripts/check-all.sh"
 }
 
 # open_golden_path <dir> — step 7: no entry of the Building blocks of the overview names a golden
@@ -160,7 +191,7 @@ open_golden_path() {
 
 # close_setup <dir> — the close of the setup in the tree: the setup file, the README's notes
 # that point at it and its row in the Project Layout block, the setup skill and its pointer,
-# this script with its 'run' line and its step in the docs job, the issue template for findings
+# this script with its 'run' line, the issue template for findings
 # about the template, and the template's own plan and backlog. The same edits make case 2.
 close_setup() {
   local d="$1"
@@ -183,12 +214,6 @@ close_setup() {
   edit "$d" README.md '/^> Setting the project up/,/^$/d'
   edit "$d" CONTRIBUTING.md '/^TEMPLATE-SETUP\.md /d'
   edit "$d" scripts/check-all.sh '/ scripts\/test-template-setup\.sh$/d'
-  # The step and its comment line by line, so an edited step never widens what goes.
-  edit "$d" .github/workflows/checks.yml '/^# - Template setup/d
-/^      # The setup promises a green project once every step is done/d
-/^      # every placeholder left behind; this holds only on the real scaffold/d
-/^      - name: Self-test the template setup against the scaffold$/d
-/^        run: bash scripts\/test-template-setup\.sh$/d'
   rm -f "$d/scripts/test-template-setup.sh"
   close_template_work "$d"
 }
@@ -274,8 +299,8 @@ PLACEHOLDERS=(
   "LICENSE|^Copyright .* Maintainer$|docs/template-identity:copyright @ LICENSE"
   "SECURITY.md|TODO: add a security contact|docs/template-identity:security @ SECURITY.md"
   "CODE_OF_CONDUCT.md|TODO: add a contact address|docs/template-identity:conduct @ CODE_OF_CONDUCT.md"
-  ".github/CODEOWNERS|^# /docs/|docs/template-identity:codeowners @ .github/CODEOWNERS"
-  ".github/CODEOWNERS|^# TODO: add a code owner|docs/template-identity:instruction @ .github/CODEOWNERS"
+  ".github/CODEOWNERS|^# /docs/|github/template-identity:codeowners @ .github/CODEOWNERS"
+  ".github/CODEOWNERS|^# TODO: add a code owner|github/template-identity:instruction @ .github/CODEOWNERS"
   "docs/SPECIFICATION.md|^# .*<Project Name>|docs/template-identity:projectname @ docs/SPECIFICATION.md"
   "docs/ARCHITECTURE.md|^# .*<Project Name>|docs/template-identity:projectname @ docs/ARCHITECTURE.md"
   "docs/GLOSSARY.md|^# .*<Project Name>|docs/template-identity:projectname @ docs/GLOSSARY.md"
@@ -285,7 +310,7 @@ PLACEHOLDERS=(
   "docs/GLOSSARY.md|^- \*\*<Term>\*\*|docs/template-identity:term @ docs/GLOSSARY.md"
   "docs/CONVENTIONS.md|^- \*\*<Convention>\*\*|docs/template-identity:convention @ docs/CONVENTIONS.md"
   "README.md|^- \*\*(Build|Test|Lint|Run):\*\* TODO|docs/template-identity:command @ README.md"
-  ".github/ISSUE_TEMPLATE/template-finding.md|^name: Template finding$|docs/template-identity:finding @ .github/ISSUE_TEMPLATE/template-finding.md"
+  ".github/ISSUE_TEMPLATE/template-finding.md|^name: Template finding$|github/template-identity:finding @ .github/ISSUE_TEMPLATE/template-finding.md"
   "README.md|\(TEMPLATE-SETUP\.md\)|docs/links:broken @ README.md @ TEMPLATE-SETUP.md"
   "CONTRIBUTING.md|^TEMPLATE-SETUP\.md |docs/project-layout:missing @ CONTRIBUTING.md @ TEMPLATE-SETUP.md"
   ".agents/skills/setup-project/SKILL.md|\(\.\./\.\./\.\./TEMPLATE-SETUP\.md\)|docs/links:broken @ .agents/skills/setup-project/SKILL.md @ ../../../TEMPLATE-SETUP.md"
@@ -294,7 +319,7 @@ PLACEHOLDERS=(
 d="$(copy pending)"
 rm "$d/TEMPLATE-SETUP.md"
 stage "$d"
-out="$(run_check "$d" check-docs.sh)"
+out="$(run_checks "$d")"
 for row in "${PLACEHOLDERS[@]}"; do
   file="${row%%|*}"
   rest="${row#*|}"
@@ -314,7 +339,7 @@ done
 identity_names() {
   local l
   while IFS= read -r l; do
-    [[ "$l" =~ ^(.*)\[docs/template-identity:[a-z]+\]$ ]] && table_datum "${BASH_REMATCH[1]}" "$1" && return 0
+    [[ "$l" =~ ^(.*)\[[a-z]+/template-identity:[a-z]+\]$ ]] && table_datum "${BASH_REMATCH[1]}" "$1" && return 0
   done <<< "$out"
   return 1
 }
@@ -365,27 +390,34 @@ done
 listed="$(grep -c "still reads '…'" <<< "$open")"
 if ((listed == ${#unwritten[@]})); then pass
 else fail "--open lists $listed sections of the specification, and ${#unwritten[@]} still read '…'"; fi
-# Steps 6 and 7: open on the scaffold, closed by a job of the project's own, by commands that
-# are all "none", and by a golden path named under Building blocks. The scaffold is built here,
-# never read from the tree this self-test runs in: a project does steps 6 and 7 while the setup
-# file still exists, and its tree then lists neither.
+# Steps 6 and 7: open on the scaffold, closed by a step of the one job that sets a toolchain up,
+# by commands that are all "none", and by a golden path named under Building blocks. A job of
+# the project's own beside the one job sets nothing up there and leaves step 6 open. The scaffold
+# is built here, never read from the tree this self-test runs in: a project does steps 6 and 7
+# while the setup file still exists, and its tree then lists neither.
+# Verifies: NUC-host-is-an-adapter
 d="$work/scaffold"
 mkdir -p "$d/.github/workflows" "$d/docs"
 printf -- '- **%s:** TODO: the command the toolchain ADR chose.\n' Build Test Lint Run > "$d/README.md"
-printf 'jobs:\n  docs:\n    runs-on: ubuntu-latest\n  shell:\n    runs-on: ubuntu-latest\n' \
-  > "$d/.github/workflows/checks.yml"
+one_job='jobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          fetch-depth: 0\n      - name: Install nuc\n        uses: hivevm/nuc-tools@v0\n      - name: Run every check, sensor, and self-test\n        run: bash scripts/check-all.sh --verbose\n'
+# shellcheck disable=SC2059 # the job is the format, its escapes the line breaks
+printf "$one_job" > "$d/.github/workflows/checks.yml"
 printf '## Building blocks\n\n- **<Part>** — what it does.\n\n## Decisions\n' > "$d/docs/ARCHITECTURE.md"
 scaffold="$(open_toolchain "$d"; open_golden_path "$d")"
-for l in "step 6: .github/workflows/checks.yml has no job" "step 7: docs/ARCHITECTURE.md names no golden path"; do
+for l in "step 6: the job of .github/workflows/checks.yml sets no toolchain up" "step 7: docs/ARCHITECTURE.md names no golden path"; do
   if [[ "$scaffold" == *"$l"* ]]; then pass; else fail "--open on the scaffold does not list: $l"; fi
 done
+printf '  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-something@v1\n      - run: make\n' \
+  >> "$d/.github/workflows/checks.yml"
+if [[ -n "$(open_toolchain "$d")" ]]; then pass; else fail "--open takes a job of the project's own for step 6"; fi
 # --open lists what steps 6 and 7 read in this tree, whatever the tree's state.
 steps="$(open_toolchain "$ROOT"; open_golden_path "$ROOT")"
 if [[ "$open" == *"$steps"* ]]; then pass; else fail "--open does not list what steps 6 and 7 read here:$steps"; fi
 d="$(copy steps-6-7)"
-awk '/^  shell:$/ { print "  build:"; print "    runs-on: ubuntu-latest" } { print }' \
+if [[ -n "$(open_toolchain "$d")" ]]; then pass; else fail "--open does not list step 6 on the template's workflow"; fi
+awk '/^      - name: Run every check, sensor, and self-test$/ { print "      - uses: actions/setup-something@v1" } { print }' \
   "$d/.github/workflows/checks.yml" > "$d/checks.tmp" && mv "$d/checks.tmp" "$d/.github/workflows/checks.yml"
-if [[ -z "$(open_toolchain "$d")" ]]; then pass; else fail "--open lists step 6 beside a job of the project's own"; fi
+if [[ -z "$(open_toolchain "$d")" ]]; then pass; else fail "--open lists step 6 beside a toolchain set up in the one job"; fi
 d="$(copy steps-6-none)"
 for field in Build Test Lint Run; do edit "$d" README.md "s/^- \*\*$field:\*\* TODO.*/- **$field:** none/"; done
 if [[ -z "$(open_toolchain "$d")" ]]; then pass; else fail "--open lists step 6 where the README runs nothing"; fi
@@ -398,12 +430,12 @@ d="$work/steps-6-7-long"
 mkdir -p "$d/.github/workflows" "$d/docs"
 pad="$(printf '%*s' 200000 '' | tr ' ' z)"
 printf '%s\n' '- **Build:** make' > "$d/README.md"
-printf 'jobs:\n  build:\n    runs-on: ubuntu-latest\n  z%s:\n    runs-on: ubuntu-latest\n' "$pad" \
+printf 'jobs:\n  checks:\n    steps:\n      - run: make deps\n      - name: z%s\n        run: bash scripts/check-all.sh\n' "$pad" \
   > "$d/.github/workflows/checks.yml"
 printf '## Building blocks\n\n- **Greeter** — the golden path.\n- **Padding** — %s\n' "$pad" \
   > "$d/docs/ARCHITECTURE.md"
 if [[ -z "$(open_toolchain "$d")" ]]; then pass
-else fail "--open lists step 6 beside a job of the project's own, before a long list of jobs"; fi
+else fail "--open lists step 6 beside a toolchain set up in the one job, before a long step"; fi
 if [[ -z "$(open_golden_path "$d")" ]]; then pass
 else fail "--open lists step 7 beside a golden path, before a long section"; fi
 # The argument: --open prints the listing and exits 0, an unknown one exits 2.
@@ -474,7 +506,7 @@ setup_steps() {
     edit "$d" README.md "s/^- \*\*$field:\*\* TODO.*/- **$field:** none/"
   done
   # The project's first part at the top level, named in the Project Layout as the setup says.
-  mkdir -p "$d/src" && echo "echo fixture" > "$d/src/fixture.sh"
+  mkdir -p "$d/src" && printf '#!/usr/bin/env bash\necho fixture\n' > "$d/src/fixture.sh"
   awk '{ print } /^README\.md / && !done { print "src/                  # the fixture'"'"'s code"; done = 1 }' \
     "$d/CONTRIBUTING.md" > "$d/CONTRIBUTING.md.tmp" && mv "$d/CONTRIBUTING.md.tmp" "$d/CONTRIBUTING.md"
 }
@@ -490,7 +522,7 @@ else
   failed=$((failed + 1))
   echo "FAIL: placeholders no step of the setup replaces, in: $(tr '\n' ' ' <<< "$left")" >&2
 fi
-expect_pass "every step done passes the documentation checks" "$d" check-docs.sh
+for s in "${DOC_CHECKS[@]}"; do expect_pass "every step done passes the documentation checks, $s" "$d" "$s"; done
 expect_pass "every step done passes the traceability check" "$d" check-traceability.sh
 if [[ -f "$ROOT/scripts/check-devcontainer.sh" ]]; then
   expect_pass "every step done passes the Dev Container check" "$d" check-devcontainer.sh
@@ -504,7 +536,7 @@ if [[ -d "$ROOT/.devcontainer" && -f "$ROOT/scripts/check-devcontainer.sh" ]]; t
   d="$(copy no-container)"
   setup_steps "$d"
   # What the container brings, removed as the small-project path lists it. The Dev Container
-  # check, its self-test, and its job stay: without .devcontainer/ the check passes.
+  # check and its self-test stay: without .devcontainer/ the check passes.
   rm -r "$d/.devcontainer"
   edit "$d" .vscode/settings.json '/^  \/\/ Manage the \*host/,/^  }$/d'
   edit "$d" .gitignore '/^# Dev Container:/,/(NUC-container-hides-host-daemon §3)\.$/d'
@@ -515,7 +547,7 @@ if [[ -d "$ROOT/.devcontainer" && -f "$ROOT/scripts/check-devcontainer.sh" ]]; t
   stage "$d"
   if ! grep -q '^# Dev Container:' "$d/.gitignore"; then pass
   else fail "the small-project path leaves the lock comment of .gitignore"; fi
-  expect_pass "the small-project path passes the documentation checks" "$d" check-docs.sh
+  for s in "${DOC_CHECKS[@]}"; do expect_pass "the small-project path passes the documentation checks, $s" "$d" "$s"; done
   expect_pass "the small-project path passes the traceability check" "$d" check-traceability.sh
   expect_pass "the small-project path passes the Dev Container check" "$d" check-devcontainer.sh
 fi
@@ -624,27 +656,90 @@ else fail "TEMPLATE-SETUP.md's opening paragraph does not name the template's pl
 # Verifies: NUC-template-learns-from-projects
 # Each field is a '## ' heading of the issue template. The code block of the skill's section on
 # cost carries the same headings, no more and no fewer.
-form="$ROOT/.github/ISSUE_TEMPLATE/template-finding.md"
+# The issue template is the GitHub adapter's: a project on another host has removed it, and the
+# skill alone carries the form (NUC-host-is-an-adapter §6). The skill has the section on any host.
 skill="$ROOT/.agents/skills/design-revision/SKILL.md"
-if [[ -f "$form" ]] && grep -q '^## ' "$form"; then pass
-else fail "the issue template .github/ISSUE_TEMPLATE/template-finding.md is missing or has no field"; fi
 if grep -qE '^## [0-9]+\. What the work cost and what slowed it$' "$skill"; then pass
 else fail "the design-revision skill has no section on what the work cost and what slowed it"; fi
-form_fields="$(grep '^## ' "$form" 2>/dev/null)"
-skill_fields="$(awk '/^## [0-9]+\. What the work cost and what slowed it$/ { s = 1; next }
-                     s && /^## [0-9]+\. / { exit }
-                     s && /^```/ { b = !b; next }
-                     s && b && /^## / { print }' "$skill")"
-while IFS= read -r field; do
-  [[ -n "$field" ]] || continue
-  if grep -qxF -- "$field" <<< "$skill_fields"; then pass
-  else fail "the design-revision skill does not carry the field of the issue template: $field"; fi
-done <<< "$form_fields"
-while IFS= read -r field; do
-  [[ -n "$field" ]] || continue
-  if grep -qxF -- "$field" <<< "$form_fields"; then pass
-  else fail "the design-revision skill carries a field the issue template lacks: $field"; fi
-done <<< "$skill_fields"
+if [[ -d "$ROOT/.github" ]]; then
+  form="$ROOT/.github/ISSUE_TEMPLATE/template-finding.md"
+  if [[ -f "$form" ]] && grep -q '^## ' "$form"; then pass
+  else fail "the issue template .github/ISSUE_TEMPLATE/template-finding.md is missing or has no field"; fi
+  form_fields="$(grep '^## ' "$form" 2>/dev/null)"
+  skill_fields="$(awk '/^## [0-9]+\. What the work cost and what slowed it$/ { s = 1; next }
+                       s && /^## [0-9]+\. / { exit }
+                       s && /^```/ { b = !b; next }
+                       s && b && /^## / { print }' "$skill")"
+  while IFS= read -r field; do
+    [[ -n "$field" ]] || continue
+    if grep -qxF -- "$field" <<< "$skill_fields"; then pass
+    else fail "the design-revision skill does not carry the field of the issue template: $field"; fi
+  done <<< "$form_fields"
+  while IFS= read -r field; do
+    [[ -n "$field" ]] || continue
+    if grep -qxF -- "$field" <<< "$form_fields"; then pass
+    else fail "the design-revision skill carries a field the issue template lacks: $field"; fi
+  done <<< "$skill_fields"
+fi
+
+# --- case 6: another host, without the adapter and without gh ---------------------------------
+
+# Verifies: NUC-host-is-an-adapter
+# A project on another host walks the setup file's section on it (clause 6): it deletes the
+# GitHub adapter, writes one CI file that installs nuc and calls the check runner, names that file
+# in the Project Layout in place of the adapter's rows, and drops the links to the adapter's
+# files. Then every step is done and the setup closed. On a PATH without gh, the copy's own check
+# runner is green, and its hooks pass a commit off main and refuse one on main, as with the
+# adapter. The runner runs with --changed against a main at that commit: every check and sensor
+# runs, and of the self-tests, which this run tests on the same core, only those without inputs.
+# It runs only while the adapter is there to remove: once a project has removed it, its own check
+# runner is this proof.
+if [[ -d "$ROOT/scripts/host/github" ]]; then
+  d="$(copy another-host)"
+  commit_copy "$d" template
+  rm -rf "${d:?}/.github" "${d:?}/scripts/host/github"
+  rmdir "$d/scripts/host" 2>/dev/null
+  awk '/^(\.github\/|\.github\/workflows\/|scripts\/host\/github\/) / { skip = 1; next }
+       skip && /^ +#/ { next }
+       { skip = 0; print }
+       /^nuc\.toml / { print ".ci.yml               # the CI: one job that installs nuc and calls scripts/check-all.sh" }' \
+    "$d/CONTRIBUTING.md" > "$d/CONTRIBUTING.md.tmp" && mv "$d/CONTRIBUTING.md.tmp" "$d/CONTRIBUTING.md"
+  for f in CONTRIBUTING.md SECURITY.md; do
+    edit "$d" "$f" 's#\[\([^]]*\)\](\(\.github/\|scripts/host/github/\)[^)]*)#\1#g'
+  done
+  printf 'checks:\n  script:\n    - install nuc from its release\n    - bash scripts/check-all.sh\n' > "$d/.ci.yml"
+  setup_steps "$d"
+  commit_copy "$d" setup
+  nogh="$(path_without gh)"
+  if ! PATH="$nogh" command -v gh >/dev/null; then pass; else fail "the PATH of case 6 still finds gh"; fi
+  git -C "$d" branch main
+  out="$(cd "$d" && PATH="$nogh" bash "$d/scripts/check-all.sh" --changed 2>&1)"; rc=$?
+  if ((rc == 0)); then pass
+  else
+    fail "the check runner on another host, without the adapter and gh, exits $rc"
+    grep -v -e '^ok: ' -e '^sensor: ' <<< "$out" | sed 's/^/    /' >&2
+  fi
+  git -C "$d" config core.hooksPath .githooks
+  echo 'echo more' >> "$d/src/fixture.sh"
+  git -C "$d" add -A
+  if out="$(PATH="$nogh" git -C "$d" -c user.name=t -c user.email=t@t commit -qm more 2>&1)"; then pass
+  else fail "the pre-commit hook on another host refuses a commit off main: $out"; fi
+  git -C "$d" switch -q main
+  out="$(PATH="$nogh" git -C "$d" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x 2>&1)"; rc=$?
+  if ((rc != 0)) && [[ $'\n'"$out"$'\n' == *"[hook/commit-on-main:main]"$'\n'* ]]; then pass
+  else fail "the pre-commit hook on another host does not refuse a commit on main: $out"; fi
+fi
+
+# --- case 7: the setup file names every path of the GitHub adapter ----------------------------
+
+# Verifies: NUC-host-is-an-adapter
+# A project on another host deletes the adapter by the setup file's word (clause 6), so the file
+# names each path the adapter tracks, whole and in backticks: a file added to the adapter fails
+# here until the setup file says what it is.
+while IFS= read -r f; do
+  if grep -qF -- "\`$f\`" "$ROOT/TEMPLATE-SETUP.md"; then pass
+  else fail "TEMPLATE-SETUP.md does not name the adapter's path $f"; fi
+done < <(git -C "$ROOT" ls-files -- .github scripts/host/github)
 
 # --- summary ---------------------------------------------------------------------------------
 

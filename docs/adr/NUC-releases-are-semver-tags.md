@@ -30,8 +30,9 @@ release it carries in its README.
    [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html). A tag carries no pre-release suffix and no
    build metadata.
 2. **Cut.** Only a human cuts a release. A pull request moves the release line to the new
-   version. The human tags the merge commit. The tag's annotation and the GitHub release built
-   from it must say what changed and what a derived project does to take it up.
+   version. The human tags the merge commit. The tag's annotation must say what changed
+   and what a derived project does to take it up. So must the host's release built from it, where
+   the host has one.
 3. **Version.** The maintainer picks the part of the version by the change:
    - a major is a change a derived project must act on, such as a `NUC-` clause changed in
      meaning;

@@ -209,7 +209,7 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
     ([NUC-checks-are-bash §4](docs/adr/NUC-checks-are-bash.md)).
   - The review scales with the change ([§1](#1-principles)). A change with green checks gets a
     light review when it touches only these paths:
-    - `.github/ISSUE_TEMPLATE/`;
+    - the host's issue templates;
     - documents under `docs/`, except `docs/plan/` and the set of
       [NUC-documents-are-fixed §1](docs/adr/NUC-documents-are-fixed.md).
   - A light review reads the diff, the task, the doubts, and the check output. Every other change
@@ -241,7 +241,9 @@ The rules of integration stand in
   [NUC-main-only-via-pr §6](docs/adr/NUC-main-only-via-pr.md). What each hook refuses is under
   [Git hooks](CONTRIBUTING.md#git-hooks).
 - What enforces a rule: [NUC-main-only-via-pr §7](docs/adr/NUC-main-only-via-pr.md).
-- Credentials for `gh`: [NUC-main-only-via-pr §3](docs/adr/NUC-main-only-via-pr.md).
+- The host adapter, GitHub's in the template:
+  [NUC-host-is-an-adapter §2](docs/adr/NUC-host-is-an-adapter.md). Its credentials:
+  [NUC-main-only-via-pr §3](docs/adr/NUC-main-only-via-pr.md).
 - `main` only through a pull request: [NUC-main-only-via-pr §4](docs/adr/NUC-main-only-via-pr.md).
   What no file can enforce is under [Repository settings](CONTRIBUTING.md#repository-settings).
 - Integration on a `feat/` branch: [NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md).
@@ -250,7 +252,7 @@ The rules of integration stand in
 ## 7. Secrets
 
 - **Never write a secret into a tracked file, commit message, ADR, log, or CI output.** Secrets
-  live in environment variables, gitignored `.env*` files, or GitHub Actions secrets. A
+  live in environment variables, gitignored `.env*` files, or the host's secrets. A
   placeholder in a tracked `.env.example` is not a secret.
 - **A secret that reaches git is compromised.** The human must rotate it first. Removing it from
   the branch tip is cleanup, not remediation. The agent must tell the human immediately.

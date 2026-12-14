@@ -26,4 +26,7 @@ skimmed. The design revision drops what prevented nothing
 - **A self-test decides by what it sees, never by the clock** — a case asserts an output, a file,
   or a process, since a case timed in seconds breaks on a loaded runner, as one of the runner's did
   (#78). A time bound only fails a run that hangs.
+- **A skill points at the runner's sensor line** — a skill reads a sensor from its line in
+  `scripts/check-all.sh --verbose`, and names its script only to pass another option, to run it on
+  instruction, or to read its report apart from the runner's, as the plain-rules sensor is (#104).
 - **<Convention>** — what is done, and why.

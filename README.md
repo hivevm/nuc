@@ -50,7 +50,8 @@ How it compares with other spec-driven approaches, as of December 2026:
 Where another fits better: OpenSpec is lighter for small changes to existing code. Spec Kit and
 Kiro generate the spec, plan, and tasks of a feature by command, and Kiro can turn requirements
 into property-based tests in its IDE. NUC asks for more setup in exchange for checks that hold
-for every agent and every human, and it assumes GitHub.
+for every agent and every human. Its core needs only git and bash; what GitHub reads and the
+scripts that call it are an adapter, which a project on another host removes.
 
 ## Overview
 
@@ -76,7 +77,8 @@ goals live in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md), the vocabulary i
 > `gh repo create <owner>/<name> --template hivevm/nuc --public --clone`. A private repository
 > needs a paid GitHub plan for the rulesets of
 > [Repository settings](CONTRIBUTING.md#repository-settings).
-> The one-time steps are in [`TEMPLATE-SETUP.md`](TEMPLATE-SETUP.md); the close of the setup
+> The one-time steps are in [`TEMPLATE-SETUP.md`](TEMPLATE-SETUP.md), on a host other than GitHub
+> with its section *Another host*; the close of the setup
 > removes this paragraph with that file.
 
 1. Open the repository in VS Code and choose **Reopen in Container**. The Dev Container and the

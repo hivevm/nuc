@@ -2,30 +2,25 @@
 #
 # Sensor: what the merged work cost in time and in rounds of review.
 #
-# For each of the ten newest merges of a pull request on main, it reports the branch, the whole
-# hours from the branch's first commit to its merge, and the rounds of review. A claim made by a
-# local branch has no commit, so the first commit of the branch, by its author date, stands for
-# the claim. The rounds come from the Measures line of the branch's hand-off commit, as
-# find_handoff of scripts/lib/git.sh finds it (AGENTS.md, section 5): its 'review rounds <n>'. A
-# merge from before hand-off commits reads the same line off the description of its pull request,
-# which the merge does not carry.
-# More than one round means a review ran again after the fixes of its findings.
-# The subject of a merge and the gh call that reads its description are those of
-# scripts/sensor-release-notes.sh, its twin.
+# For each of the ten newest merges on the first-parent line of main, it reports the branch, the
+# whole hours from the branch's first commit to its merge, and the rounds of review. A claim made
+# by a local branch has no commit, so the first commit of the branch, by its author date, stands
+# for the claim. The rounds come from the Measures line of the branch's hand-off commit, as
+# find_handoff of scripts/lib/git.sh finds it (AGENTS.md, section 5): its 'review rounds <n>'.
+# Without one, the rounds are unknown. More than one round means a review ran again after the
+# fixes of its findings. A merge whose subject is GitHub's, 'Merge pull request #<n> from
+# <owner>/<branch>', is named by its number and branch; any other merge by its subject. The
+# merges read are those of scripts/sensor-release-notes.sh, its twin.
 #
-# The commits of a branch that were red alone are named by scripts/sensor-red-commits.sh, which
-# needs no gh.
+# The commits of a branch that were red alone are named by scripts/sensor-red-commits.sh.
 #
-# It runs on a human's instruction, not in scripts/check-all.sh or checks.yml, since it reads
-# GitHub (NUC-checks-are-bash §7). It reports and never fails. scripts/test-sensor-work-measures.sh
-# runs it on fixture repositories: GH names the command that stands in for gh.
+# scripts/check-all.sh runs it, locally and in CI; it reads git only. It reports and never fails.
+# scripts/test-sensor-work-measures.sh runs it on fixture repositories.
 #
-# Bash + coreutils + git + grep + sed, plus the GitHub CLI, authenticated through its web flow
-# (NUC-main-only-via-pr §3). Usage:
+# Bash + coreutils + git + grep + sed; no host CLI (NUC-host-is-an-adapter §1). Usage:
 #     scripts/sensor-work-measures.sh [--root <dir>]
 # The root defaults to this repository. main is origin/main where it exists, else main. Exit
-# code 0 always, except 2 on an unknown argument, a root that is no git repository, or a missing
-# gh.
+# code 0 always, except 2 on an unknown argument or a root that is no git repository.
 
 set -uo pipefail
 
@@ -44,39 +39,31 @@ rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
 last=10  # the merges read, the newest first
 git -C "$ROOT" rev-parse --git-dir > /dev/null 2>&1 \
   || { echo "work measures sensor: '$ROOT' is no git repository." >&2; exit 2; }
-GH="${GH:-gh}"
-command -v "$GH" > /dev/null 2>&1 \
-  || { echo "work measures sensor: the GitHub CLI ($GH) is not installed." >&2; exit 2; }
 
 main=origin/main
 git -C "$ROOT" rev-parse -q --verify "$main^{commit}" > /dev/null || main=main
 
-# Every merge of a pull request on main, the newest first: '<merge> <pull request> <branch>'.
-mapfile -t merges < <(git -C "$ROOT" log --first-parent --merges --format='%H %s' "$main" -- 2>/dev/null \
-  | sed -nE 's/^([0-9a-f]+) Merge pull request #([0-9]+) from [^/]+\/(.+)$/\1 \2 \3/p')
+# Every merge on the first-parent line of main, the newest first: '<merge> <subject>'.
+mapfile -t merges < <(git -C "$ROOT" log --first-parent --merges --format='%H %s' "$main" -- 2>/dev/null)
 if ((${#merges[@]} == 0)); then
-  echo "$NAME: no merge of a pull request on main — nothing to report."
+  echo "$NAME: no merge on main — nothing to report."
   exit 0
 fi
 read_n=$((last < ${#merges[@]} ? last : ${#merges[@]}))
-echo "$NAME: ${#merges[@]} merge$( ((${#merges[@]} == 1)) || echo s) of a pull request on main, the newest $read_n read."
+echo "$NAME: ${#merges[@]} merge$( ((${#merges[@]} == 1)) || echo s) on main, the newest $read_n read."
 
 for entry in "${merges[@]:0:read_n}"; do
-  read -r merge pr branch <<< "$entry"
+  merge="${entry%% *}"
   merged_at="$(git -C "$ROOT" log -1 --format=%ct "$merge")"
   first_at="$(git -C "$ROOT" log --reverse --format=%at "$merge^1..$merge^2" | head -n 1)"
   hours=$(( (merged_at - ${first_at:-$merged_at}) / 3600 ))
   # The hand-off commit of the branch, as find_handoff of scripts/lib/git.sh finds it, carries the
-  # Measures line; a merge from before it reads the description instead.
+  # Measures line.
   body="" c="$(cd "$ROOT" && find_handoff "$merge^1" "$merge^2")" c="${c%% *}"
   [[ "$c" == - ]] || body="$(git -C "$ROOT" log -1 --format=%B "$c")"
-  if [[ -n "$body" ]] || body="$(cd "$ROOT" && "$GH" pr view "$pr" --json body --jq .body 2>/dev/null)"; then
-    rounds="$(grep -oE 'review rounds [0-9]+' <<< "$body" | head -n 1 | grep -oE '[0-9]+$')"
-    if [[ -n "$rounds" ]] && ((rounds > 0)); then reviews="$rounds round$( ((rounds == 1)) || echo s) of review"
-    else reviews="rounds of review unknown"; fi
-  else
-    reviews="rounds of review not read"
-  fi
-  echo "  - #$pr $branch: $hours h from its first commit to its merge, $reviews"
+  rounds="$(grep -oE 'review rounds [0-9]+' <<< "$body" | head -n 1 | grep -oE '[0-9]+$')"
+  if [[ -n "$rounds" ]] && ((rounds > 0)); then reviews="$rounds round$( ((rounds == 1)) || echo s) of review"
+  else reviews="rounds of review unknown"; fi
+  echo "  - $(merge_name "${entry#* }"): $hours h from its first commit to its merge, $reviews"
 done
 exit 0
