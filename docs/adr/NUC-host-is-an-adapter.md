@@ -1,6 +1,6 @@
 # NUC-host-is-an-adapter: The core of the template needs only git and bash, and the host's files and calls are an adapter it can lose
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-13
 - **Deciders:** NUC maintainer
 - **Applies to:** `.github/`, the host directory `scripts/host/` and each subdirectory of it, `scripts/check-all.sh` where it runs a host directory, the boundary check and its table, and every script of the core: `scripts/*.sh`, `scripts/lib/`, `.githooks/`, and the scripts under `.agents/skills/`
