@@ -78,7 +78,7 @@ while IFS= read -r rel; do
     [[ "$code" == *"$adapter/"* ]] && reasons+=(adapter)
     for reason in "${reasons[@]}"; do
       case "$reason" in
-        cli) add_error "$rel:$n: calls gh, the host's CLI — a core script needs git and bash only; the call belongs in the host's subdirectory of scripts/host/ (NUC-host-is-an-adapter §5) [boundary/core:cli]" ;;
+        cli) add_error "$rel:$n: calls gh, the host's CLI — a core script needs no host; the call belongs in the host's subdirectory of scripts/host/ (NUC-host-is-an-adapter §5) [boundary/core:cli]" ;;
         adapter) add_error "$rel:$n: names the adapter's directory $adapter/ — a core script reads no file of the host; the reading belongs in the host's subdirectory of scripts/host/ (NUC-host-is-an-adapter §5) [boundary/core:adapter]" ;;
       esac
     done

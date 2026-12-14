@@ -50,8 +50,8 @@ How it compares with other spec-driven approaches, as of December 2026:
 Where another fits better: OpenSpec is lighter for small changes to existing code. Spec Kit and
 Kiro generate the spec, plan, and tasks of a feature by command, and Kiro can turn requirements
 into property-based tests in its IDE. NUC asks for more setup in exchange for checks that hold
-for every agent and every human. Its core needs only git and bash; what GitHub reads and the
-scripts that call it are an adapter, which a project on another host removes.
+for every agent and every human. Its core needs only git and bash, and `nuc` for its hooks; what
+GitHub reads and the scripts that call it are an adapter, which a project on another host removes.
 
 ## Overview
 
@@ -109,7 +109,7 @@ TODO — show a minimal example of using the project.
 
 ## Template
 
-- **Template release:** v0.13.1 — the release of [NUC](https://github.com/hivevm/nuc) this
+- **Template release:** v0.14.0 — the release of [NUC](https://github.com/hivevm/nuc) this
   repository carries; a project moves the line when it takes up a later one
   ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
 

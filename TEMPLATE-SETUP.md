@@ -282,8 +282,9 @@ entries.
 ## Another host
 
 The core of the template is its scripts and their library, the git hooks, and the scripts of the
-skills. It needs git and bash, and no host. The host adapter is what the host reads and the
-scripts that call it. The template's is GitHub's, `.github/` and `scripts/host/github/`
+skills. It needs git and bash, `nuc` for its hooks, and no host. The host adapter is what the host
+reads and the scripts that call it. The template's is GitHub's, `.github/` and
+`scripts/host/github/`
 ([NUC-host-is-an-adapter](docs/adr/NUC-host-is-an-adapter.md)). A project on GitHub keeps it.
 
 A project on another host deletes both directories, with every path in them:
