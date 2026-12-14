@@ -258,10 +258,8 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
 2. Integrate a reviewed branch linearly. On it, `git rebase feat/<topic>`; then, on the `feat/`
    branch, `git merge --ff-only <branch>`, which moves it forward to the rebased commits. A
    rebase that stops on a conflict goes on, once resolved and staged, with
-   `git rebase --continue`. The push of step 6 runs the checks. The branch's hand-off draft stays
-   under `.scratch/` of the main checkout for the hand-off commit of step 5. The dispatching session
-   copies a ticket's draft there as `.scratch/<spec>-<NN>-<slug>.md` before it removes the
-   ticket's worktree, as the `work-tickets` skill says.
+   `git rebase --continue`. The push of step 6 runs the checks. The branch's hand-off commit comes
+   along at its head.
 3. Or test it in the pipelines first, so that they run what the local gate cannot, such as
    another platform or a service
    ([NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md)). Rebase it onto the `feat/`
@@ -290,11 +288,13 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    fixups check in its `checks` job fails on each fixup
    ([`scripts/check-fixups.sh`](scripts/check-fixups.sh)), until the rebuild of step 7. Its
    hand-off commit is the hand-off of the whole branch: it gathers the summaries, the doubts, and
-   what a derived project acts on from the hand-off drafts of the branches it integrates, which
-   step 2 keeps under `.scratch/`. A branch kept without a pull request, such as an experiment,
+   what a derived project acts on from the hand-off commits of the branches it integrates,
+   `git log --grep='^Reviewed-tree: ' --format=%B origin/main..feat/<topic>`, before step 7
+   folds them away. A branch kept without a pull request, such as an experiment,
    runs them by hand: `gh workflow run checks.yml --ref feat/<topic>`. A rework already pushed
    goes out with `git push --force-with-lease`.
-7. Make the pull request ready. First rebuild the branch on `main` as one commit per topic:
+7. Make the pull request ready. The rebuild folds the tickets' hand-off commits, so step 6 reads
+   them first. Then rebuild the branch on `main` as one commit per topic:
    `git fetch origin`, then `git rebase -i --autosquash origin/main`, or a form without an editor
    that step 4 points at. A topic that changes ADRs carries them in a commit of ADRs only, before
    its code. The template's correction of a `NUC-` ADR carries its lines of `scripts/budget.txt`
