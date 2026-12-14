@@ -8,9 +8,9 @@
 2050 .agents/skills/design-revision/
 1742 .agents/skills/normalize/
 1406 .agents/skills/plan-feature/
-8075 .agents/skills/propose-adr/
+8073 .agents/skills/propose-adr/
 1702 .agents/skills/review/
-1010 .agents/skills/setup-project/
+1008 .agents/skills/setup-project/
 1328 .agents/skills/work-tickets/
 2265 AGENTS.md
 536 docs/adr/NUC-adrs-are-named-by-category.md

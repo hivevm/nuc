@@ -76,7 +76,7 @@ scripts/*.sh          # run by hand, steps 7 and 8 of the integration branches: 
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need and the hook/ rules they run
-.github/workflows/    # checks.yml runs the checks; review-binding.yml reads each pull request's hand-off
+.github/workflows/    # checks.yml: one job that calls scripts/check-all.sh with the PR's range
 .github/              # Dependabot, issue & pull request templates, code owners
 .devcontainer/        # Dev Container definition (base image + Features)
 .vscode/              # shared editor settings
@@ -271,13 +271,13 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
 5. After a rework, review the whole branch at its head
    ([NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md)) and append its hand-off commit,
    as section 5 of the [`review`](.agents/skills/review/SKILL.md#5-after-the-review) skill says.
-   [`review-binding.yml`](.github/workflows/review-binding.yml) reads it on every push. A fold
+   The review binding sensor reads it in CI on every push. A fold
    that keeps the base and the tree of the reviewed head keeps the hand-off commit at the head,
    and needs no new review.
 6. Test it in the pipelines: `git push -u origin feat/<topic>`, then open a draft pull request,
    `gh pr create --draft --base main --fill`, which runs them on every
    push against what the merge into `main` would produce. While the branch carries a fixup, the
-   last step of its `sensors` job fails on each fixup
+   fixups check in its `checks` job fails on each fixup
    ([`scripts/check-fixups.sh`](scripts/check-fixups.sh)), until the rebuild of step 7. Its
    hand-off commit is the hand-off of the whole branch: it gathers the summaries, the doubts, and
    what a derived project acts on from the hand-off drafts of the branches it integrates, which
@@ -345,11 +345,11 @@ or transfer:
   commits in place of those a review saw
   ([NUC-main-only-via-pr §4](docs/adr/NUC-main-only-via-pr.md)); requires the
   <!-- required-checks begin — compared with the workflow's jobs by scripts/check-docs.sh -->
-  `docs`, `traceability`, `devcontainer`, `sensors`, and `shell`
+  `checks`
   <!-- required-checks end -->
-  jobs of the **Checks** workflow as required status checks (rulesets list checks as they report:
+  job of the **Checks** workflow as a required status check (rulesets list checks as they report:
   a job by its name, a job with a matrix by one check run per entry, such as
-  `build (ubuntu-latest)`, which this list then names instead of the job) and a branch up to date
+  `checks (ubuntu-latest)`, which this list then names instead of the job) and a branch up to date
   with `main` before it merges, so that the checks see what the merge produces, such as two ADRs
   proposed in parallel under one identifier, and blocks force pushes and branch deletion;
 - enable **require a review from Code Owners** on that ruleset, so the two artifacts only a human

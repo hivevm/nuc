@@ -36,14 +36,15 @@
 # the test holds at every point of the setup. A placeholder the scaffold rewords so that an edit
 # no longer applies stays in the copy, and case 2 fails on it.
 #
-# The setup file goes together with this script, its 'run' line in scripts/check-all.sh, and its
-# step in the docs job, which --close removes. Should the script outlive the file, it says there
+# The setup file goes together with this script and its 'run' line in scripts/check-all.sh,
+# which --close removes; the one job of CI runs it through that line, so the workflow keeps no
+# step of its own to remove. Should the script outlive the file, it says there
 # is nothing left to test and passes.
 #
 # With --open it tests nothing and lists what the setup still leaves open, for a session that
 # resumes it: what check-docs.sh names on the copy of case 1, its findings about the setup file
-# aside, each section of the specification still reading '…', step 6 while checks.yml has no
-# job beside the template's and the README names a command, and step 7 while the Building
+# aside, each section of the specification still reading '…', step 6 while the job of checks.yml
+# sets no toolchain up and the README names a command, and step 7 while the Building
 # blocks of docs/ARCHITECTURE.md name no golden path. Case 1 holds the listing to what
 # check-docs.sh names, to the sections that carry a '…', and to the two steps, which close also
 # where what they read is longer than a pipe holds.
@@ -137,16 +138,33 @@ open_steps() {
   open_golden_path "$ROOT"
 }
 
-# open_toolchain <dir> — step 6: no job of checks.yml beside the template's own, while the README
-# names a command to run.
+# open_toolchain <dir> — step 6: no job of checks.yml that calls scripts/check-all.sh has a step
+# beside the checkout, the install of nuc, and the runner, while the README names a command to
+# run. A step is a list item under a job's 'steps:', and a job of the project's own that does not
+# call the runner sets nothing up for it (NUC-host-is-an-adapter §4).
 open_toolchain() {
   local wf="$1/.github/workflows/checks.yml" none
   [[ -f "$wf" ]] || return 0
   none="$(grep -cE '^- \*\*(Build|Test|Lint|Run):\*\* none$' "$1/README.md" 2>/dev/null)"
   ((none == 4)) && return 0
-  (($(awk '/^jobs:/ { j = 1; next } j && /^  [a-z][a-z0-9_-]*:$/ { print substr($0, 3, length($0) - 3) }' "$wf" \
-    | grep -cvxE 'docs|traceability|devcontainer|sensors|shell'))) \
-    || echo "  - step 6: .github/workflows/checks.yml has no job of the project's toolchain"
+  awk 'function step_done() {
+         if (step != "") {
+           if (step ~ /run:[[:space:]]+bash[[:space:]]+scripts\/check-all\.sh/) runner = 1
+           else if (step !~ /uses:[[:space:]]+(actions\/checkout|hivevm\/nuc-tools)@/) other = 1
+         }
+         step = ""
+       }
+       function job_done() { step_done(); if (runner && other) found = 1; runner = other = in_steps = 0 }
+       /^[[:space:]]*(#|$)/ { next }
+       /^jobs:/ { j = 1; next }
+       !j { next }
+       /^  [a-z][a-z0-9_-]*:[[:space:]]*$/ { job_done(); next }
+       /^    steps:[[:space:]]*$/ { in_steps = 1; next }
+       /^    [a-z]/ { step_done(); in_steps = 0; next }
+       in_steps && /^(    |      )- / { step_done(); step = $0; next }
+       in_steps { step = step "\n" $0 }
+       END { job_done(); exit !found }' "$wf" \
+    || echo "  - step 6: the job of .github/workflows/checks.yml sets no toolchain up before scripts/check-all.sh"
 }
 
 # open_golden_path <dir> — step 7: no entry of the Building blocks of the overview names a golden
@@ -160,7 +178,7 @@ open_golden_path() {
 
 # close_setup <dir> — the close of the setup in the tree: the setup file, the README's notes
 # that point at it and its row in the Project Layout block, the setup skill and its pointer,
-# this script with its 'run' line and its step in the docs job, the issue template for findings
+# this script with its 'run' line, the issue template for findings
 # about the template, and the template's own plan and backlog. The same edits make case 2.
 close_setup() {
   local d="$1"
@@ -183,12 +201,6 @@ close_setup() {
   edit "$d" README.md '/^> Setting the project up/,/^$/d'
   edit "$d" CONTRIBUTING.md '/^TEMPLATE-SETUP\.md /d'
   edit "$d" scripts/check-all.sh '/ scripts\/test-template-setup\.sh$/d'
-  # The step and its comment line by line, so an edited step never widens what goes.
-  edit "$d" .github/workflows/checks.yml '/^# - Template setup/d
-/^      # The setup promises a green project once every step is done/d
-/^      # every placeholder left behind; this holds only on the real scaffold/d
-/^      - name: Self-test the template setup against the scaffold$/d
-/^        run: bash scripts\/test-template-setup\.sh$/d'
   rm -f "$d/scripts/test-template-setup.sh"
   close_template_work "$d"
 }
@@ -365,27 +377,34 @@ done
 listed="$(grep -c "still reads '…'" <<< "$open")"
 if ((listed == ${#unwritten[@]})); then pass
 else fail "--open lists $listed sections of the specification, and ${#unwritten[@]} still read '…'"; fi
-# Steps 6 and 7: open on the scaffold, closed by a job of the project's own, by commands that
-# are all "none", and by a golden path named under Building blocks. The scaffold is built here,
-# never read from the tree this self-test runs in: a project does steps 6 and 7 while the setup
-# file still exists, and its tree then lists neither.
+# Steps 6 and 7: open on the scaffold, closed by a step of the one job that sets a toolchain up,
+# by commands that are all "none", and by a golden path named under Building blocks. A job of
+# the project's own beside the one job sets nothing up there and leaves step 6 open. The scaffold
+# is built here, never read from the tree this self-test runs in: a project does steps 6 and 7
+# while the setup file still exists, and its tree then lists neither.
+# Verifies: NUC-host-is-an-adapter
 d="$work/scaffold"
 mkdir -p "$d/.github/workflows" "$d/docs"
 printf -- '- **%s:** TODO: the command the toolchain ADR chose.\n' Build Test Lint Run > "$d/README.md"
-printf 'jobs:\n  docs:\n    runs-on: ubuntu-latest\n  shell:\n    runs-on: ubuntu-latest\n' \
-  > "$d/.github/workflows/checks.yml"
+one_job='jobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          fetch-depth: 0\n      - name: Install nuc\n        uses: hivevm/nuc-tools@v0\n      - name: Run every check, sensor, and self-test\n        run: bash scripts/check-all.sh --verbose\n'
+# shellcheck disable=SC2059 # the job is the format, its escapes the line breaks
+printf "$one_job" > "$d/.github/workflows/checks.yml"
 printf '## Building blocks\n\n- **<Part>** — what it does.\n\n## Decisions\n' > "$d/docs/ARCHITECTURE.md"
 scaffold="$(open_toolchain "$d"; open_golden_path "$d")"
-for l in "step 6: .github/workflows/checks.yml has no job" "step 7: docs/ARCHITECTURE.md names no golden path"; do
+for l in "step 6: the job of .github/workflows/checks.yml sets no toolchain up" "step 7: docs/ARCHITECTURE.md names no golden path"; do
   if [[ "$scaffold" == *"$l"* ]]; then pass; else fail "--open on the scaffold does not list: $l"; fi
 done
+printf '  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-something@v1\n      - run: make\n' \
+  >> "$d/.github/workflows/checks.yml"
+if [[ -n "$(open_toolchain "$d")" ]]; then pass; else fail "--open takes a job of the project's own for step 6"; fi
 # --open lists what steps 6 and 7 read in this tree, whatever the tree's state.
 steps="$(open_toolchain "$ROOT"; open_golden_path "$ROOT")"
 if [[ "$open" == *"$steps"* ]]; then pass; else fail "--open does not list what steps 6 and 7 read here:$steps"; fi
 d="$(copy steps-6-7)"
-awk '/^  shell:$/ { print "  build:"; print "    runs-on: ubuntu-latest" } { print }' \
+if [[ -n "$(open_toolchain "$d")" ]]; then pass; else fail "--open does not list step 6 on the template's workflow"; fi
+awk '/^      - name: Run every check, sensor, and self-test$/ { print "      - uses: actions/setup-something@v1" } { print }' \
   "$d/.github/workflows/checks.yml" > "$d/checks.tmp" && mv "$d/checks.tmp" "$d/.github/workflows/checks.yml"
-if [[ -z "$(open_toolchain "$d")" ]]; then pass; else fail "--open lists step 6 beside a job of the project's own"; fi
+if [[ -z "$(open_toolchain "$d")" ]]; then pass; else fail "--open lists step 6 beside a toolchain set up in the one job"; fi
 d="$(copy steps-6-none)"
 for field in Build Test Lint Run; do edit "$d" README.md "s/^- \*\*$field:\*\* TODO.*/- **$field:** none/"; done
 if [[ -z "$(open_toolchain "$d")" ]]; then pass; else fail "--open lists step 6 where the README runs nothing"; fi
@@ -398,12 +417,12 @@ d="$work/steps-6-7-long"
 mkdir -p "$d/.github/workflows" "$d/docs"
 pad="$(printf '%*s' 200000 '' | tr ' ' z)"
 printf '%s\n' '- **Build:** make' > "$d/README.md"
-printf 'jobs:\n  build:\n    runs-on: ubuntu-latest\n  z%s:\n    runs-on: ubuntu-latest\n' "$pad" \
+printf 'jobs:\n  checks:\n    steps:\n      - run: make deps\n      - name: z%s\n        run: bash scripts/check-all.sh\n' "$pad" \
   > "$d/.github/workflows/checks.yml"
 printf '## Building blocks\n\n- **Greeter** — the golden path.\n- **Padding** — %s\n' "$pad" \
   > "$d/docs/ARCHITECTURE.md"
 if [[ -z "$(open_toolchain "$d")" ]]; then pass
-else fail "--open lists step 6 beside a job of the project's own, before a long list of jobs"; fi
+else fail "--open lists step 6 beside a toolchain set up in the one job, before a long step"; fi
 if [[ -z "$(open_golden_path "$d")" ]]; then pass
 else fail "--open lists step 7 beside a golden path, before a long section"; fi
 # The argument: --open prints the listing and exits 0, an unknown one exits 2.
@@ -504,7 +523,7 @@ if [[ -d "$ROOT/.devcontainer" && -f "$ROOT/scripts/check-devcontainer.sh" ]]; t
   d="$(copy no-container)"
   setup_steps "$d"
   # What the container brings, removed as the small-project path lists it. The Dev Container
-  # check, its self-test, and its job stay: without .devcontainer/ the check passes.
+  # check and its self-test stay: without .devcontainer/ the check passes.
   rm -r "$d/.devcontainer"
   edit "$d" .vscode/settings.json '/^  \/\/ Manage the \*host/,/^  }$/d'
   edit "$d" .gitignore '/^# Dev Container:/,/(NUC-container-hides-host-daemon §3)\.$/d'

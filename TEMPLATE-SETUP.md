@@ -153,16 +153,19 @@ The steps still open follow.
    [`scripts/check-shell.sh`](scripts/check-shell.sh)
    fails on a script that does not. [`scripts/check-all.sh`](scripts/check-all.sh) invokes it
    with a `run` line,
-   beside the other checks at once, so it must write nowhere they read, and a job of
-   [`checks.yml`](.github/workflows/checks.yml) runs it after setting up the toolchain, the job
-   named among the required checks of `CONTRIBUTING.md` and added to those of the ruleset on `main`.
+   beside the other checks at once, so it must write nowhere they read. The one job of
+   [`checks.yml`](.github/workflows/checks.yml) sets the toolchain up as steps before it calls
+   the runner, and adds no job of its own
+   ([NUC-host-is-an-adapter §4](docs/adr/NUC-host-is-an-adapter.md)); where the toolchain needs a
+   matrix, the job becomes one, and the required checks of `CONTRIBUTING.md` and the ruleset on
+   `main` name its entries. A matrix runs every template check once per entry, so its entries stay
+   on Linux runners, where bash and ShellCheck are at hand, or the project accepts the cost.
    That is what makes the pre-push hook and CI refuse a red change
    ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)). The rule `docs/check-lists` of
-   [`scripts/check-docs.sh`](scripts/check-docs.sh) fails on a job whose commands are written
-   inline instead, and while the three lists disagree. What is too slow to gate a push, such as
-   a nightly suite or a long benchmark, is a workflow of its own on a schedule, not a job here.
-   The same job takes over the step that runs `scripts/test-normalize-remap.sh` from the `docs`
-   job: that self-test runs the toolchain's self-test again, which the `docs` job cannot.
+   [`scripts/check-docs.sh`](scripts/check-docs.sh) fails on a job that runs a script itself or
+   does not call the runner, and on required checks that do not name the job. What is too slow to
+   gate a push, such as a nightly suite or a long benchmark, is a workflow of its own on a
+   schedule, not a step here.
    The sensors the toolchain ADR names run the same way; their output is what the reviewer of
    [`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done) is handed, and a sensor that
    runs only in someone's head is a rule in prose.

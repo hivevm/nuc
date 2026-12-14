@@ -3,10 +3,11 @@
 # Self-test of scripts/check-all.sh, its --changed mode and its output in particular.
 #
 # Each case runs a copy of this repository's check-all.sh in a throwaway git repository whose
-# scripts are stubs: every script the copy runs is replaced by one that prints its own name, so
-# the test sees which ran. The self-test stubs declare their inputs in an '# Inputs:' line — a
-# file, a directory, a path that does not exist, or no line at all — and the cases change one
-# path on a branch and assert which self-tests ran. The checks themselves run in every case.
+# scripts are stubs: every script the copy runs is replaced by one that prints its own name, and
+# the arguments it was given where it was given any, so the test sees which ran and with what.
+# The self-test stubs declare their inputs in an '# Inputs:' line — a file, a directory, a path
+# that does not exist, or no line at all — and the cases change one path on a branch and assert
+# which self-tests ran. The checks themselves run in every case.
 # A host subdirectory of stubs, and one with the headers of the template's own host scripts, show
 # which of its scripts the runner finds.
 #
@@ -51,11 +52,14 @@ fi
 by_file="${tests[0]}" no_line="${tests[1]}" by_dir="${tests[2]}" missing="${tests[3]}"
 others="${tests[*]:4}"
 
-# stub <dir> <script> <inputs or empty> — a script that prints its name, with an Inputs line.
+# stub <dir> <script> <inputs or empty> — a script that prints the arguments it was given, where
+# it was given any, and then its name, with an Inputs line.
 stub() {
   {
     printf '#!/usr/bin/env bash\n'
     [[ -n "$3" ]] && printf '# Inputs: %s\n' "$3"
+    # shellcheck disable=SC2016 # the stub's arguments, not this script's
+    printf '(($#)) && echo "ARGS %s: $*"\n' "$2"
     printf 'echo "RAN %s"\n' "$2"
   } > "$1/$2"
 }
@@ -235,6 +239,34 @@ for f in "$ROOT"/scripts/host/*/*.sh; do
 done
 expect "the template's repository-settings self-test runs from the GitHub subdirectory, and the sensor does not" \
   "$d" "scripts/host/github/test-sensor-repo-settings.sh" "scripts/host/github/sensor-repo-settings.sh"
+
+# The CI option (NUC-host-is-an-adapter §4): '--ci <target> <base> <head>' hands the pull
+# request's range to each script that reads one, in the form that script takes, and no other
+# script gets an argument. An empty target is no pull request, as on a push or the weekly run:
+# the runner reads as it does without the option. The option wants its three values.
+# Verifies: NUC-host-is-an-adapter
+declare -A ranged=(
+  [scripts/sensor-tests-kept.sh]="B0"
+  [scripts/sensor-binding-adrs.sh]="B0"
+  [scripts/sensor-plain-rules.sh]="--require B0"
+  [scripts/sensor-review-binding.sh]="B0 H0"
+  [scripts/check-fixups.sh]="T0 B0 H0"
+)
+d="$(repo ci)"
+out="$(bash "$d/scripts/check-all.sh" --ci T0 B0 H0 --verbose 2>&1)"; rc=$?
+check "--ci passes" test "$rc" -eq 0
+for s in "${!ranged[@]}"; do
+  check "--ci hands $s '${ranged[$s]}'" grep -qxF "ARGS $s: ${ranged[$s]}" <<< "$out"
+done
+check "--ci hands no other script an argument" \
+  test "$(grep -c '^ARGS ' <<< "$out")" -eq "${#ranged[@]}"
+out="$(bash "$d/scripts/check-all.sh" --verbose 2>&1)"
+check "without --ci only the plain rules get an argument, --require" \
+  test "$(grep '^ARGS ' <<< "$out")" = "ARGS scripts/sensor-plain-rules.sh: --require"
+out="$(bash "$d/scripts/check-all.sh" --ci "" "" "" --verbose 2>&1)"
+check "--ci with an empty target reads as without it" \
+  test "$(grep '^ARGS ' <<< "$out")" = "ARGS scripts/sensor-plain-rules.sh: --require"
+expect_exit "--ci without its three values exits 2" 2 "$d" --ci T0 B0
 
 # The checks run side by side; their output follows the order of the list, the first check
 # finishing last included, and one at a time on CHECK_ALL_JOBS=1.

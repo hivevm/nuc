@@ -139,7 +139,7 @@ repo() {
     echo "jobs:"
     echo "  docs:"
     echo "    steps:"
-    echo "      - run: bash scripts/check-docs.sh"
+    echo "      - run: bash scripts/check-all.sh"
   } > "$dir/.github/workflows/checks.yml"
 
   echo 'run "Documentation consistency" scripts/check-docs.sh' > "$dir/scripts/check-all.sh"

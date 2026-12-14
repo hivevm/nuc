@@ -94,23 +94,24 @@
 #      supersedes a 'NUC-' ADR, and each clause an 'Extends:' or 'Narrows:' field names, as
 #      'NUC-<slug> §n', is a numbered clause of that ADR's Decision (NUC-base-is-fixed §1).
 #   docs/check-lists
-#      Check-list agreement: the jobs of .github/workflows/checks.yml and the required status
-#      checks named between the 'required-checks' markers in CONTRIBUTING.md list the same jobs, and
-#      the workflows under .github/workflows/ and scripts/check-all.sh run the same scripts. A
-#      check that runs in only one of them is a gate somebody believes in and does not have
-#      (AGENTS.md, section 5). A job that runs no script under scripts/ fails too: its commands
-#      run in CI and never in the local gate; a workflow check-all.sh names on a '# Not a gate:'
-#      line, one that publishes rather than checks, is exempt, while the scripts it runs still
-#      count. So does a script under scripts/ that neither list runs, unless check-all.sh names
-#      it on an '# On instruction:' line. The runner's list holds the scripts it finds in a
-#      subdirectory of scripts/host/ (NUC-host-is-an-adapter §3), which a workflow runs as
-#      'run: bash scripts/host/<host>/<name>.sh'; a script there that the runner does not find is
+#      Check-list agreement (NUC-checks-are-bash §5, NUC-host-is-an-adapter §4): every job of a
+#      workflow under .github/workflows/ calls scripts/check-all.sh on a one-line
+#      'run: bash scripts/check-all.sh' step and runs no other script under scripts/ itself; the
+#      required status checks named between the 'required-checks' markers in CONTRIBUTING.md name
+#      the jobs of .github/workflows/checks.yml; and check-all.sh runs every script under
+#      scripts/. A script a job runs beside the runner is a second list that drifts from the
+#      first, and a job that does not call the runner does work CI does and the local gate cannot
+#      (AGENTS.md, section 5). A toolchain is set up as steps of that job, which run no script. A
+#      workflow check-all.sh names on a '# Not a gate:' line, one that publishes rather than
+#      checks, is exempt, while each script it runs must be one check-all.sh runs. A script under
+#      scripts/ that check-all.sh does not run fails, unless check-all.sh names it on an
+#      '# On instruction:' line. The runner's list holds the scripts it finds in a subdirectory of
+#      scripts/host/ (NUC-host-is-an-adapter §3); a script there that the runner does not find is
 #      exempt where its header says '# On instruction: <why>'. A job with a matrix reports one
 #      check run per entry, so CONTRIBUTING.md names it by those, '<job> (<values>)', and never
 #      by its bare name.
 #      A step counts as running a script only on a line 'run: bash scripts/<name>.sh': a script
-#      named in a block scalar ('run: |') or on a folded continuation line is not seen, so its
-#      step runs no script here, and its job reads as 'inline' where no other step runs one.
+#      named in a block scalar ('run: |') or on a folded continuation line is not seen.
 #   docs/check-tables
 #      Check cases in a table: every check scripts/check-<name>.sh but check-all.sh whose text
 #      holds a rule key, '[<area>/<rule>:<reason>]', has a table scripts/fixtures/check-<name>.txt
@@ -1090,15 +1091,17 @@ check_check_lists() {  # docs/check-lists
     fi
   done
 
-  # The workflow: job names at two-space indent under 'jobs:', and the check script each job runs.
-  # A job that runs no script under scripts/ — its commands written inline — is work CI does and
-  # the local gate cannot: the toolchain job of a derived project, written that way, left the
-  # pre-push hook without the build and the tests while the two lists still agreed.
-  # Every workflow under .github/workflows/ counts for the scripts it runs; the jobs of checks.yml
-  # alone are the required checks. A workflow that publishes rather than checks, such as a
-  # release, builds and uploads with commands of its own that no push could run; the local runner
-  # names it on a line '# Not a gate: .github/workflows/<file>', and its jobs may then run no
-  # script, while the scripts they do run still count. checks.yml is the gate and cannot be named.
+  # The workflows: the jobs of checks.yml, which alone are the required checks, and the scripts
+  # each job of every workflow runs. A gate job calls the local runner, scripts/check-all.sh, and
+  # runs no other script under scripts/ itself (NUC-host-is-an-adapter §4): a script a job runs
+  # beside the runner is a second list to keep in step, and a job that does not call the runner
+  # is work CI does and the local gate cannot, as a derived project's toolchain job written
+  # inline once left the pre-push hook without the build and the tests. A toolchain is set up as
+  # steps of that job, which run no script. A workflow that publishes rather than checks, such as
+  # a release, builds and uploads with commands of its own that no push could run; the local
+  # runner names it on a line '# Not a gate: .github/workflows/<file>', and its jobs may then run
+  # their own commands and scripts, while each script they run must be one the runner runs.
+  # checks.yml is the gate and cannot be named.
   local not_gate=() name
   while IFS= read -r name; do
     if [[ "$ROOT/$name" == "$wf" ]]; then
@@ -1108,17 +1111,17 @@ check_check_lists() {  # docs/check-lists
     fi
     not_gate+=("$name")
   done < <(sed -n 's/^#[[:space:]]*Not a gate:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$all")
-  local line job="" job_scripts=0 in_jobs=0 file rel is_checks is_gate key=""
-  local wf_jobs=() wf_scripts=() matrix_jobs=()
-  # job_done — report the job just parsed when none of its steps ran a script.
+  local line job="" job_runner=0 in_jobs=0 file rel is_checks is_gate key="" script
+  local wf_jobs=() published=() matrix_jobs=()
+  # job_done — report the gate job just parsed when none of its steps called the runner.
   job_done() {
-    [[ -n "$job" ]] && ((is_gate && job_scripts == 0)) \
-      && add_error "$rel: job '$job' runs no script under scripts/ on a one-line 'run: bash scripts/<name>.sh' step — the local gate cannot run what it does [docs/check-lists:inline]"
+    [[ -n "$job" ]] && ((is_gate && job_runner == 0)) \
+      && add_error "$rel: job '$job' does not call $rel_all on a one-line 'run: bash $rel_all' step — the local gate cannot run what it does [docs/check-lists:inline]"
     job=""
   }
   for file in "$ROOT"/.github/workflows/*.yml "$ROOT"/.github/workflows/*.yaml; do
     [[ -f "$file" ]] || continue
-    rel="${file#"$ROOT"/}" in_jobs=0 job="" job_scripts=0 is_checks=0 is_gate=1
+    rel="${file#"$ROOT"/}" in_jobs=0 job="" job_runner=0 is_checks=0 is_gate=1
     [[ "$file" == "$wf" ]] && is_checks=1
     _contains "$rel" "${not_gate[@]}" && is_gate=0
     while IFS= read -r line; do
@@ -1127,7 +1130,7 @@ check_check_lists() {  # docs/check-lists
       if [[ "$line" =~ ^\ \ ([a-z][a-z0-9-]*):[[:space:]]*$ ]]; then
         job_done
         job="${BASH_REMATCH[1]}"
-        job_scripts=0
+        job_runner=0
         ((is_checks)) && wf_jobs+=("$job")
         key=""
         continue
@@ -1142,7 +1145,15 @@ check_check_lists() {  # docs/check-lists
         _contains "$job" "${matrix_jobs[@]}" || matrix_jobs+=("$job")
       fi
       [[ "$line" =~ run:[[:space:]]+bash[[:space:]]+(scripts/(host/[A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+\.sh) ]] \
-        && { wf_scripts+=("${BASH_REMATCH[1]}"); job_scripts=$((job_scripts + 1)); }
+        || continue
+      script="${BASH_REMATCH[1]}"
+      if [[ "$script" == "$rel_all" ]]; then
+        job_runner=$((job_runner + 1))
+      elif ((is_gate)); then
+        add_error "$rel: job '$job' runs $script itself — a gate job calls $rel_all, which runs it [docs/check-lists:direct]"
+      else
+        published+=("$script")
+      fi
     done < "$file"
     job_done
   done
@@ -1165,33 +1176,29 @@ check_check_lists() {  # docs/check-lists
   while IFS= read -r line; do all_scripts+=("$line"); done < <(host_scripts "$ROOT")
 
   local s
-  for s in "${wf_scripts[@]}"; do
+  for s in "${published[@]}"; do
     _contains "$s" "${all_scripts[@]}" \
-      || add_error "$rel_all: does not run '$s', which a workflow runs — CI and the local gate disagree [docs/check-lists:unrun]"
-  done
-  for s in "${all_scripts[@]}"; do
-    _contains "$s" "${wf_scripts[@]}" \
-      || add_error "$rel_all: runs '$s', which no job of a workflow runs on a one-line 'run: bash' step — CI and the local gate disagree [docs/check-lists:extra]"
+      || add_error "$rel_all: does not run '$s', which a workflow that is no gate runs — CI and the local gate disagree [docs/check-lists:unrun]"
   done
 
-  # Every script under scripts/ runs in the two lists, unless the local runner names it on a line
+  # Every script under scripts/ runs in the local runner, unless the runner names it on a line
   # '# On instruction: scripts/<name>.sh', as for the scripts of NUC-checks-are-bash §7. A script
   # of a host's subdirectory says so in its header instead, on a line '# On instruction: <why>'.
-  # A script in neither list is a check nobody runs.
-  local on_instruction=() name
+  # A script the runner does not run is a check nobody runs.
+  local on_instruction=()
   while IFS= read -r name; do on_instruction+=("$name"); done \
     < <(sed -n 's/^#[[:space:]]*On instruction:[[:space:]]*\(scripts\/[A-Za-z0-9._-]*\.sh\).*/\1/p' "$all")
   while IFS= read -r name; do
     s="scripts/${name##*/}"
     [[ "$s" == "$rel_all" ]] && continue
     _contains "$s" "${all_scripts[@]}" "${on_instruction[@]}" \
-      || add_error "$s: no workflow runs it on a one-line 'run: bash' step, and $rel_all does not — add it to both lists, or name it on an '# On instruction:' line of $rel_all [docs/check-lists:orphan]"
+      || add_error "$s: $rel_all does not run it — add a 'run' line, or name it on an '# On instruction:' line of $rel_all [docs/check-lists:orphan]"
   done < <(find "$ROOT/scripts" -maxdepth 1 -type f -name '*.sh' | LC_ALL=C sort)
   for name in "$ROOT"/scripts/host/*/*.sh; do
     [[ -f "$name" ]] || continue
     s="${name#"$ROOT"/}"
     _contains "$s" "${all_scripts[@]}" || host_on_instruction "$name" \
-      || add_error "$s: no workflow runs it on a one-line 'run: bash' step, and $rel_all does not find it — name it test-, check-, or sensor-*.sh and add it to a workflow, or say in its header '# On instruction: <why>' [docs/check-lists:orphan]"
+      || add_error "$s: $rel_all does not find it — name it test-, check-, or sensor-*.sh, or say in its header '# On instruction: <why>' [docs/check-lists:orphan]"
   done
 
   # The contributing guide: the check names fenced by the 'required-checks' markers, which a
