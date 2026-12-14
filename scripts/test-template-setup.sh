@@ -691,7 +691,9 @@ fi
 # files. Then every step is done and the setup closed. On a PATH without gh, the copy's own check
 # runner is green, and its hooks pass a commit off main and refuse one on main, as with the
 # adapter. The runner runs with --changed against a main at that commit: every check and sensor
-# runs, and of the self-tests, which this run tests on the same core, only those without inputs.
+# runs, and of the self-tests, which this run tests on the same core, only those without inputs:
+# the runner's own self-test stays out, as does each whose inputs the copy keeps. The copy's
+# boundary check fails on a core script that reads the adapter's directory.
 # It runs only while the adapter is there to remove: once a project has removed it, its own check
 # runner is this proof.
 if [[ -d "$ROOT/scripts/host/github" ]]; then
@@ -719,6 +721,8 @@ if [[ -d "$ROOT/scripts/host/github" ]]; then
     fail "the check runner on another host, without the adapter and gh, exits $rc"
     grep -v -e '^ok: ' -e '^sensor: ' <<< "$out" | sed 's/^/    /' >&2
   fi
+  if grep -q "^ok: Check runner self-test — skipped" <<< "$out"; then pass
+  else fail "the check runner on another host runs its own self-test with --changed"; fi
   git -C "$d" config core.hooksPath .githooks
   echo 'echo more' >> "$d/src/fixture.sh"
   git -C "$d" add -A
@@ -728,6 +732,11 @@ if [[ -d "$ROOT/scripts/host/github" ]]; then
   out="$(PATH="$nogh" git -C "$d" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x 2>&1)"; rc=$?
   if ((rc != 0)) && [[ $'\n'"$out"$'\n' == *"[hook/commit-on-main:main]"$'\n'* ]]; then pass
   else fail "the pre-commit hook on another host does not refuse a commit on main: $out"; fi
+  # The copy's boundary check still holds the core to no reading of the adapter's directory.
+  printf '#!/usr/bin/env bash\ncat .github/x\n' > "$d/scripts/reads-adapter.sh"
+  out="$(PATH="$nogh" bash "$d/scripts/check-boundary.sh" 2>&1)"; rc=$?
+  if ((rc == 1)) && grep -q "scripts/reads-adapter.sh:2: .*\[boundary/core:adapter\]$" <<< "$out"; then pass
+  else fail "the boundary check on another host passes a core script that reads .github/: $out"; fi
 fi
 
 # --- case 7: the setup file names every path of the GitHub adapter ----------------------------

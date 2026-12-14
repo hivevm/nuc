@@ -9,9 +9,11 @@
 # that does not exist, or no line at all — and the cases change one path on a branch and assert
 # which self-tests ran. The checks themselves run in every case.
 # A host subdirectory of stubs, and one with the headers of the template's own host scripts, show
-# which of its scripts the runner finds.
+# which of its scripts the runner finds. The inputs leave scripts/host/ out: a project without the
+# adapter has none, and an input that does not exist runs this self-test on every --changed run.
+# A change of a host script, its header or its name, reruns it in CI, which runs every self-test.
 #
-# Inputs: scripts/check-all.sh scripts/lib/ scripts/host/
+# Inputs: scripts/check-all.sh scripts/lib/
 #
 # Usage:
 #     scripts/test-check-all.sh
