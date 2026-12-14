@@ -1,4 +1,0 @@
-# The table of exemptions of scripts/check-boundary.sh (NUC-host-is-an-adapter §5): each line of a
-# core script that still calls the host's CLI or names the adapter's directory. One entry per line,
-# '<file> <ticket> <line>': the file, the ticket '<spec>/<nn>' that removes the line, and the line
-# with its leading and trailing blanks left out. The tickets of spec host-adapter empty it.

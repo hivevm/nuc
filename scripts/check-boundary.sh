@@ -19,14 +19,12 @@
 #            code, so a pattern in it that matches gh, as grep -E '(^|;)gh ' does, passes only
 #            while gh in it stands where no call would; and a ' #' inside a string cuts the line
 #            there as if a comment began, so a call after it is not seen;
-#   adapter  it names the adapter's directory, '.github' and a slash. Only the table below exempts
-#            a line; the runner names a workflow that publishes in a comment, which is not read.
+#   adapter  it names the adapter's directory, '.github' and a slash. The runner names a workflow
+#            that publishes in a comment, which is not read.
 #
-# The table scripts/boundary.txt exempts a line, one entry '<file> <ticket> <line>' each: the file
-# relative to the root, the ticket '<spec>/<nn>' that removes the line, and the line with its
-# leading and trailing blanks left out. A blank line or a '#' comment of the table is skipped. An
-# entry whose line the file no longer has fails, so that the table empties as the tickets land. A
-# missing table exempts nothing. The cases stand in scripts/fixtures/check-boundary.txt.
+# No line is exempt: a line that must call the host or read its files belongs in the host's
+# subdirectory of scripts/host/ (NUC-host-is-an-adapter §2). The cases stand in
+# scripts/fixtures/check-boundary.txt.
 #
 # Pure bash + coreutils. Usage:
 #     scripts/check-boundary.sh [--root <dir>]
@@ -47,7 +45,6 @@ usage="scripts/check-boundary.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
 
-list="scripts/boundary.txt"
 # The adapter's directory, held apart from its slash so that this file does not name it.
 adapter=".github"
 # A call: a separator, then any words and assignments that may stand before a command, then gh.
@@ -57,27 +54,6 @@ cli_re="(^|[;&|(\`])[[:space:]]*($prefix)*gh([[:space:]);|&\`]|\$)"
 default_re='\$\{[A-Za-z_][A-Za-z0-9_]*:?[-=]gh\}'
 # An assignment of the CLI to a variable, quoted or not.
 assign_re="(^|[^A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*=[\"']?gh[\"']?([[:space:]);|&\`]|\$)"
-
-# trim <text> — the text without its leading and trailing blanks.
-trim() {
-  local t="${1#"${1%%[![:space:]]*}"}"
-  printf '%s' "${t%"${t##*[![:space:]]}"}"
-}
-
-# The table: each entry's key '<file> <line>', and the line of the table that holds it.
-declare -A exempt=() used=()
-if [[ -f "$ROOT/$list" ]]; then
-  n=0
-  while IFS= read -r entry || [[ -n "$entry" ]]; do
-    n=$((n + 1))
-    [[ "$entry" =~ ^[[:space:]]*(#|$) ]] && continue
-    if [[ ! "$entry" =~ ^([^ ]+)\ ([a-z0-9-]+/[0-9]+)\ (.*[^[:space:]].*)$ ]]; then
-      add_error "$list:$n: '$entry' is no entry '<file> <ticket> <line>', the ticket '<spec>/<nn>' that removes the line [boundary/table:malformed]"
-      continue
-    fi
-    exempt["${BASH_REMATCH[1]} $(trim "${BASH_REMATCH[3]}")"]="$n"
-  done < "$ROOT/$list"
-fi
 
 # The core scripts, one path relative to the root per line.
 core_files() {
@@ -89,7 +65,7 @@ core_files() {
     && find "$ROOT/.agents/skills" -type f -name '*.sh' ! -name 'test-*.sh' | sed "s|^$ROOT/||"
 }
 
-files=0 exempted=0
+files=0
 while IFS= read -r rel; do
   files=$((files + 1))
   # Only a line that holds gh or the directory can break a rule.
@@ -100,12 +76,6 @@ while IFS= read -r rel; do
     reasons=()
     [[ "$code" =~ $cli_re || "$code" =~ $default_re || "$code" =~ $assign_re ]] && reasons+=(cli)
     [[ "$code" == *"$adapter/"* ]] && reasons+=(adapter)
-    ((${#reasons[@]})) || continue
-    key="$rel $(trim "$line")"
-    if [[ -v exempt["$key"] ]]; then
-      used["$key"]=1 exempted=$((exempted + 1))
-      continue
-    fi
     for reason in "${reasons[@]}"; do
       case "$reason" in
         cli) add_error "$rel:$n: calls gh, the host's CLI — a core script needs git and bash only; the call belongs in the host's subdirectory of scripts/host/ (NUC-host-is-an-adapter §5) [boundary/core:cli]" ;;
@@ -115,16 +85,11 @@ while IFS= read -r rel; do
   done < <(grep -nF -e gh -e "$adapter/" "$ROOT/$rel")
 done < <(core_files | LC_ALL=C sort)
 
-for key in "${!exempt[@]}"; do
-  [[ -v used["$key"] ]] \
-    || add_error "$list:${exempt[$key]}: exempts a line ${key%% *} no longer breaks the boundary with — remove the entry [boundary/table:stale]"
-done
-
 if ((${#errors[@]})); then
   echo "Boundary check FAILED:" >&2
   printf '  - %s\n' "${errors[@]}" >&2
   exit 1
 fi
 
-echo "Boundary check passed ($files core scripts read, $exempted lines exempted by the table $list). [boundary/check:passed]"
+echo "Boundary check passed: no line of the $files core scripts calls the host or names its directory. [boundary/check:passed]"
 exit 0
