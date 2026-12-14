@@ -14,11 +14,6 @@ the parts a spec and a ticket carry
 the order of work and states no rule of its own
 ([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
 
-A project that plans in its host's issues, as its harness ADR records
-([NUC-large-work-is-planned §9](../../../docs/adr/NUC-large-work-is-planned.md)), files the spec
-and each ticket as an issue with the sections of the templates. It names each blocker as an
-issue rather than a path. The steps below hold otherwise.
-
 ## 1. Decide the artifact
 
 - Fits one session: plan in the conversation, no file.

@@ -179,11 +179,11 @@ this ADR. Its rule `docs/links` fails on a relative link that does not resolve. 
 `docs/section-refs` fails on a section reference that names no section of the rule file.
 
 [`scripts/sensor-plain-rules.sh`](../../scripts/sensor-plain-rules.sh) holds clause 5 and the
-writing rule of the rule file ([`AGENTS.md` §4](../../AGENTS.md#4-working-style)), and its
-self-test cites this ADR. It reads the lines a change adds to the *Decision* and *Enforcement* of
-an ADR and to `AGENTS.md`. It reports each soft modal verb, each word an _Avoid:_ list names,
-and each sentence over 25 words. `scripts/check-all.sh` runs it with `--require`, which fails on
-a project ADR, a long sentence only in a proposed one, under the keys `rules/`. Its table
+writing rule of the rule file ([`AGENTS.md` §4](../../AGENTS.md#4-working-style)) on the lines a
+change adds to the rules. Its self-test cites this ADR. It reports each soft modal verb, each
+word an _Avoid:_ list names, and each sentence over 25 words. `scripts/check-all.sh` runs it with
+`--require`, which fails on a project ADR, a long sentence only in a proposed one, under the keys
+`rules/`. Its table
 `scripts/fixtures/plain-rules.txt` holds the cases.
 
 The rule `docs/project-layout` of `scripts/check-docs.sh` holds the Project Layout of

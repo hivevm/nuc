@@ -58,15 +58,10 @@ hooks and CI run them alike, but for the scripts of clause 7.
    the fixture tables under `scripts/fixtures/` and `scripts/host/<host>/fixtures/`.
 9. **The root of a script.** Every script `scripts/*.sh` or `scripts/host/<host>/*.sh` of a
    repository, the template's and a project's own, reads the repository it lives in, or
-   another one only as `--root <dir>`. It must take the root through `enter_root` of
-   `scripts/lib/root.sh`. It must refuse with exit 2 an argument it does not read, through
-   `rest_args` of the same file. The self-tests
-   `scripts/test-*.sh` and `scripts/check-all.sh` are exempt: they run on the repository they
-   live in.
+   another one only as `--root <dir>`. It must refuse with exit 2 an argument it does not read.
    Every tracked script `scripts/*.sh`, `scripts/host/<host>/*.sh`, and
-   `.agents/skills/<name>/*.sh` must be tracked with mode 100755, so that it runs when called by
-   its path. A symlink, and a library in a subdirectory such as `scripts/lib/`, which is sourced
-   and not run, are exempt.
+   `.agents/skills/<name>/*.sh` must run when called by its path. The rules `shell/root` and
+   `shell/mode` of `scripts/check-shell.sh` say how, and which files are exempt.
 
 **Out of scope:**
 
@@ -138,8 +133,7 @@ The catalogue has no entry for the binary, and choosing it needs an ADR that nar
 - `scripts/check-traceability.sh` fails on a sensor, the adapter's included, without its
   self-test, or a self-test that does not cite this ADR (clause 4). It names this ADR's
   identifier, which no normalization moves.
-- The rules `shell/root` and `shell/mode` of `scripts/check-shell.sh` hold clause 9. Its table
-  `scripts/fixtures/check-shell.txt` holds the cases.
+- The table `scripts/fixtures/check-shell.txt` holds the cases of clause 9.
 
 The self-tests of these checks cite this ADR.
 

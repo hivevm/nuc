@@ -172,11 +172,15 @@ Five self-tests cite this ADR:
   that differs (clause 7);
 - `scripts/test-check-fixups.sh`: a pull request into `main` carries no fixup commit (clause 4).
 
-The ruleset on `main` holds clause 4 on the remote. `scripts/sensor-review-binding.sh` reads the
-hand-off commit at the head of the branch and reports whether its review binds the head (clause
-8). It also lists a merge on the branch (clause 5), and it never fails.
+The ruleset on `main` holds clause 4 on the remote. `scripts/sensor-review-binding.sh` reports
+whether the hand-off commit binds the head (clause 8) and lists a merge on the branch (clause 5).
+It never fails.
 
-**Not mechanically decidable:** the review holds clauses 2 and 3. It also holds whether a `feat/`
-branch is folded by topic before its pull request (clause 5), beyond the fixups
-`scripts/check-fixups.sh` fails. And it holds a bypass under clause 6, and clause 7 beyond the
-repository settings. It holds whether a change took the light review of clause 8 rightly.
+**Not mechanically decidable:** the review holds these:
+
+- clauses 2 and 3;
+- whether a `feat/` branch is folded by topic, beyond the fixups `scripts/check-fixups.sh` fails
+  (clause 5);
+- a bypass under clause 6;
+- clause 7 beyond the repository settings;
+- whether a change took the light review rightly (clause 8).

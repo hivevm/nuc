@@ -101,8 +101,9 @@ human has agreed the cut.
    Every clause of every old ADR is carried into one new ADR, in today's words. Context,
    alternatives, sources, and consequences are rewritten to the state of today. What a
    superseded or rejected ADR chose, and why it did not stand, becomes an alternative of the new
-   ADR that governs its topic. The header follows
-   [NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md).
+   ADR that governs its topic. In the header, `Deciders` names all of theirs, `Date` is the latest
+   of theirs, and there is no `Supersedes` field; the status is theirs
+   ([NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 2. Write the clause table for the hand-off: each clause of each old ADR, in its own words
    shortened to a line, with the new ADR and the section that carry it.
 3. Delete the old files, and rewrite both tables of the index.
@@ -128,8 +129,9 @@ commit, the map, and the clause table. The reviewer walks the table and reads ea
 the new ADR that carries it. It reports any decision that moved and any clause the table misses.
 Commit with the map in the commit body, under a line that reads `ADR map:` alone. By that line a
 check of the record's history tells a normalization's commit from one that changes the text of an
-accepted ADR. Hand the branch to the human with both maps, the cut, the clause table, and the
-review in its hand-off. One pull request lands the branch
+accepted ADR. A commit older than the normalization keeps the identifiers it cites. Hand the
+branch to the human with both maps, the cut, the clause table, and the review in its hand-off.
+One pull request lands the branch
 ([NUC-main-only-via-pr §4](../../../docs/adr/NUC-main-only-via-pr.md)).
 
 In the template, a release that merges, splits, or removes a `NUC-` ADR is a major, and its notes

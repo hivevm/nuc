@@ -11,13 +11,6 @@ decided in [NUC-design-is-revised](../../../docs/adr/NUC-design-is-revised.md). 
 in a fresh session and states no rule of its own
 ([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
 
-A project that plans in its host's issues, as its harness ADR records
-([NUC-large-work-is-planned §9](../../../docs/adr/NUC-large-work-is-planned.md)), takes the
-spec's closed ticket issues as its tickets in step 1, and files what it finds as issues in
-step 7. Where step 7 deletes `spec.md`, the revision's pull request names the spec's issue with a
-closing keyword (`Closes #<n>`), and the human's merge closes it; the session never closes it
-itself. The rest of this skill holds as written.
-
 ## 1. Scope
 
 Take the feature spec and its merged tickets: once only its `spec.md` is left, the tickets are the
@@ -42,13 +35,10 @@ topic's message names the tickets it folds in that form
 
 A revision without a spec reads the hand-offs of the spec revisions since the line. Each is the
 pull request of a commit since the line that deletes a spec's `spec.md`
-([NUC-design-is-revised §1](../../../docs/adr/NUC-design-is-revised.md)). In a project that
-plans in its host's issues, each is the pull request that closed a spec's issue since the line,
-as the host lists it under that issue. It keeps the directories the sensor lists as its scope.
-For a change the sensor still counts that names a spec or ticket such a hand-off names, in its
-message or by the ticket file it deletes, it takes over what that revision found and filed, and
-files none of it again. In a project that plans in its host's issues, the count leaves out
-nothing, so that is each change of a spec.
+([NUC-design-is-revised §1](../../../docs/adr/NUC-design-is-revised.md)). It keeps the
+directories the sensor lists as its scope. For a change the sensor still counts that names a spec
+or ticket such a hand-off names, in its message or by the ticket file it deletes, it takes over
+what that revision found and filed, and files none of it again.
 
 ## 2. Survey the modules
 
