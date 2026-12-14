@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-11-08
 - **Deciders:** NUC maintainer
-- **Applies to:** the checks and sensors and their self-tests under `scripts/`, the scripts `scripts/check-all.sh` names as run on instruction, the root and the arguments of every script `scripts/*.sh` through `scripts/lib/root.sh`, the checks the git hooks under `.githooks/` run, the workflows under `.github/workflows/`, and the required checks of `CONTRIBUTING.md`
+- **Applies to:** the checks and sensors and their self-tests under `scripts/`, the scripts `scripts/check-all.sh` names as run on instruction, the root and the arguments of every script `scripts/*.sh` or `scripts/host/<host>/*.sh` through `scripts/lib/root.sh`, the checks the git hooks under `.githooks/` run, the workflows under `.github/workflows/`, and the required checks of `CONTRIBUTING.md`
 
 ## Context
 
@@ -30,9 +30,10 @@ hooks and CI run them alike, but for the scripts of clause 7.
 3. **Hooks.** The git hooks under `.githooks/` are the pinned shims of `nuc`, and what a hook
    itself needs is decided by [NUC-hooks-run-nuc](NUC-hooks-run-nuc.md). The checks a hook runs
    are the scripts of clause 1.
-4. **Sensors.** A sensor is a script `scripts/sensor-<name>.sh` whose header says what it counts.
-   It must not fail on what it counts until a decision turns it into a check. Its self-test
-   `scripts/test-sensor-<name>.sh` must cite this ADR.
+4. **Sensors.** A sensor is a script `scripts/sensor-<name>.sh` or
+   `scripts/host/<host>/sensor-<name>.sh` whose header says what it counts. It must not fail on
+   what it counts until a decision turns it into a check. Its self-test `test-sensor-<name>.sh`,
+   in the same directory, must cite this ADR.
 5. **Three lists.** `scripts/check-all.sh`, the host's CI, and the required checks of
    `CONTRIBUTING.md` must agree. The CI runs the checks through the runner, in the one job of
    [NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md), and the required checks name that job.
@@ -56,7 +57,7 @@ hooks and CI run them alike, but for the scripts of clause 7.
    where it reads the host, and stays in the three lists.
 8. **Binary.** A project may run a binary in place of the scripts only through an ADR that narrows
    clause 1 ([NUC-base-is-fixed §1](NUC-base-is-fixed.md)). The binary must pass
-   the fixture tables under `scripts/fixtures/`.
+   the fixture tables under `scripts/fixtures/` and `scripts/host/<host>/fixtures/`.
 9. **The root of a script.** Every script `scripts/*.sh` or `scripts/host/<host>/*.sh` of a
    repository, the template's and a project's own, reads the repository it lives in, or
    another one only as `--root <dir>`. It must take the root through `enter_root` of
@@ -64,9 +65,10 @@ hooks and CI run them alike, but for the scripts of clause 7.
    `rest_args` of the same file. The self-tests
    `scripts/test-*.sh` and `scripts/check-all.sh` are exempt: they run on the repository they
    live in.
-   Every tracked script `scripts/*.sh` and `.agents/skills/<name>/*.sh` must be tracked with mode
-   100755, so that it runs when called by its path. A symlink, and a library in a subdirectory
-   such as `scripts/lib/`, which is sourced and not run, are exempt.
+   Every tracked script `scripts/*.sh`, `scripts/host/<host>/*.sh`, and
+   `.agents/skills/<name>/*.sh` must be tracked with mode 100755, so that it runs when called by
+   its path. A symlink, and a library in a subdirectory such as `scripts/lib/`, which is sourced
+   and not run, are exempt.
 
 **Out of scope:**
 
@@ -131,12 +133,14 @@ The catalogue has no entry for the binary, and choosing it needs an ADR that nar
 - `scripts/test-check-all.sh` holds `--changed`, and `scripts/test-git-hooks.sh` every refusal of
   the hooks (clause 6). The enforcement of NUC-hooks-run-nuc holds the hooks to their shims
   (clause 3).
-- `scripts/check-traceability.sh` fails on a sensor without its self-test, or a self-test that does
-  not cite this ADR (clause 4). It names this ADR's identifier, which no normalization moves.
-- The rule `shell/root` of `scripts/check-shell.sh` holds every script `scripts/*.sh` to clause 9,
-  but the self-tests and `scripts/check-all.sh`. Each must call `enter_root`, and exit 2 on
-  `--verbose` and on a root that is no directory. An option whose code reads a value after it
-  must stand in its usage string as `--<name> <value>`, since `enter_root` reads that string.
+- `scripts/check-traceability.sh` fails on a sensor, the adapter's included, without its
+  self-test, or a self-test that does not cite this ADR (clause 4). It names this ADR's
+  identifier, which no normalization moves.
+- The rule `shell/root` of `scripts/check-shell.sh` holds every script `scripts/*.sh` or
+  `scripts/host/<host>/*.sh` to clause 9, but the self-tests and `scripts/check-all.sh`. Each
+  must call `enter_root`, and exit 2 on `--verbose` and on a root that is no directory. An option
+  whose code reads a value after it must stand in its usage string as `--<name> <value>`, since
+  `enter_root` reads that string.
 - The rule `shell/mode` of `scripts/check-shell.sh` holds each such script to mode 100755 in the
   index (clause 9).
 

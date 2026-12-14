@@ -58,9 +58,9 @@ number of changes without a spec.
      commit and its spec's ticket changes before it.
    - A ticket change deletes a file of the spec, or names a ticket of the spec or the spec in its
      message.
-   - A ticket change is also each commit that the merge of a branch `ticket/<spec>/…`, or the
-     merge that brings the closing commit in, brings in. A merge of a `feat/` branch brings in
-     none by its range.
+   - A ticket change is also each commit that the merge of a branch `ticket/<spec>/…` brings in.
+     So is each commit of the merge that brings the closing commit in, unless another item gives
+     it to another spec. A merge of a `feat/` branch brings in none by its range.
    - A project that plans in its host's issues
      ([NUC-large-work-is-planned §9](NUC-large-work-is-planned.md)) has no such commit; each of its
      changes counts.

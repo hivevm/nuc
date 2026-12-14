@@ -50,7 +50,7 @@ accepts it.
    - A commit that changes the text of an ADR must change nothing outside `docs/adr/`.
    - A normalization may carry the restated ADRs together with the text that cites them.
    - The template repository's correction of its own `NUC-` ADRs may carry the corrected ADRs
-     together with the text that cites them.
+     together with the text that cites them and their lines of `scripts/budget.txt`.
    - Findings return as revisions, each a commit of ADRs only.
    - The hand-off must name the commit of ADRs that the human reviewed.
 5. **Status.** Only a human may change the status of an ADR. The flip to accepted changes the
