@@ -31,6 +31,11 @@
 #      .github/ISSUE_TEMPLATE/template-finding.md, so the design-revision skill carries its fields
 #      in the code block of its section on what the work cost and what slowed it: each field of
 #      the form, and no field the form lacks.
+#   6. Another host (NUC-host-is-an-adapter §6): the GitHub adapter deleted, one CI file written,
+#      and every step done as in case 2. On a PATH without gh, the copy's own check runner is
+#      green, and its hooks pass a commit off main and refuse one on main.
+#   7. The setup file names each path the GitHub adapter tracks, so its section on another host
+#      lists everything that goes.
 #
 # A project partway through the setup has replaced some placeholders already. Case 1 asks only
 # for those still present, and an edit of case 2 that finds nothing to change does nothing, so
@@ -501,7 +506,7 @@ setup_steps() {
     edit "$d" README.md "s/^- \*\*$field:\*\* TODO.*/- **$field:** none/"
   done
   # The project's first part at the top level, named in the Project Layout as the setup says.
-  mkdir -p "$d/src" && echo "echo fixture" > "$d/src/fixture.sh"
+  mkdir -p "$d/src" && printf '#!/usr/bin/env bash\necho fixture\n' > "$d/src/fixture.sh"
   awk '{ print } /^README\.md / && !done { print "src/                  # the fixture'"'"'s code"; done = 1 }' \
     "$d/CONTRIBUTING.md" > "$d/CONTRIBUTING.md.tmp" && mv "$d/CONTRIBUTING.md.tmp" "$d/CONTRIBUTING.md"
 }
@@ -651,27 +656,90 @@ else fail "TEMPLATE-SETUP.md's opening paragraph does not name the template's pl
 # Verifies: NUC-template-learns-from-projects
 # Each field is a '## ' heading of the issue template. The code block of the skill's section on
 # cost carries the same headings, no more and no fewer.
-form="$ROOT/.github/ISSUE_TEMPLATE/template-finding.md"
+# The issue template is the GitHub adapter's: a project on another host has removed it, and the
+# skill alone carries the form (NUC-host-is-an-adapter §6). The skill has the section on any host.
 skill="$ROOT/.agents/skills/design-revision/SKILL.md"
-if [[ -f "$form" ]] && grep -q '^## ' "$form"; then pass
-else fail "the issue template .github/ISSUE_TEMPLATE/template-finding.md is missing or has no field"; fi
 if grep -qE '^## [0-9]+\. What the work cost and what slowed it$' "$skill"; then pass
 else fail "the design-revision skill has no section on what the work cost and what slowed it"; fi
-form_fields="$(grep '^## ' "$form" 2>/dev/null)"
-skill_fields="$(awk '/^## [0-9]+\. What the work cost and what slowed it$/ { s = 1; next }
-                     s && /^## [0-9]+\. / { exit }
-                     s && /^```/ { b = !b; next }
-                     s && b && /^## / { print }' "$skill")"
-while IFS= read -r field; do
-  [[ -n "$field" ]] || continue
-  if grep -qxF -- "$field" <<< "$skill_fields"; then pass
-  else fail "the design-revision skill does not carry the field of the issue template: $field"; fi
-done <<< "$form_fields"
-while IFS= read -r field; do
-  [[ -n "$field" ]] || continue
-  if grep -qxF -- "$field" <<< "$form_fields"; then pass
-  else fail "the design-revision skill carries a field the issue template lacks: $field"; fi
-done <<< "$skill_fields"
+if [[ -d "$ROOT/.github" ]]; then
+  form="$ROOT/.github/ISSUE_TEMPLATE/template-finding.md"
+  if [[ -f "$form" ]] && grep -q '^## ' "$form"; then pass
+  else fail "the issue template .github/ISSUE_TEMPLATE/template-finding.md is missing or has no field"; fi
+  form_fields="$(grep '^## ' "$form" 2>/dev/null)"
+  skill_fields="$(awk '/^## [0-9]+\. What the work cost and what slowed it$/ { s = 1; next }
+                       s && /^## [0-9]+\. / { exit }
+                       s && /^```/ { b = !b; next }
+                       s && b && /^## / { print }' "$skill")"
+  while IFS= read -r field; do
+    [[ -n "$field" ]] || continue
+    if grep -qxF -- "$field" <<< "$skill_fields"; then pass
+    else fail "the design-revision skill does not carry the field of the issue template: $field"; fi
+  done <<< "$form_fields"
+  while IFS= read -r field; do
+    [[ -n "$field" ]] || continue
+    if grep -qxF -- "$field" <<< "$form_fields"; then pass
+    else fail "the design-revision skill carries a field the issue template lacks: $field"; fi
+  done <<< "$skill_fields"
+fi
+
+# --- case 6: another host, without the adapter and without gh ---------------------------------
+
+# Verifies: NUC-host-is-an-adapter
+# A project on another host walks the setup file's section on it (clause 6): it deletes the
+# GitHub adapter, writes one CI file that installs nuc and calls the check runner, names that file
+# in the Project Layout in place of the adapter's rows, and drops the links to the adapter's
+# files. Then every step is done and the setup closed. On a PATH without gh, the copy's own check
+# runner is green, and its hooks pass a commit off main and refuse one on main, as with the
+# adapter. The runner runs with --changed against a main at that commit: every check and sensor
+# runs, and of the self-tests, which this run tests on the same core, only those without inputs.
+# It runs only while the adapter is there to remove: once a project has removed it, its own check
+# runner is this proof.
+if [[ -d "$ROOT/scripts/host/github" ]]; then
+  d="$(copy another-host)"
+  commit_copy "$d" template
+  rm -rf "${d:?}/.github" "${d:?}/scripts/host/github"
+  rmdir "$d/scripts/host" 2>/dev/null
+  awk '/^(\.github\/|\.github\/workflows\/|scripts\/host\/github\/) / { skip = 1; next }
+       skip && /^ +#/ { next }
+       { skip = 0; print }
+       /^nuc\.toml / { print ".ci.yml               # the CI: one job that installs nuc and calls scripts/check-all.sh" }' \
+    "$d/CONTRIBUTING.md" > "$d/CONTRIBUTING.md.tmp" && mv "$d/CONTRIBUTING.md.tmp" "$d/CONTRIBUTING.md"
+  for f in CONTRIBUTING.md SECURITY.md; do
+    edit "$d" "$f" 's#\[\([^]]*\)\](\(\.github/\|scripts/host/github/\)[^)]*)#\1#g'
+  done
+  printf 'checks:\n  script:\n    - install nuc from its release\n    - bash scripts/check-all.sh\n' > "$d/.ci.yml"
+  setup_steps "$d"
+  commit_copy "$d" setup
+  nogh="$(path_without gh)"
+  if ! PATH="$nogh" command -v gh >/dev/null; then pass; else fail "the PATH of case 6 still finds gh"; fi
+  git -C "$d" branch main
+  out="$(cd "$d" && PATH="$nogh" bash "$d/scripts/check-all.sh" --changed 2>&1)"; rc=$?
+  if ((rc == 0)); then pass
+  else
+    fail "the check runner on another host, without the adapter and gh, exits $rc"
+    grep -v -e '^ok: ' -e '^sensor: ' <<< "$out" | sed 's/^/    /' >&2
+  fi
+  git -C "$d" config core.hooksPath .githooks
+  echo 'echo more' >> "$d/src/fixture.sh"
+  git -C "$d" add -A
+  if out="$(PATH="$nogh" git -C "$d" -c user.name=t -c user.email=t@t commit -qm more 2>&1)"; then pass
+  else fail "the pre-commit hook on another host refuses a commit off main: $out"; fi
+  git -C "$d" switch -q main
+  out="$(PATH="$nogh" git -C "$d" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x 2>&1)"; rc=$?
+  if ((rc != 0)) && [[ $'\n'"$out"$'\n' == *"[hook/commit-on-main:main]"$'\n'* ]]; then pass
+  else fail "the pre-commit hook on another host does not refuse a commit on main: $out"; fi
+fi
+
+# --- case 7: the setup file names every path of the GitHub adapter ----------------------------
+
+# Verifies: NUC-host-is-an-adapter
+# A project on another host deletes the adapter by the setup file's word (clause 6), so the file
+# names each path the adapter tracks, whole and in backticks: a file added to the adapter fails
+# here until the setup file says what it is.
+while IFS= read -r f; do
+  if grep -qF -- "\`$f\`" "$ROOT/TEMPLATE-SETUP.md"; then pass
+  else fail "TEMPLATE-SETUP.md does not name the adapter's path $f"; fi
+done < <(git -C "$ROOT" ls-files -- .github scripts/host/github)
 
 # --- summary ---------------------------------------------------------------------------------
 

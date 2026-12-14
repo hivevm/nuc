@@ -92,6 +92,14 @@ nuc.toml              # the minimum nuc the hooks need and the hook/ rules they 
 .claude/settings.json # Claude Code permissions: deny reading .env files (see SECURITY.md)
 ```
 
+The scripts and their library, the git hooks, and the scripts of the skills are the core. It
+needs git and bash, and no host or its CLI. The host adapter is what the host reads and the
+scripts that call the host: for GitHub, `.github/` and `scripts/host/github/`. A project on
+another host deletes that adapter and writes one CI file of its own that installs `nuc` and calls
+`scripts/check-all.sh` ([NUC-host-is-an-adapter](docs/adr/NUC-host-is-an-adapter.md)). The rule
+`boundary/core` of `scripts/check-boundary.sh` fails on a core script that calls the host's CLI or
+names the adapter's directory.
+
 A script `scripts/*.sh` of the project, other than its self-tests, takes its root as the
 template's do ([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)): it reads its own
 repository, or another one only as `--root <dir>`, through `enter_root` of `scripts/lib/root.sh`,
@@ -340,7 +348,8 @@ project that ships releases of its own may run the sensor for their notes.
 Some of this project's rules cannot be enforced by files in the repository
 ([NUC-main-only-via-pr §7](docs/adr/NUC-main-only-via-pr.md)). They are settings on the GitHub
 repository itself, configured once by a maintainer and worth re-checking after a repository move
-or transfer:
+or transfer. They are the GitHub adapter's part; a project on another host rewrites this section
+for the settings of its own host:
 
 - a **ruleset on `main`** that requires pull requests and allows the merge method **merge commit**
   only, since squash folds the topics of a `feat/` branch into one, and rebase writes new

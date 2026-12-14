@@ -229,16 +229,19 @@ expect "without a host directory the runner runs none of its scripts and is gree
 
 # The template's GitHub adapter: the repository-settings self-test runs from its subdirectory,
 # and the sensor, on instruction by its header, does not. Each script of the template's host
-# directories stands in the fixture with its header as it is.
-d="$(repo template-host)"
-for f in "$ROOT"/scripts/host/*/*.sh; do
-  [[ -f "$f" ]] || continue
-  rel="${f#"$ROOT"/}"
-  mkdir -p "$d/${rel%/*}"
-  { awk '!/^#/ { exit } { print }' "$f"; printf 'echo "RAN %s"\n' "$rel"; } > "$d/$rel"
-done
-expect "the template's repository-settings self-test runs from the GitHub subdirectory, and the sensor does not" \
-  "$d" "scripts/host/github/test-sensor-repo-settings.sh" "scripts/host/github/sensor-repo-settings.sh"
+# directories stands in the fixture with its header as it is. A project that removed the adapter
+# (NUC-host-is-an-adapter §6) has nothing here to hold.
+if [[ -d "$ROOT/scripts/host/github" ]]; then
+  d="$(repo template-host)"
+  for f in "$ROOT"/scripts/host/*/*.sh; do
+    [[ -f "$f" ]] || continue
+    rel="${f#"$ROOT"/}"
+    mkdir -p "$d/${rel%/*}"
+    { awk '!/^#/ { exit } { print }' "$f"; printf 'echo "RAN %s"\n' "$rel"; } > "$d/$rel"
+  done
+  expect "the template's repository-settings self-test runs from the GitHub subdirectory, and the sensor does not" \
+    "$d" "scripts/host/github/test-sensor-repo-settings.sh" "scripts/host/github/sensor-repo-settings.sh"
+fi
 
 # The CI option (NUC-host-is-an-adapter §4): '--ci <target> <base> <head>' hands the pull
 # request's range to each script that reads one, in the form that script takes, and no other
