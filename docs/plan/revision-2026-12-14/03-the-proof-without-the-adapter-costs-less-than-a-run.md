@@ -29,7 +29,6 @@ CI runs every self-test (NUC-checks-are-bash §6), so the last helps only locall
       a commit off main and refuse one on main, as today.
 - [ ] Given a core script of the copy that reads `.github/`, when the copy's boundary check runs
       in a sub-case of case 6, then it fails with `[boundary/core:adapter]`.
-- [ ] Given case 6, when it is read, then it does not run the copy's `scripts/check-all.sh`.
 
 The times are measures of the hand-off, not criteria: the template-setup self-test on an idle
 machine before and after, and the one CI job on the ticket's pull request against 3 min 46 s.
