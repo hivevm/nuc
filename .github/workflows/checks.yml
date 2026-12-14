@@ -4,9 +4,11 @@ name: Checks
 # runner the git hooks run locally (NUC-host-is-an-adapter §4). The runner holds the one list of
 # checks, sensors, and self-tests; the rule github/check-lists of
 # scripts/host/github/check-github.sh holds that each job of a workflow calls it and runs no script
-# itself, and that the required checks named in CONTRIBUTING.md name this job. The runner runs
-# every self-test here, never in changed mode (NUC-checks-are-bash §6), and shows all each check
-# and sensor printed, with --verbose, for the reviewer. Each script's header says what it checks
+# itself, and that the required checks named in CONTRIBUTING.md name this job. On a pull request
+# that changes a path under scripts/, .agents/skills/, or .githooks/, and on main, the runner
+# runs every self-test; on any other pull request it runs a self-test by its inputs
+# (NUC-checks-are-bash §6). It shows all each check and sensor printed, with --verbose, for the
+# reviewer. Each script's header says what it checks
 # and which ADR it holds.
 #
 # Pure bash + coreutils — nothing is installed but nuc. ShellCheck, which the shell lint needs,
@@ -84,7 +86,7 @@ jobs:
       # The checkout of a pull request is the merge of its head into the target, which the
       # sensors read as their head; the review binding sensor and the fixups check read the
       # pull request's own head.
-      - name: Run every check, sensor, and self-test
+      - name: Run the checks, the sensors, and the self-tests
         run: bash scripts/check-all.sh --verbose --ci "$INTO" "$BASE" "$HEAD_SHA"
         env:
           INTO: ${{ github.base_ref }}

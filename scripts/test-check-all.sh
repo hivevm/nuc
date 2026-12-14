@@ -11,7 +11,8 @@
 # A host subdirectory of stubs, and one with the headers of the template's own host scripts, show
 # which of its scripts the runner finds. The inputs leave scripts/host/ out: a project without the
 # adapter has none, and an input that does not exist runs this self-test on every --changed run.
-# A change of a host script, its header or its name, reruns it in CI, which runs every self-test.
+# A change of a host script, its header or its name, reruns it in CI, which runs every self-test
+# of a pull request that changes a path under scripts/.
 #
 # Inputs: scripts/check-all.sh scripts/lib/
 #
@@ -272,6 +273,74 @@ out="$(bash "$d/scripts/check-all.sh" --ci "" "" "" --verbose 2>&1)"
 check "--ci with an empty target reads as without it" \
   test "$(grep '^ARGS ' <<< "$out")" = "ARGS scripts/sensor-plain-rules.sh: --require"
 expect_exit "--ci without its three values exits 2" 2 "$d" --ci T0 B0
+expect "--ci with a base that names no commit runs everything" "$d" "${scripts[*]}" "" --ci T0 B0 H0 --verbose
+out="$(bash "$d/scripts/check-all.sh" --ci T0 B0 H0 2>&1)"
+check "--ci with a base that names no commit says that every self-test runs" \
+  grep -qF "check-all: the base 'B0' names no commit here, so every self-test runs" <<< "$out"
+
+# On a pull request a self-test runs by the paths the pull request changes, from its merge base
+# with the target to the head; one that changes a path under scripts/, .agents/skills/, or
+# .githooks/ runs every self-test, and so does a run that names no pull request.
+# Verifies: NUC-checks-are-bash
+d="$(repo ci-untouched)"
+: > "$d/README.md"
+g "$d" add -A
+g "$d" commit -q -m docs
+expect "a pull request that changes no input runs the checks and the self-tests without a line or with a missing input" \
+  "$d" "${checks[*]} $no_line $missing" "$by_file $by_dir $others" --ci main main H0 --verbose
+out="$(bash "$d/scripts/check-all.sh" --ci main main H0 2>&1)"
+check "a self-test skipped on a pull request says that the run on main runs it" \
+  grep -qE "skipped — neither it nor its inputs changed in the pull request; the run on main runs it" <<< "$out"
+expect "a run that names no pull request runs everything" "$d" "${scripts[*]}" "" --ci "" "" "" --verbose
+
+d="$(repo ci-input)"
+echo change > "$d/lib/x.sh"
+g "$d" commit -q -am change
+expect "a pull request runs a self-test whose input it changes" \
+  "$d" "$by_dir" "$by_file $others" --ci main main H0 --verbose
+echo change > "$d/src/by-file.sh"
+expect "a pull request counts no change left uncommitted" \
+  "$d" "$by_dir" "$by_file $others" --ci main main H0 --verbose
+
+d="$(repo ci-target-moved)"
+git -C "${d:?}" switch -q main
+echo change > "$d/lib/x.sh"
+g "$d" commit -q -am "the target moves"
+git -C "${d:?}" switch -q feature
+: > "$d/README.md"
+g "$d" add -A
+g "$d" commit -q -m docs
+expect "a pull request counts no change the target made after the merge base" \
+  "$d" "" "$by_file $by_dir $others" --ci main main H0 --verbose
+# CI checks out the merge of the head into the target, and may name a base older than the target
+# it merged: the first parent of the merge is the target, so its later change does not count.
+old="$(git -C "$d" merge-base main feature)"
+head="$(git -C "$d" rev-parse feature)"
+git -C "${d:?}" switch -q --detach main
+g "$d" merge -q --no-ff -m "the merge CI checks out" feature
+expect "a pull request checked out as its merge counts no change of the target, with a base that lags it" \
+  "$d" "" "$by_file $by_dir $others" --ci main "$old" "$head" --verbose
+
+d="$(repo ci-quote)"
+printf x > "$d/lib/a \"b\".sh"
+g "$d" add -A
+g "$d" commit -q -m quote
+expect "a pull request reads a changed path with a quote" "$d" "$by_dir" "$by_file $others" --ci main main H0 --verbose
+expect "--changed beside --ci reads the pull request" "$d" "$by_dir" "$by_file $others" --changed --ci main main H0 --verbose
+
+d="$(repo ci-deleted)"
+g "$d" rm -q src/by-file.sh
+g "$d" commit -q -m "an input goes"
+expect "a pull request that deletes an input runs its self-test" "$d" "$by_file" "$by_dir $others" --ci main main H0 --verbose
+
+for path in scripts/new.sh .agents/skills/x/SKILL.md .githooks/pre-push; do
+  d="$(repo "ci-all-$(basename "$path")")"
+  mkdir -p "$d/$(dirname "$path")"
+  : > "$d/$path"
+  g "$d" add -A
+  g "$d" commit -q -m "$path"
+  expect "a pull request that changes $path runs every self-test" "$d" "${scripts[*]}" "" --ci main main H0 --verbose
+done
 
 # The checks run side by side; their output follows the order of the list, the first check
 # finishing last included, and one at a time on CHECK_ALL_JOBS=1.

@@ -33,8 +33,10 @@
 # that line is a file, or with a trailing '/' a directory. A self-test without the line or naming
 # a path that does not exist runs, and so does everything on main or without such a merge base.
 # The checks, the sensors, and a project's build, test, and lint always run. The hooks run this
-# mode before a push and on the conclusion of a conflicted merge; CI runs every self-test, so what
-# is skipped here is still decided before anything reaches main.
+# mode before a push and on the conclusion of a conflicted merge. CI runs every self-test of a
+# pull request that changes a path under scripts/, .agents/skills/, or .githooks/, and on main, so
+# a change of a script is still decided before it reaches main; any other pull request runs a
+# self-test by its inputs, as this mode does.
 #
 # Pure bash + coreutils/git. The individual checks state their own dependencies — the shell lint
 # needs ShellCheck and skips itself with a notice where it is missing.
@@ -46,6 +48,7 @@
 # into and the commits of its base and its head. The scripts that read a range get it, the
 # tests-kept, binding ADRs, plain rules, and review binding sensors and the fixups check. An empty
 # target is no pull request, as on a push or the weekly run, and the runner reads as without it.
+# With a target, the paths the pull request changes decide which self-tests run, as said above.
 # CHECK_ALL_JOBS=<n> runs at most n checks at once, 1 one after another; the default is the
 # number of processors.
 # One run holds a lock while it runs, and another waits for it; CHECK_ALL_LOCK=<dir> names the
@@ -108,6 +111,37 @@ if ((changed_mode)); then
       git -C "$ROOT" diff -z --name-only --no-renames "$base" --
       git -C "$ROOT" ls-files -z --others --exclude-standard
     )
+  fi
+fi
+
+# On a pull request, which CI names with --ci, a self-test runs as in changed mode, by the paths
+# the pull request changes from its merge base with the target to the head checked out. A pull
+# request that changes a path under scripts/, .agents/skills/, or .githooks/ runs every self-test:
+# there an '# Inputs:' line that names too little would let a red self-test reach main. Where the
+# checkout is the merge of the head into the target, as CI's is, the first parent is the target
+# as merged, which the base CI names may lag. A base that names no commit here runs every
+# self-test, and the runner says so. A push to main and the weekly run name no pull request, and
+# every self-test runs (NUC-checks-are-bash §6).
+skipped_note="neither it nor its inputs changed against main"
+if [[ -n "${ci[0]:-}" ]]; then
+  changed_mode=0
+  merged="$(git -C "$ROOT" rev-parse -q --verify 'HEAD^2^{commit}' 2>/dev/null)"
+  if [[ -n "$merged" && "$merged" == "$(git -C "$ROOT" rev-parse -q --verify "${ci[2]}^{commit}" 2>/dev/null)" ]]; then
+    base="$(git -C "$ROOT" rev-parse 'HEAD^1')"
+  else
+    base="$(git -C "$ROOT" merge-base "${ci[1]}" HEAD 2>/dev/null)"
+  fi
+  if [[ -z "$base" ]]; then
+    echo "check-all: the base '${ci[1]}' names no commit here, so every self-test runs" >&2
+  else
+    mapfile -d '' -t changed < <(git -C "$ROOT" diff -z --name-only --no-renames "$base" HEAD --)
+    changed_mode=1
+    skipped_note="neither it nor its inputs changed in the pull request; the run on main runs it"
+    for c in "${changed[@]}"; do
+      case "$c" in
+        scripts/* | .agents/skills/* | .githooks/*) changed_mode=0; break ;;
+      esac
+    done
   fi
 fi
 
@@ -203,7 +237,7 @@ run() {
   labels+=("$label")
   kinds+=("$([[ "${script##*/}" == sensor-*.sh && " $* " != *" --require "* ]] && echo sensor || echo check)")
   if ((changed_mode)) && ! needs_run "$script"; then
-    echo "skipped — neither it nor its inputs changed against main; CI runs it" > "$out/$i"
+    echo "skipped — $skipped_note" > "$out/$i"
     echo 0 > "$out/$i.rc"
     return
   fi

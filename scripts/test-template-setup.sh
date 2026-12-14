@@ -542,7 +542,7 @@ else fail "--open lists $listed sections of the specification, and ${#unwritten[
 d="$work/scaffold"
 mkdir -p "$d/.github/workflows" "$d/docs"
 printf -- '- **%s:** TODO: the command the toolchain ADR chose.\n' Build Test Lint Run > "$d/README.md"
-one_job='jobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          fetch-depth: 0\n      - name: Install nuc\n        uses: hivevm/nuc-tools@v0\n      - name: Run every check, sensor, and self-test\n        run: bash scripts/check-all.sh --verbose\n'
+one_job='jobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          fetch-depth: 0\n      - name: Install nuc\n        uses: hivevm/nuc-tools@v0\n      - name: Run the checks, the sensors, and the self-tests\n        run: bash scripts/check-all.sh --verbose\n'
 # shellcheck disable=SC2059 # the job is the format, its escapes the line breaks
 printf "$one_job" > "$d/.github/workflows/checks.yml"
 printf '## Building blocks\n\n- **<Part>** — what it does.\n\n## Decisions\n' > "$d/docs/ARCHITECTURE.md"
@@ -558,7 +558,7 @@ steps="$(open_toolchain "$ROOT"; open_golden_path "$ROOT")"
 if [[ "$open" == *"$steps"* ]]; then pass; else fail "--open does not list what steps 6 and 7 read here:$steps"; fi
 d="$(copy steps-6-7)"
 if [[ -n "$(open_toolchain "$d")" ]]; then pass; else fail "--open does not list step 6 on the template's workflow"; fi
-awk '/^      - name: Run every check, sensor, and self-test$/ { print "      - uses: actions/setup-something@v1" } { print }' \
+awk '/^      - name: Run the checks, the sensors, and the self-tests$/ { print "      - uses: actions/setup-something@v1" } { print }' \
   "$d/.github/workflows/checks.yml" > "$d/checks.tmp" && mv "$d/checks.tmp" "$d/.github/workflows/checks.yml"
 if [[ -z "$(open_toolchain "$d")" ]]; then pass; else fail "--open lists step 6 beside a toolchain set up in the one job"; fi
 d="$(copy steps-6-none)"
