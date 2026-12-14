@@ -341,9 +341,9 @@ Doubts, in the field "A derived project acts on".
    `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
 5. Build the GitHub release from that tag, with the same notes.
 
-The sensor reads git only. It reads the commits of every merge since the tag, so it runs on a
-human's instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)). A derived
-project that ships releases of its own may run the sensor for their notes.
+The sensor reads git only, so [`scripts/check-all.sh`](scripts/check-all.sh) runs it and prints
+its list on every run; step 2 runs it alone, after the tags are fetched, or with `--since <tag>`.
+A derived project that ships releases of its own reads that list for their notes.
 
 ## Repository settings
 
