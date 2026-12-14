@@ -304,15 +304,13 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    `tickets 01 and 02 of <spec>`: the revision count reads that form
    ([NUC-design-is-revised §4](docs/adr/NUC-design-is-revised.md)).
    [`scripts/ready-for-main.sh`](scripts/ready-for-main.sh) then refuses a fixup the rework left,
-   and rebases the branch onto the remote's `main` where it lacks it. The rebuild is a rework, so
-   the review of step 5 follows. Only a rebuild that is a fold takes its fold line instead: it
-   joins commits or rewords their messages, and keeps the base and the tree
-   ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)). A rebuild that reorders
-   commits or splits them, such as into a commit of ADRs, needs the review of step 5. Then
-   run the push the script names, and mark the pull request ready for review: on GitHub,
-   `gh pr ready`. What `main` gains later is taken up by the script again, and the review of step
-   5 follows it again: a new base is no fold. Never take `main` up by GitHub's "Update branch",
-   which writes a merge into the branch.
+   and rebases the branch onto the remote's `main` where it lacks it. A rebuild that keeps the
+   reviewed tree and base keeps the review
+   ([NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md)); one that changes either needs
+   the review of step 5. Then run the push the script names, and mark the pull request ready for
+   review: on GitHub, `gh pr ready`. What `main` gains later is taken up by the script again, and
+   the review of step 5 follows it again, since the base changes. Never take `main` up by
+   GitHub's "Update branch", which writes a merge into the branch.
 8. Once the pull request into `main` has merged as a merge commit, take it up and drop the branch:
    on it, [`scripts/drop-merged-branch.sh`](scripts/drop-merged-branch.sh) refuses a branch
    `origin/main` lacks, takes up the remote's `main`, and deletes the local branch; then the

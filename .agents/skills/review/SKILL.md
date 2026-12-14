@@ -64,7 +64,7 @@ review saw, and the findings they answer. It judges those. Where the agent can c
 session, it continues the first review's, which has read the change already and wrote none of
 the fixes. A later change gets a review session of its own. After a rework, the review is of the
 whole branch at its head ([NUC-main-only-via-pr §5](../../../docs/adr/NUC-main-only-via-pr.md)),
-except after a fold that keeps the base and the tree of the reviewed head, which needs none.
+except after a rework that keeps the base and the tree of the reviewed head, which needs none.
 
 ## 2. Report on two axes, kept apart
 
