@@ -136,7 +136,7 @@ Read what the work in scope cost. Four sources hold it:
 
 - the `Measures:` line of each branch's hand-off commit, in the form of
   [`handoff.md`](../review/handoff.md): the seconds of the checks and the rounds of review. A
-  `feat/` branch's line gathers its tickets';
+  `feat/` branch's line sums its tickets';
 - [`scripts/sensor-work-measures.sh`](../../../scripts/sensor-work-measures.sh): the hours from
   each branch's first commit to its merge, and the rounds of review; `--verbose` of the runner
   prints each;

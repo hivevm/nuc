@@ -114,8 +114,8 @@ It gives no account of what is in order, and it applies no fixes. For example:
 
 ```markdown
 **Does it do what was asked?**
-1. Must fix — `scripts/foo.sh:42`: criterion 2 is met by a test that does not decide it; the
-   test passes with the new branch removed. Scenario: an empty input still exits 0.
+1. Must fix — `scripts/foo.sh:42`: criterion 2 is met by a test that does not decide it.
+   Scenario: an empty input still exits 0.
 
 **Does it meet the bar?**
 2. Must fix — `scripts/foo.sh:57`: the `--force` flag nothing asked for; delete it.

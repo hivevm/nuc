@@ -6,7 +6,8 @@
 # whole hours from the branch's first commit to its merge, and the rounds of review. A claim made
 # by a local branch has no commit, so the first commit of the branch, by its author date, stands
 # for the claim. The rounds come from the Measures line of the branch's hand-off commit, as
-# find_handoff of scripts/lib/git.sh finds it (AGENTS.md, section 5): its 'review rounds <n>'.
+# find_handoff of scripts/lib/git.sh finds it (AGENTS.md, section 5): its 'review rounds <n>', one
+# figure the line's end or a '|' follows, which for a branch that gathers others is their sum.
 # Without one, the rounds are unknown. More than one round means a review ran again after the
 # fixes of its findings. A merge whose subject is GitHub's, 'Merge pull request #<n> from
 # <owner>/<branch>', is named by its number and branch; any other merge by its subject. The
@@ -61,7 +62,9 @@ for entry in "${merges[@]:0:read_n}"; do
   # Measures line.
   body="" c="$(cd "$ROOT" && find_handoff "$merge^1" "$merge^2")" c="${c%% *}"
   [[ "$c" == - ]] || body="$(git -C "$ROOT" log -1 --format=%B "$c")"
-  rounds="$(grep -oE 'review rounds [0-9]+' <<< "$body" | head -n 1 | grep -oE '[0-9]+$')"
+  # One figure alone, the line's end or a '|' after it: a line that lists several is no figure.
+  rounds="$(grep -m1 '^- Measures:' <<< "$body" | grep -oE 'review rounds [0-9]+[[:space:]]*(\||$)' \
+    | grep -oE '[0-9]+')"
   if [[ -n "$rounds" ]] && ((rounds > 0)); then reviews="$rounds round$( ((rounds == 1)) || echo s) of review"
   else reviews="rounds of review unknown"; fi
   echo "  - $(merge_name "${entry#* }"): $hours h from its first commit to its merge, $reviews"
