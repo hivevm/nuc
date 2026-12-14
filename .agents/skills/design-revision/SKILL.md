@@ -125,10 +125,11 @@ file gained and lost (`git diff --stat`).
 Read what the work in scope cost. Four sources hold it:
 
 - the `Measures:` line of each branch's hand-off commit, in the form of
-  [`handoff.md`](../review/handoff.md): the seconds of the checks and the rounds of review. A
-  `feat/` branch's line sums its tickets';
+  [`handoff.md`](../review/handoff.md): the seconds of the checks, the rounds of review, and
+  the repeats among them. A `feat/` branch's line sums its tickets';
 - [`scripts/sensor-work-measures.sh`](../../../scripts/sensor-work-measures.sh): the hours from
-  each branch's first commit to its merge, and the rounds of review; `--verbose` of the runner
+  each branch's first commit to its merge, the rounds of review, and their repeats; `--verbose` of
+  the runner
   prints each;
 - [`scripts/sensor-red-commits.sh`](../../../scripts/sensor-red-commits.sh): the commits that were
   red alone. It runs the checks once per commit, so it runs when the human asks;

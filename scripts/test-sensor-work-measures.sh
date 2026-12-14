@@ -5,8 +5,9 @@
 # Each case builds a fixture repository whose main holds merges, made at fixed dates, and runs the
 # sensor on it, with no gh on the PATH. The cases assert the time from a branch's first commit to
 # its merge, the rounds of review from the Measures line of its hand-off commit, the rounds unknown
-# without one, a merge whose subject is not GitHub's, listed by its subject, the cap of ten merges
-# read, the option --red it no longer reads, and the exit codes.
+# without one, the repeats among the rounds and a repeats field that is no figure, a merge whose
+# subject is not GitHub's, listed by its subject, the cap of ten merges read, the option --red it
+# no longer reads, and the exit codes.
 #
 # Verifies: NUC-checks-are-bash NUC-host-is-an-adapter
 # Inputs: scripts/sensor-work-measures.sh scripts/lib/
@@ -160,6 +161,43 @@ expect "a gathered line reads its sum" "$d4" 0 \
   "  - #1 feat/sum: 1 h from its first commit to its merge, 6 rounds of review"
 expect "a line of several figures is not read as its first" "$d4" 0 \
   "  - #2 feat/list: 1 h from its first commit to its merge, rounds of review unknown"
+
+# A line that names its repeats, the rounds after the first on a change, reads them beside the
+# rounds; a line without them reads as before, and repeats without rounds read as unknown.
+d5="$(repo repeats)"
+merged "$d5" 1 feat/tickets "2026-11-01T08:00:00Z" "2026-11-01T09:00:00Z" \
+  '- Measures: checks 36 s | review rounds 6 | repeats 2'
+merged "$d5" 2 feat/clean "2026-11-02T08:00:00Z" "2026-11-02T09:00:00Z" \
+  '- Measures: checks 36 s | review rounds 4 | repeats 0'
+merged "$d5" 3 feat/alone "2026-11-03T08:00:00Z" "2026-11-03T09:00:00Z" \
+  '- Measures: checks 36 s | review rounds - | repeats 3'
+expect "a line with repeats reads them beside its rounds" "$d5" 0 \
+  "  - #1 feat/tickets: 1 h from its first commit to its merge, 6 rounds of review, 2 of them repeats"
+expect "a line with no repeat says so" "$d5" 0 \
+  "  - #2 feat/clean: 1 h from its first commit to its merge, 4 rounds of review, 0 of them repeats"
+expect "repeats without rounds leave the rounds unknown" "$d5" 0 \
+  "  - #3 feat/alone: 1 h from its first commit to its merge, rounds of review unknown"
+
+# A repeats field is its name and one figure: text after the figure, a second field, or as
+# many repeats as rounds or more read as unknown, never as a line without repeats. A word before
+# the name is no repeats field.
+d6="$(repo repeats-unread)"
+n=0
+for line in 'review rounds 6 | repeats 2 of them' 'review rounds 6 | repeats 2 (ticket 03)' \
+  'review rounds 6 | repeats 1 | repeats 2' 'review rounds 2 | repeats 5' 'review rounds 2 | repeats 2'; do
+  n=$((n + 1))
+  merged "$d6" "$n" "feat/u$n" "2026-11-0${n}T08:00:00Z" "2026-11-0${n}T09:00:00Z" "- Measures: checks 36 s | $line"
+  expect "the line '$line' reads its repeats as unknown" "$d6" 0 \
+    "  - #$n feat/u$n: 1 h from its first commit to its merge, ${line:14:1} rounds of review, repeats unknown"
+done
+merged "$d6" 6 feat/u6 "2026-11-06T08:00:00Z" "2026-11-06T09:00:00Z" \
+  '- Measures: checks 36 s | review rounds 6 | no repeats 0'
+expect "a field with a word before its name is no repeats field" "$d6" 0 \
+  "  - #6 feat/u6: 1 h from its first commit to its merge, 6 rounds of review"
+merged "$d6" 7 feat/u7 "2026-11-07T08:00:00Z" "2026-11-07T09:00:00Z" \
+  '- Measures: checks 36 s | review rounds 6, summed | repeats 2'
+expect "a rounds field with text after its figure leaves the rounds unknown" "$d6" 0 \
+  "  - #7 feat/u7: 1 h from its first commit to its merge, rounds of review unknown"
 
 # Nothing merged, no repository, and an unknown argument.
 d2="$(repo empty)"

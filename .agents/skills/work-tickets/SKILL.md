@@ -80,7 +80,11 @@ Two roles: the **dispatcher** claims tickets and starts the sessions that work t
      [`scripts/sensor-binding-adrs.sh`](../../../scripts/sensor-binding-adrs.sh) `--sections`,
      with a `--path` for each. Read the rest of each ADR by the sections the sensor names.
 2. Turn each acceptance criterion into a failing test at the seam the ticket names, then make it
-   pass, along the golden path of [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md).
+   pass, along the golden path of [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md). Note
+   for the hand-off how each new test was seen to fail: before the change, or with the change
+   taken out again. A test that pins behaviour that must stay
+   ([§5](../../../AGENTS.md#5-quality-bar--definition-of-done)) passes before the change and
+   after it, and the note names it a pin.
 3. Stop where the *Mode* says. A session past its stop writes what it found and where it stands
    into the ticket file, commits it on the branch, and hands off instead of trying on.
 4. Done when [`scripts/check-all.sh`](../../../scripts/check-all.sh) is green. The change
