@@ -243,6 +243,19 @@ out="$(bash "$CHECK" --root "$d" 2>&1)"
 check "a held script whose floor does not stop it, started by the rule, marks no file of its own tree" \
   test ! -e "$d/ran" -a -n "$(grep -F "[shell/bash-floor:silent]" <<< "$out")"
 
+# Without --root, a script reads the repository it lives in, also from a host's subdirectory,
+# scripts/host/<host>/ (NUC-checks-are-bash §9).
+# Verifies: NUC-host-is-an-adapter
+d="$(repo host-root)"
+mkdir -p "$d/scripts/host/acme" && cp -R "$ROOT/scripts/lib" "$d/scripts/"
+for s in scripts/own.sh scripts/host/acme/own.sh; do
+  # shellcheck disable=SC2016 # the fixture's lines are its own
+  printf '#!/usr/bin/env bash\nsource "$(dirname "${BASH_SOURCE[0]}")/%slib/root.sh"\nusage="%s [--root <dir>]"\nenter_root "${BASH_SOURCE[0]}" "$usage" "$@"\necho "$ROOT"\n' \
+    "$([[ "$s" == scripts/host/* ]] && echo ../../)" "$s" > "$d/$s"
+  check "$s without --root reads the repository it lives in" \
+    test "$(cd "$work" && bash "$d/$s")" = "$(cd "$d" && pwd)"
+done
+
 # The command a finding of shell/mode names fixes the mode, though the path holds a space.
 d="$(repo mode-command)"
 mkdir -p "$d/scripts"

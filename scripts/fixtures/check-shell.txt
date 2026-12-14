@@ -64,6 +64,12 @@ pass | - | a skill script that sources the bash floor stops below bash 4.4 | scr
 fail | shell/bash-floor:silent @ .agents/skills/x/run.sh | a skill script whose floor does not stop it | write .agents/skills/x/lib/bash.sh # shellcheck shell=bash; script .agents/skills/x/run.sh floorless
 fail | shell/bash-floor:silent @ scripts/test-build.sh | a self-test whose floor does not stop it | write scripts/lib/bash.sh # shellcheck shell=bash; script scripts/test-build.sh floor
 pass | - | a script below scripts/ is not held to the bash floor | write scripts/tools/lib/bash.sh # shellcheck shell=bash; script scripts/tools/build.sh floorless
+pass | - | a host's script that takes its root through root.sh | script scripts/host/acme/sensor-x.sh rooted
+fail | shell/root:unrooted @ scripts/host/acme/sensor-x.sh | a host's script that calls no enter_root | script scripts/host/acme/sensor-x.sh unrooted
+fail | shell/root:verbose @ scripts/host/acme/sensor-x.sh | a host's script without rest_args, which takes --verbose | script scripts/host/acme/sensor-x.sh noargs
+pass | - | a host's self-test is not held to the root | script scripts/host/acme/test-x.sh unrooted
+fail | shell/bash-floor:silent @ scripts/host/acme/test-x.sh | a host's self-test whose floor does not stop it | write scripts/lib/bash.sh # shellcheck shell=bash; script scripts/host/acme/test-x.sh floor
+pass | - | a script below a host's subdirectory is not held | script scripts/host/acme/tools/build.sh unrooted
 pass | - | an option whose branch reads a value, written with its value in the usage | script scripts/build.sh cased
 fail | shell/root:valued @ scripts/build.sh @ --path | an option whose branch reads a value, written without one in the usage | script scripts/build.sh caseless
 fail | shell/root:valued @ scripts/build.sh @ --require | an option a test reads a value after, written without one in the usage | script scripts/build.sh tested

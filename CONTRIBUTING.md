@@ -57,18 +57,20 @@ docs/adr/             # Architecture Decision Records (+ template): the template
 docs/plan/            # open work: feature specs and their tickets, deleted as they land
 scripts/check-all.sh  # runs the checks, sensors, and self-tests, as the hooks and CI do
 scripts/check-*.sh    # checks: each fails on what breaks a rule
-scripts/sensor-*.sh   # sensors: report for the reviewer; sensor-repo-settings.sh,
-                      # sensor-work-measures.sh, sensor-release-notes.sh, and
-                      # sensor-red-commits.sh run by hand
+scripts/sensor-*.sh   # sensors: report for the reviewer; sensor-work-measures.sh,
+                      # sensor-release-notes.sh, and sensor-red-commits.sh run by hand
 scripts/test-*.sh     # self-tests of the checks, the sensors, the hooks, the setup, and the scripts
                       # run by hand
 scripts/lib/          # what the scripts share: the bash floor (bash.sh), the ADR header (adr.sh),
                       # the findings of a check (check.sh), git (git.sh), the root a script
-                      # reads (root.sh): every scripts/*.sh but the self-tests and check-all.sh
-                      # takes it, as check-shell.sh checks; the plain rules (rules.sh), the
-                      # self-tests (selftest.sh), the ticket path (ticket.sh), the files the
-                      # hooks' blob list pins (pin.sh)
+                      # reads (root.sh): every scripts/*.sh and scripts/host/<host>/*.sh but the
+                      # self-tests and check-all.sh takes it, as check-shell.sh checks; the plain
+                      # rules (rules.sh), the self-tests (selftest.sh), the ticket path
+                      # (ticket.sh), the files the hooks' blob list pins (pin.sh), the scripts of
+                      # a host's adapter check-all.sh finds (host.sh)
 scripts/fixtures/     # the cases of a check as a table, which its self-test reads
+scripts/host/github/  # the GitHub adapter's scripts: check-all.sh runs each self-test, check, and
+                      # sensor it finds there, but sensor-repo-settings.sh, which runs by hand
 scripts/*.sh          # run by hand, steps 7 and 8 of the integration branches: ready-for-main.sh,
                       # drop-merged-branch.sh
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
@@ -359,9 +361,9 @@ or transfer:
   rule ([`AGENTS.md` §7](AGENTS.md#7-secrets)), which is otherwise carried by review alone;
 - enable **private vulnerability reporting** (see [`SECURITY.md`](SECURITY.md)).
 
-[`scripts/sensor-repo-settings.sh`](scripts/sensor-repo-settings.sh) reads these settings
-through `gh` and reports each one that differs from this list. It runs on a human's
-instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)).
+[`scripts/host/github/sensor-repo-settings.sh`](scripts/host/github/sensor-repo-settings.sh)
+reads these settings through `gh` and reports each one that differs from this list. It runs on a
+human's instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)).
 
 ## Reporting security issues
 

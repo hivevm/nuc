@@ -63,8 +63,8 @@ The steps still open follow.
    its checks. The jobs they name as required checks exist from the start. Without a second
    maintainer, the Code Owners review stays off until one joins, as
    [A small project](#a-small-project) says. Then run
-   [`scripts/sensor-repo-settings.sh`](scripts/sensor-repo-settings.sh): it reports what still
-   differs from the list.
+   [`scripts/host/github/sensor-repo-settings.sh`](scripts/host/github/sensor-repo-settings.sh):
+   it reports what still differs from the list.
 2. Read the `NUC-` ADRs in [`docs/adr/`](docs/adr/), the base this project inherits: the
    document set, the record, how decisions are verified, the checks, and the skills first,
    because every later one rests on them; the container, integration, planning, the design

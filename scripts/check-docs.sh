@@ -102,8 +102,12 @@
 #      run in CI and never in the local gate; a workflow check-all.sh names on a '# Not a gate:'
 #      line, one that publishes rather than checks, is exempt, while the scripts it runs still
 #      count. So does a script under scripts/ that neither list runs, unless check-all.sh names
-#      it on an '# On instruction:' line. A job with a matrix reports one check run per entry, so
-#      CONTRIBUTING.md names it by those, '<job> (<values>)', and never by its bare name.
+#      it on an '# On instruction:' line. The runner's list holds the scripts it finds in a
+#      subdirectory of scripts/host/ (NUC-host-is-an-adapter §3), which a workflow runs as
+#      'run: bash scripts/host/<host>/<name>.sh'; a script there that the runner does not find is
+#      exempt where its header says '# On instruction: <why>'. A job with a matrix reports one
+#      check run per entry, so CONTRIBUTING.md names it by those, '<job> (<values>)', and never
+#      by its bare name.
 #      A step counts as running a script only on a line 'run: bash scripts/<name>.sh': a script
 #      named in a block scalar ('run: |') or on a folded continuation line is not seen, so its
 #      step runs no script here, and its job reads as 'inline' where no other step runs one.
@@ -228,6 +232,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/adr.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/check.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/git.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/host.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/host.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/pin.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/pin.sh"
 
@@ -1135,7 +1141,7 @@ check_check_lists() {  # docs/check-lists
           || [[ "$line" =~ ^\ {4}strategy:.*[{,][[:space:]]*matrix: ]]; }; then
         _contains "$job" "${matrix_jobs[@]}" || matrix_jobs+=("$job")
       fi
-      [[ "$line" =~ run:[[:space:]]+bash[[:space:]]+(scripts/[A-Za-z0-9._-]+\.sh) ]] \
+      [[ "$line" =~ run:[[:space:]]+bash[[:space:]]+(scripts/(host/[A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+\.sh) ]] \
         && { wf_scripts+=("${BASH_REMATCH[1]}"); job_scripts=$((job_scripts + 1)); }
     done < "$file"
     job_done
@@ -1145,7 +1151,8 @@ check_check_lists() {  # docs/check-lists
     return
   fi
 
-  # The local runner: every 'run <label> <script>' line.
+  # The local runner: every 'run <label> <script>' line, and every script of a host's
+  # subdirectory that it finds there by convention (NUC-host-is-an-adapter §3).
   local all_scripts=()
   while IFS= read -r line; do
     [[ "$line" =~ ^[[:space:]]*run[[:space:]]+\"[^\"]*\"[[:space:]]+(scripts/[A-Za-z0-9._-]+\.sh) ]] \
@@ -1155,6 +1162,7 @@ check_check_lists() {  # docs/check-lists
     add_error "$rel_all: no 'run <label> <script>' invocations found — the check lists cannot be compared [docs/check-lists:runless]"
     return
   fi
+  while IFS= read -r line; do all_scripts+=("$line"); done < <(host_scripts "$ROOT")
 
   local s
   for s in "${wf_scripts[@]}"; do
@@ -1167,7 +1175,8 @@ check_check_lists() {  # docs/check-lists
   done
 
   # Every script under scripts/ runs in the two lists, unless the local runner names it on a line
-  # '# On instruction: scripts/<name>.sh', as for the scripts of NUC-checks-are-bash §7.
+  # '# On instruction: scripts/<name>.sh', as for the scripts of NUC-checks-are-bash §7. A script
+  # of a host's subdirectory says so in its header instead, on a line '# On instruction: <why>'.
   # A script in neither list is a check nobody runs.
   local on_instruction=() name
   while IFS= read -r name; do on_instruction+=("$name"); done \
@@ -1178,6 +1187,12 @@ check_check_lists() {  # docs/check-lists
     _contains "$s" "${all_scripts[@]}" "${on_instruction[@]}" \
       || add_error "$s: no workflow runs it on a one-line 'run: bash' step, and $rel_all does not — add it to both lists, or name it on an '# On instruction:' line of $rel_all [docs/check-lists:orphan]"
   done < <(find "$ROOT/scripts" -maxdepth 1 -type f -name '*.sh' | LC_ALL=C sort)
+  for name in "$ROOT"/scripts/host/*/*.sh; do
+    [[ -f "$name" ]] || continue
+    s="${name#"$ROOT"/}"
+    _contains "$s" "${all_scripts[@]}" || host_on_instruction "$name" \
+      || add_error "$s: no workflow runs it on a one-line 'run: bash' step, and $rel_all does not find it — name it test-, check-, or sensor-*.sh and add it to a workflow, or say in its header '# On instruction: <why>' [docs/check-lists:orphan]"
+  done
 
   # The contributing guide: the check names fenced by the 'required-checks' markers, which a
   # maintainer copies into the ruleset. Rulesets name checks as they report: a job by its name, a

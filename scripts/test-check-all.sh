@@ -7,8 +7,10 @@
 # the test sees which ran. The self-test stubs declare their inputs in an '# Inputs:' line — a
 # file, a directory, a path that does not exist, or no line at all — and the cases change one
 # path on a branch and assert which self-tests ran. The checks themselves run in every case.
+# A host subdirectory of stubs, and one with the headers of the template's own host scripts, show
+# which of its scripts the runner finds.
 #
-# Inputs: scripts/check-all.sh scripts/lib/
+# Inputs: scripts/check-all.sh scripts/lib/ scripts/host/
 #
 # Usage:
 #     scripts/test-check-all.sh
@@ -64,7 +66,7 @@ repo() {
   local dir="$work/$1" s
   mkdir -p "$dir/scripts" "$dir/src" "$dir/lib"
   cp "$RUNNER" "$dir/scripts/check-all.sh"
-  mkdir -p "$dir/scripts/lib" && cp "$ROOT/scripts/lib/git.sh" "$ROOT/scripts/lib/bash.sh" "$dir/scripts/lib/"
+  mkdir -p "$dir/scripts/lib" && cp "$ROOT/scripts/lib/git.sh" "$ROOT/scripts/lib/bash.sh" "$ROOT/scripts/lib/host.sh" "$dir/scripts/lib/"
   for s in "${checks[@]}"; do stub "$dir" "$s" ""; done
   for s in "${tests[@]}"; do
     case "$s" in
@@ -189,6 +191,50 @@ expect "--changed compares with origin/main, not with a local main moved to the 
 d="$(repo on-main)"
 git -C "${d:?}" switch -q main
 expect "--changed on main runs everything" "$d" "${scripts[*]}" "" --changed
+
+# Discovery (NUC-host-is-an-adapter §3): the runner runs each self-test, check, and sensor of a
+# subdirectory of scripts/host/, but a sensor whose header says it runs on instruction and a
+# script of no such kind, and it names no host. A host's sensor reports as a sensor does, and a
+# host's self-test runs in changed mode only where its inputs changed. Without the directory the
+# runner runs none of them and is green.
+# Verifies: NUC-host-is-an-adapter
+host="scripts/host/acme"
+host_ran="$host/test-acme.sh $host/check-acme.sh $host/sensor-acme.sh"
+d="$(repo host)"
+mkdir -p "$d/$host"
+for s in $host_ran; do stub "$d" "$s" "src/by-file.sh"; done
+printf '#!/usr/bin/env bash\n#\n# Sensor: acme.\n#\n# On instruction: it reads the host.\n\necho "RAN %s"\n' \
+  "$host/sensor-acme-by-hand.sh" > "$d/$host/sensor-acme-by-hand.sh"
+printf '#!/usr/bin/env bash\necho "RAN %s"\n' "$host/helper.sh" > "$d/$host/helper.sh"
+g "$d" add -A
+g "$d" commit -q -m host
+git -C "${d:?}" branch -f main feature
+expect "the runner runs a host subdirectory's self-test, check, and sensor" \
+  "$d" "$host_ran" "$host/sensor-acme-by-hand.sh $host/helper.sh"
+out="$(bash "$d/scripts/check-all.sh" 2>&1)"
+check "a host's sensor shows as a sensor" \
+  grep -q "^sensor: .*sensor-acme.sh ([0-9][0-9]* s) — RAN $host/sensor-acme.sh" <<< "$out"
+check "the runner names no host subdirectory" test -z "$(grep -E 'acme|scripts/host/[A-Za-z0-9]' "$RUNNER")"
+expect "--changed skips a host self-test whose inputs did not change" \
+  "$d" "$host/check-acme.sh $host/sensor-acme.sh" "$host/test-acme.sh" --changed
+echo change > "$d/src/by-file.sh"
+expect "--changed runs a host self-test whose input changed" "$d" "$host/test-acme.sh" "" --changed
+rm -rf "${d:?}/scripts/host"
+expect "without a host directory the runner runs none of its scripts and is green" \
+  "$d" "" "$host_ran $host/sensor-acme-by-hand.sh"
+
+# The template's GitHub adapter: the repository-settings self-test runs from its subdirectory,
+# and the sensor, on instruction by its header, does not. Each script of the template's host
+# directories stands in the fixture with its header as it is.
+d="$(repo template-host)"
+for f in "$ROOT"/scripts/host/*/*.sh; do
+  [[ -f "$f" ]] || continue
+  rel="${f#"$ROOT"/}"
+  mkdir -p "$d/${rel%/*}"
+  { awk '!/^#/ { exit } { print }' "$f"; printf 'echo "RAN %s"\n' "$rel"; } > "$d/$rel"
+done
+expect "the template's repository-settings self-test runs from the GitHub subdirectory, and the sensor does not" \
+  "$d" "scripts/host/github/test-sensor-repo-settings.sh" "scripts/host/github/sensor-repo-settings.sh"
 
 # The checks run side by side; their output follows the order of the list, the first check
 # finishing last included, and one at a time on CHECK_ALL_JOBS=1.

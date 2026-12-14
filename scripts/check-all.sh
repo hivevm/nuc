@@ -7,6 +7,9 @@
 # the required status checks named in CONTRIBUTING.md, and the scripts under scripts/ together. A
 # script that runs on a human's instruction only is named on an '# On instruction:' line below,
 # and a workflow that publishes rather than checks, such as a release, on a '# Not a gate:' line.
+# The scripts of a host's adapter are not listed: the runner finds them in each subdirectory of
+# scripts/host/ by their names, and one there that runs on instruction says so in its header
+# (NUC-host-is-an-adapter §3, scripts/lib/host.sh). The runner names no host.
 #
 # Every check runs even after an earlier one fails, so a single run reports everything that is
 # wrong instead of the first thing. The exit code is what a pre-push decision is made on.
@@ -22,7 +25,7 @@
 # platform shows in every local run; CI runs each script as a step of its own and shows the
 # step's time. A check skipped in changed mode shows no time.
 #
-# With --changed, a self-test (scripts/test-*.sh) runs only where the branch changed what it
+# With --changed, a self-test (test-*.sh) runs only where the branch changed what it
 # tests: the self-test itself or a path its '# Inputs:' header line names, changed in the working
 # tree against the merge base with origin/main, else main, untracked files included. A path in
 # that line is a file, or with a trailing '/' a directory. A self-test without the line or naming
@@ -50,6 +53,8 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/git.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/host.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/host.sh"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -87,7 +92,7 @@ fi
 needs_run() {
   local script="$1" line path c
   local -a inputs
-  [[ "$script" == scripts/test-*.sh ]] || return 0
+  [[ "${script##*/}" == test-*.sh ]] || return 0
   line="$(grep -m1 '^# Inputs:' "$ROOT/$script")" || return 0
   read -r -a inputs <<< "${line#"# Inputs:"}"
   ((${#inputs[@]})) || return 0
@@ -172,7 +177,7 @@ run() {
   local label="$1" script="$2" i="${#labels[@]}"
   shift 2
   labels+=("$label")
-  kinds+=("$([[ "$script" == scripts/sensor-*.sh && " $* " != *" --require "* ]] && echo sensor || echo check)")
+  kinds+=("$([[ "${script##*/}" == sensor-*.sh && " $* " != *" --require "* ]] && echo sensor || echo check)")
   if ((changed_mode)) && ! needs_run "$script"; then
     echo "skipped — neither it nor its inputs changed against main; CI runs it" > "$out/$i"
     echo 0 > "$out/$i.rc"
@@ -228,10 +233,6 @@ run "Action references sensor self-test" scripts/test-sensor-action-refs.sh
 run "Action references sensor" scripts/sensor-action-refs.sh
 run "Review binding sensor self-test" scripts/test-sensor-review-binding.sh
 run "Review binding sensor" scripts/sensor-review-binding.sh
-# The repository settings sensor reads GitHub and runs on a human's instruction
-# (NUC-checks-are-bash §7); its self-test runs here.
-# On instruction: scripts/sensor-repo-settings.sh
-run "Repository settings sensor self-test" scripts/test-sensor-repo-settings.sh
 # The work measures sensor reads the pull requests on GitHub and runs on a human's instruction
 # (NUC-checks-are-bash §7); its self-test runs here.
 # On instruction: scripts/sensor-work-measures.sh
@@ -250,6 +251,13 @@ run "Hooks pin self-test" scripts/test-check-hooks.sh
 run "Hooks pin" scripts/check-hooks.sh
 run "Shell lint self-test" scripts/test-check-shell.sh
 run "Shell lint" scripts/check-shell.sh
+# The adapter of each host (NUC-host-is-an-adapter §3): every self-test, check, and sensor of a
+# subdirectory of scripts/host/, found by its name, but a sensor whose header says it runs on
+# instruction. Deleting a host's subdirectory deletes its checks.
+while IFS= read -r script; do
+  host="${script#scripts/host/}"
+  run "${host%%/*}: ${script##*/}" "$script"
+done < <(host_scripts "$ROOT")
 
 wait
 

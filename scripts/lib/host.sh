@@ -1,0 +1,34 @@
+# shellcheck shell=bash
+# The scripts of a host's adapter that the check runner finds by convention
+# (NUC-host-is-an-adapter §3). Sourced by scripts/check-all.sh, which runs them, and by
+# scripts/check-docs.sh, whose rule docs/check-lists counts them. Neither names a host.
+
+# host_on_instruction <file> — whether the header of a script, the comment lines it starts
+# with, holds a line '# On instruction: <why>': a script that runs only on a human's instruction
+# (NUC-checks-are-bash §7).
+host_on_instruction() {
+  local line
+  while IFS= read -r line; do
+    [[ "$line" == '#'* ]] || return 1
+    [[ "$line" == '# On instruction:'* ]] && return 0
+  done < "$1"
+  return 1
+}
+
+# host_scripts <root> — the scripts of every subdirectory of scripts/host/ under the root that
+# the check runner runs, one path relative to the root per line, in the order of the C locale:
+# each self-test test-*.sh, each check check-*.sh, and each sensor sensor-*.sh whose header does
+# not say it runs on instruction.
+host_scripts() {
+  local f name LC_ALL=C
+  for f in "$1"/scripts/host/*/*.sh; do
+    [[ -f "$f" ]] || continue
+    name="${f##*/}"
+    case "$name" in
+      test-*.sh | check-*.sh) ;;
+      sensor-*.sh) host_on_instruction "$f" && continue ;;
+      *) continue ;;
+    esac
+    echo "${f#"$1"/}"
+  done
+}
