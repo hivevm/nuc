@@ -297,9 +297,12 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
 7. Make the pull request ready. First rebuild the branch on `main` as one commit per topic:
    `git fetch origin`, then `git rebase -i --autosquash origin/main`, or a form without an editor
    that step 4 points at. A topic that changes ADRs carries them in a commit of ADRs only, before
-   its code. Each topic's message names the work it folds, such as the reviewed branches and the
-   tickets, as `ticket 03 of <spec>` or `tickets 01 and 02 of <spec>`: the revision count reads
-   that form ([NUC-design-is-revised §4](docs/adr/NUC-design-is-revised.md)).
+   its code. The template's correction of a `NUC-` ADR carries its lines of `scripts/budget.txt`
+   and `docs/adr/NUC.blobs` there; the line of `AGENTS.md` in `NUC.blobs` goes with the commit
+   that changes `AGENTS.md`, so that neither commit is red alone. Each topic's message names the
+   work it folds, such as the reviewed branches and the tickets, as `ticket 03 of <spec>` or
+   `tickets 01 and 02 of <spec>`: the revision count reads that form
+   ([NUC-design-is-revised §4](docs/adr/NUC-design-is-revised.md)).
    [`scripts/ready-for-main.sh`](scripts/ready-for-main.sh) then refuses a fixup the rework left,
    and rebases the branch onto the remote's `main` where it lacks it. The rebuild is a rework, so
    the review of step 5 follows. Only a rebuild that is a fold takes its fold line instead: it
