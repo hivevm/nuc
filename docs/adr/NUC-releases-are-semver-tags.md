@@ -39,7 +39,8 @@ release it carries in its README.
    - a minor adds a check, an ADR, a skill, a catalogue entry, or a document;
    - a patch changes wording, or fixes a script without changing what it decides.
 
-   Before `v1.0.0` a minor may break, per SemVer item 4.
+   Before `v1.0.0` a minor may break, per SemVer item 4. The maintainer may pick another part.
+   Then the notes must name the part this clause gives and the steps a derived project takes.
 4. **Release line.** The `Template release` line of the README names the release the
    repository carries, or `unreleased` before the first.
 5. **Moving the line.** A derived project moves the line only when it takes up a release.

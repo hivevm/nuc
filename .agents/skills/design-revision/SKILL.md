@@ -90,7 +90,7 @@ in prose to match. Read in full, because the revision weighs their forces agains
 One the system still bears out, its forces untouched, stands on those three parts. Decisions
 that have grown into one, each ADR true on its own and the set said in one sentence, are a
 candidate for one superseding ADR that consolidates them
-([mechanics](../../../docs/adr/README.md#mechanics)).
+([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
 
 Then the criteria of [`docs/SPECIFICATION.md`](../../../docs/SPECIFICATION.md) the feature spec
 named as served; without a spec, the criteria a `Verifies:` marker cites from the directories
@@ -225,19 +225,6 @@ List the backlog entries that touch the modules in scope as candidates for the h
 ([NUC-design-is-revised §3](../../../docs/adr/NUC-design-is-revised.md)). They come from
 `scripts/check-all.sh --verbose` or the host's issues. A ticket made from one deletes the entry in
 the same commit.
-
-The hand-off proposes to the human the deletion of each stale entry
-([NUC-design-is-revised §6](../../../docs/adr/NUC-design-is-revised.md)). An entry is stale when
-both hold:
-
-- it was added before two dates of the `Last design revision` line. The date it was added is
-  `git log --diff-filter=A --format=%as -- docs/backlog/<entry>`, or the date the host shows for
-  an issue. The dates of the line are
-  `git log -L '/Last design revision/,+1:docs/ARCHITECTURE.md'`.
-- no ticket was made from it.
-
-A date with an ordinal counts on its own. While the line has read fewer than two dates, no entry
-is stale.
 
 Where the revision took the count, move the `Last design revision` line of
 [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md) to today's date. Where it reads today's

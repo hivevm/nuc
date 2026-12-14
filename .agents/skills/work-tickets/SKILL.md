@@ -10,7 +10,9 @@ The rules stand in three places:
 - [`AGENTS.md` §4](../../../AGENTS.md#4-working-style) and
   [§5](../../../AGENTS.md#5-quality-bar--definition-of-done);
 - [NUC-large-work-is-planned §4](../../../docs/adr/NUC-large-work-is-planned.md), which decides
-  the frontier and the claim;
+  the frontier and the claim, and
+  [NUC-large-work-is-planned §10](../../../docs/adr/NUC-large-work-is-planned.md), which decides
+  what may run unattended;
 - the project's harness ADR, the one the [harness entry](../propose-adr/concepts/harness.md) of
   the catalogue produced. It decides who works, in parallel or not, how many at once, and what
   never runs unattended.

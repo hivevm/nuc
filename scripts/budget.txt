@@ -5,27 +5,27 @@
 # in its hand-off, for the human to accept; a change that cuts lowers the line with it. The file
 # belongs to the template, and a take-up replaces it.
 
-2050 .agents/skills/design-revision/
-1742 .agents/skills/normalize/
+1955 .agents/skills/design-revision/
+1737 .agents/skills/normalize/
 1406 .agents/skills/plan-feature/
-8061 .agents/skills/propose-adr/
+8063 .agents/skills/propose-adr/
 1701 .agents/skills/review/
 1008 .agents/skills/setup-project/
-1289 .agents/skills/work-tickets/
+1298 .agents/skills/work-tickets/
 2276 AGENTS.md
 536 docs/adr/NUC-adrs-are-named-by-category.md
 329 docs/adr/NUC-base-is-fixed.md
-907 docs/adr/NUC-checks-are-bash.md
+814 docs/adr/NUC-checks-are-bash.md
 350 docs/adr/NUC-container-hides-host-daemon.md
-874 docs/adr/NUC-decisions-are-proposed-then-accepted.md
+1051 docs/adr/NUC-decisions-are-proposed-then-accepted.md
 364 docs/adr/NUC-decisions-cite-tests.md
-688 docs/adr/NUC-design-is-revised.md
-930 docs/adr/NUC-documents-are-fixed.md
+527 docs/adr/NUC-design-is-revised.md
+828 docs/adr/NUC-documents-are-fixed.md
 549 docs/adr/NUC-hooks-run-nuc.md
 372 docs/adr/NUC-host-is-an-adapter.md
-702 docs/adr/NUC-large-work-is-planned.md
-692 docs/adr/NUC-main-only-via-pr.md
-495 docs/adr/NUC-procedures-are-skills.md
-536 docs/adr/NUC-releases-are-semver-tags.md
+829 docs/adr/NUC-large-work-is-planned.md
+813 docs/adr/NUC-main-only-via-pr.md
+371 docs/adr/NUC-procedures-are-skills.md
+559 docs/adr/NUC-releases-are-semver-tags.md
 278 docs/adr/NUC-rule-text-is-budgeted.md
 639 docs/adr/NUC-template-learns-from-projects.md

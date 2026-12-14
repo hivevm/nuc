@@ -59,8 +59,9 @@ spec: chart it with the human in the conversation until the questions run out.
    catalogue of `propose-adr` has an entry for and no ADR in force decides, `propose-adr` runs
    before it.
 4. Set each ticket's *Mode*: "unattended" only under the conditions of
-   [`AGENTS.md` §4](../../../AGENTS.md#4-working-style), each answered on the ticket; the stop
-   is concrete, the attempts, time, or criterion past which the session hands off. Otherwise
+   [NUC-large-work-is-planned §10](../../../docs/adr/NUC-large-work-is-planned.md), each answered
+   on the ticket; the stop is concrete, the attempts, time, or criterion past which the session
+   hands off. Otherwise
    "with the human", and why.
 5. Commit the plan on a branch and hand it to the human; it is on `main` once merged. Its
    tickets are claimable only from then on

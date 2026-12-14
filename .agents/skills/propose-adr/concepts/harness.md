@@ -6,8 +6,9 @@ works inside it. Its **guides** steer an agent before it acts: the rule file, th
 golden path. Its **sensors** check what the agent did: the computational ones, tests and checks
 that are deterministic and cheap enough to run on every change, and the inferential one, the
 review in a fresh context. The harness ADR is the one
-[`AGENTS.md` §4](../../../../AGENTS.md#4-working-style) names for the parts kept with the human
-and the cap on open agent work. It carries the header field `Role: harness`
+[NUC-large-work-is-planned §10](../../../../docs/adr/NUC-large-work-is-planned.md) names for the
+parts kept with the human and the cap on open agent work.
+It carries the header field `Role: harness`
 ([NUC-base-is-fixed §3](../../../../docs/adr/NUC-base-is-fixed.md)).
 
 ## Signals

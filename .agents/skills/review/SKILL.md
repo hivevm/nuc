@@ -40,7 +40,7 @@ The reviewer runs in a context that did not write the change and is handed only:
 - for a normalization, its map and its clause table, and the record at the base commit
   ([NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
-A light review ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)) is
+A light review ([NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md)) is
 handed the diff, the task, the doubts, and that output, and nothing else. It judges two things
 and reads nothing beyond them:
 

@@ -37,9 +37,6 @@ hooks and CI run them alike, but for the scripts of clause 7.
 5. **Three lists.** `scripts/check-all.sh`, the host's CI, and the required checks of
    `CONTRIBUTING.md` must agree. The CI runs the checks through the runner, in the one job of
    [NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md), and the required checks name that job.
-   A job with a matrix is listed by the check runs it reports. A workflow that publishes rather
-   than checks is no gate, and `scripts/check-all.sh` names it so. Its jobs may run their
-   own commands, and the scripts it runs count.
 6. **Local gate.** The git hooks run the checks before a commit, a merge, and a push. Their other
    refusals are [NUC-main-only-via-pr §6](NUC-main-only-via-pr.md). With `--changed`,
    `scripts/check-all.sh` runs a self-test only where its `# Inputs:` line names a changed path. CI
@@ -126,7 +123,8 @@ The catalogue has no entry for the binary, and choosing it needs an ADR that nar
 
 - The rule `docs/check-lists` of `scripts/check-docs.sh` holds the scripts the runner runs and
   those run on instruction (clause 7). The rule `github/check-lists` of the check in
-  `scripts/host/github/` holds the three lists (clause 5).
+  `scripts/host/github/` holds the three lists (clause 5), and its table
+  `scripts/host/github/fixtures/check-github.txt` the cases of a workflow.
 - `scripts/check-shell.sh` lints every script, and `scripts/check-all.sh` refuses a bash below 4.4
   by name (clause 1). The rule `shell/bash-floor` of `scripts/check-shell.sh` holds each script
   that sources the floor to stop below it with its name.
@@ -136,13 +134,8 @@ The catalogue has no entry for the binary, and choosing it needs an ADR that nar
 - `scripts/check-traceability.sh` fails on a sensor, the adapter's included, without its
   self-test, or a self-test that does not cite this ADR (clause 4). It names this ADR's
   identifier, which no normalization moves.
-- The rule `shell/root` of `scripts/check-shell.sh` holds every script `scripts/*.sh` or
-  `scripts/host/<host>/*.sh` to clause 9, but the self-tests and `scripts/check-all.sh`. Each
-  must call `enter_root`, and exit 2 on `--verbose` and on a root that is no directory. An option
-  whose code reads a value after it must stand in its usage string as `--<name> <value>`, since
-  `enter_root` reads that string.
-- The rule `shell/mode` of `scripts/check-shell.sh` holds each such script to mode 100755 in the
-  index (clause 9).
+- The rules `shell/root` and `shell/mode` of `scripts/check-shell.sh` hold clause 9. Its table
+  `scripts/fixtures/check-shell.txt` holds the cases.
 
 The self-tests of these checks cite this ADR.
 

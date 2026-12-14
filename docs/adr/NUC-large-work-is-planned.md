@@ -72,6 +72,17 @@ findings outside the plan in a backlog.
      harness ADR's grant, as [NUC-main-only-via-pr §2](NUC-main-only-via-pr.md) allows.
    - The host's list of open, unblocked, unassigned ticket issues is the frontier, in place of
      the frontier sensor.
+10. **Unattended.** A ticket may run unattended only when it answers for all of the following:
+    - a test decides its criteria;
+    - its scope is isolated, and a wrong result costs one revert;
+    - it touches nothing the harness ADR keeps with the human, and it fits under that ADR's cap
+      on open agent work;
+    - it says how a wrong result is noticed and undone, and what proves it right;
+    - it names the stop past which the session hands off instead of trying on.
+
+    The harness ADR is the project's ADR in the role `harness`
+    ([NUC-base-is-fixed §3](NUC-base-is-fixed.md)). It decides who decides, which agents work, and
+    how much agent work may be open at once.
 
 **Out of scope:**
 
@@ -184,4 +195,5 @@ parallel branches never conflict; the file form of the backlog borrows it.
 - an effort needed a plan (clause 1);
 - the landing branch deleted the ticket file (clause 5);
 - a finding went to the backlog (clause 6);
-- with a plan in issues, the issues carry the sections and the claims (clause 9).
+- with a plan in issues, the issues carry the sections and the claims (clause 9);
+- an unattended ticket answers for each item (clause 10).
