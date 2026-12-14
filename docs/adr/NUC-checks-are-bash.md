@@ -33,31 +33,35 @@ hooks and CI run them alike, but for the scripts of clause 7.
 4. **Sensors.** A sensor is a script `scripts/sensor-<name>.sh` whose header says what it counts.
    It must not fail on what it counts until a decision turns it into a check. Its self-test
    `scripts/test-sensor-<name>.sh` must cite this ADR.
-5. **Three lists.** `scripts/check-all.sh`, the `checks.yml` workflow, and the required checks of
-   `CONTRIBUTING.md` must list the same checks. A job with a matrix is listed by the check runs it
-   reports. A workflow that publishes rather than checks is no gate, and `scripts/check-all.sh`
-   names it so. Its jobs may run their own commands, and the scripts it runs count.
+5. **Three lists.** `scripts/check-all.sh`, the host's CI, and the required checks of
+   `CONTRIBUTING.md` must agree. The CI runs the checks through the runner, in the one job of
+   [NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md), and the required checks name that job.
+   A job with a matrix is listed by the check runs it reports. A workflow that publishes rather
+   than checks is no gate, and `scripts/check-all.sh` names it so. Its jobs may run their
+   own commands, and the scripts it runs count.
 6. **Local gate.** The git hooks run the checks before a commit, a merge, and a push. Their other
    refusals are [NUC-main-only-via-pr §6](NUC-main-only-via-pr.md). With `--changed`,
    `scripts/check-all.sh` runs a self-test only where its `# Inputs:` line names a changed path. CI
    must run every self-test.
 7. **On instruction.** Three kinds of script run only on a human's instruction, never in
-   `scripts/check-all.sh` or `checks.yml`:
-   - a sensor that reads what only the GitHub repository holds, which may need the GitHub CLI,
-     signed in as [NUC-main-only-via-pr §3](NUC-main-only-via-pr.md) says;
+   `scripts/check-all.sh` or CI:
+   - a sensor that reads what only the host holds, which may need the host's CLI, signed in as
+     [NUC-main-only-via-pr §3](NUC-main-only-via-pr.md) says;
    - a sensor whose one run costs a full run of the checks or more;
    - a script that changes the repository instead of reporting on it, such as one that merges,
      commits, moves a branch, or deletes one.
 
-   `scripts/check-all.sh` names each on an `# On instruction:` line. The self-test of each runs
-   without the CLI, on fixture responses where it reads GitHub, and stays in the three lists.
+   `scripts/check-all.sh` names each on an `# On instruction:` line; in a host directory, the
+   script's header says so. The self-test of each runs without the CLI, on fixture responses
+   where it reads the host, and stays in the three lists.
 8. **Binary.** A project may run a binary in place of the scripts only through an ADR that narrows
    clause 1 ([NUC-base-is-fixed §1](NUC-base-is-fixed.md)). The binary must pass
    the fixture tables under `scripts/fixtures/`.
-9. **The root of a script.** Every script `scripts/*.sh` of a repository, the template's and
-   a project's own, reads the repository it lives in, or another one only as `--root <dir>`.
-   It must take the root through `enter_root` of `scripts/lib/root.sh`. It must refuse with
-   exit 2 an argument it does not read, through `rest_args` of the same file. The self-tests
+9. **The root of a script.** Every script `scripts/*.sh` or `scripts/host/<host>/*.sh` of a
+   repository, the template's and a project's own, reads the repository it lives in, or
+   another one only as `--root <dir>`. It must take the root through `enter_root` of
+   `scripts/lib/root.sh`. It must refuse with exit 2 an argument it does not read, through
+   `rest_args` of the same file. The self-tests
    `scripts/test-*.sh` and `scripts/check-all.sh` are exempt: they run on the repository they
    live in.
    Every tracked script `scripts/*.sh` and `.agents/skills/<name>/*.sh` must be tracked with mode
@@ -118,8 +122,9 @@ The catalogue has no entry for the binary, and choosing it needs an ADR that nar
 
 ## Enforcement
 
-- The rule `docs/check-lists` of `scripts/check-docs.sh` holds the three lists and the scripts run
-  on instruction (clauses 5 and 7).
+- The rule `docs/check-lists` of `scripts/check-docs.sh` holds the scripts the runner runs and
+  those run on instruction (clause 7). The rule `github/check-lists` of the check in
+  `scripts/host/github/` holds the three lists (clause 5).
 - `scripts/check-shell.sh` lints every script, and `scripts/check-all.sh` refuses a bash below 4.4
   by name (clause 1). The rule `shell/bash-floor` of `scripts/check-shell.sh` holds each script
   that sources the floor to stop below it with its name.

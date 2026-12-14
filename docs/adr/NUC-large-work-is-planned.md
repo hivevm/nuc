@@ -172,7 +172,7 @@ parallel branches never conflict; the file form of the backlog borrows it.
 
 ## Enforcement
 
-- `scripts/sensor-plan-frontier.sh`, in the job `sensors`, lists the open tickets as claimed,
+- `scripts/sensor-plan-frontier.sh` lists the open tickets as claimed,
   blocked, or on the frontier, with their *Mode* (clauses 3 and 4). It fails on a ticket without
   a *Blocked by* or a *Mode* section. Its self-test cites this ADR. The self-test claims a
   ticket in one repository and across two clones, and the second claim must lose.

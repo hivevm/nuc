@@ -108,9 +108,8 @@ The catalogue has no entry for the second choice, and it needs no ADR.
 
 ## Enforcement
 
-`scripts/check-traceability.sh` holds these clauses. `scripts/check-all.sh` runs it, and so does
-its own job in [`checks.yml`](../../.github/workflows/checks.yml). Its self-test
-`scripts/test-check-traceability.sh` cites this ADR.
+`scripts/check-traceability.sh` holds these clauses. `scripts/check-all.sh` runs it, locally and in
+CI. Its self-test `scripts/test-check-traceability.sh` cites this ADR.
 
 **Not mechanically decidable:** the review holds three judgements:
 

@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-11-08
 - **Deciders:** NUC maintainer
-- **Applies to:** the git hooks under `.githooks/`, the git settings the Dev Container sets for them, every commit, merge, and push, the integration steps on `feat/` branches, the repository settings of the remote, the sections *Git hooks*, *Integration branches*, and *Repository settings* of `CONTRIBUTING.md`, `scripts/ready-for-main.sh`, `scripts/drop-merged-branch.sh`, `scripts/sensor-repo-settings.sh`, and `scripts/sensor-review-binding.sh`
+- **Applies to:** the git hooks under `.githooks/`, the git settings the Dev Container sets for them, every commit, merge, and push, the integration steps on `feat/` branches, the repository settings of the remote, the sections *Git hooks*, *Integration branches*, and *Repository settings* of `CONTRIBUTING.md`, `scripts/ready-for-main.sh`, `scripts/drop-merged-branch.sh`, `scripts/host/github/sensor-repo-settings.sh`, and `scripts/sensor-review-binding.sh`
 
 ## Context
 
@@ -42,12 +42,14 @@ through merged pull requests.
 1. **Branches.** An agent may commit on a branch without an instruction. Nobody may commit on
    `main`.
 2. **Instruction.** A human decides what leaves the machine.
-   - An agent must wait for a human's instruction before a push, a `gh` command, or anything that
-     rewrites or discards history, such as `reset`, `rebase`, `merge`, `restore`, or `clean`.
+   - An agent must wait for a human's instruction before a push, a command of the host's CLI, as
+     `gh`, or anything that rewrites or discards history. Among the latter are `reset`, `rebase`,
+     `merge`, `restore`, and `clean`.
    - An instruction covers the action it names and no next one.
    - A standing instruction may cover only the claim of a ticket, where the harness ADR grants it.
      The claim is the push that creates its branch across clones, or the assignment of its issue.
-3. **Credentials.** A human authenticates `gh` through its web flow and enters its one-time code.
+3. **Credentials.** A human authenticates the host's CLI, such as `gh`, through its sign-in flow
+   and enters its one-time code.
    An agent must not request, store, or hard-code a personal access token.
 4. **`main`.** A change must reach `main` through a pull request that merges as a merge commit.
    The local `main` must only move to a commit that the remote's `main` has. Nobody may rewrite
@@ -156,8 +158,8 @@ Five self-tests cite this ADR:
 - `scripts/test-ready-for-main.sh` and `scripts/test-drop-merged-branch.sh`: no fixup reaches
   `main`, and the local `main` only takes up the remote's (clause 4). The readiness script also
   refuses a branch that carries a merge (clause 5);
-- `scripts/test-sensor-repo-settings.sh`: the sensor reports each repository setting that differs
-  (clause 7);
+- `scripts/host/github/test-sensor-repo-settings.sh`: the sensor reports each repository setting
+  that differs (clause 7);
 - `scripts/test-check-fixups.sh`: a pull request into `main` carries no fixup commit (clause 4).
 
 The ruleset on `main` holds clause 4 on the remote. `scripts/sensor-review-binding.sh` reads the
