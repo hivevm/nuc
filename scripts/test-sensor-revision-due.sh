@@ -261,6 +261,29 @@ merge "$d" 2026-02-04 revise "Merge pull request #2 from o/docs/revise"
 change "$d" 2026-02-05 "other" src/c.py
 expect 0 "every commit the closing merge brings in is the spec's" "$d" "1 of 20 changes outside docs/"
 
+# A pull request that gathers the closure of s1 and a ticket of the open s2: the closing merge
+# gives s1 none of the ticket's commits, which s2 takes once it closes (NUC-design-is-revised §4).
+d="$(planned gathered)"
+change "$d" 2026-02-01 "plan s2" docs/plan/s2/spec.md docs/plan/s2/01-x.md docs/plan/s2/02-y.md
+git -C "${d:?}" switch -q -c ticket/s2/01-x
+change "$d" 2026-02-02 "close" -docs/plan/s1/spec.md
+change "$d" 2026-02-03 "work" src/a.py -docs/plan/s2/01-x.md
+change "$d" 2026-02-04 "more, ticket 02 of s2" src/b.py
+merge "$d" 2026-02-05 ticket/s2/01-x "Merge pull request #4 from o/ticket/s2/01-x"
+expect 0 "a closing merge gives its spec no commit of another spec's ticket" "$d" "2 of 20 changes outside docs/"
+change "$d" 2026-02-06 "close s2" -docs/plan/s2/spec.md
+expect 0 "the other spec takes its commits once it closes" "$d" "0 of 20 changes outside docs/"
+expect 0 "the commits are named for the spec that took them" "$d" "2 changes of the closed spec s2 are left out"
+
+d="$(planned gathered-named)"
+change "$d" 2026-02-01 "plan s2" docs/plan/s2/spec.md
+git -C "${d:?}" switch -q -c revise
+change "$d" 2026-02-02 "close" -docs/plan/s1/spec.md
+change "$d" 2026-02-03 "ticket 01 of s2" src/a.py
+change "$d" 2026-02-04 "survey" src/b.py
+merge "$d" 2026-02-05 revise "Merge pull request #5 from o/docs/revise"
+expect 0 "a closing merge gives its spec no commit whose message names another spec" "$d" "1 of 20 changes outside docs/"
+
 d="$(planned feat-merge)"
 git -C "${d:?}" switch -q -c feat/x
 change "$d" 2026-02-02 "topic one, ticket 01 of s1" src/a.py -docs/plan/s1/01-a.md
