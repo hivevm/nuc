@@ -14,5 +14,3 @@ scripts/check-docs.sh host-adapter/05 scripts/* | .githooks/* | .github/* | .age
 scripts/sensor-action-refs.sh host-adapter/05 WORKFLOWS=".github/workflows"
 scripts/sensor-action-refs.sh host-adapter/05 && ! grep -qE '^[[:space:]]*-?[[:space:]]*package-ecosystem:[[:space:]]*.?github-actions' "$ROOT/.github/dependabot.yml" 2>/dev/null; then
 scripts/sensor-action-refs.sh host-adapter/05 excluded+=(".github/dependabot.yml: no 'github-actions' entry — a major tag without Dependabot never learns of the next major")
-scripts/sensor-release-notes.sh host-adapter/03 GH="${GH:-gh}"
-scripts/sensor-work-measures.sh host-adapter/03 GH="${GH:-gh}"

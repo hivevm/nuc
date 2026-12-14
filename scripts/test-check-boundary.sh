@@ -6,10 +6,11 @@
 # exit code and the key and data of the line it expects. The cases stand in the table
 # scripts/fixtures/check-boundary.txt, which says its format and what each case decides, so that a
 # port of the check is held to them. The table is read twice, the second time against a copy of the
-# check that rewords its messages.
+# check that rewords its messages. A last case reads the template's own table: it exempts no
+# line of the core sensors that read git only, nor of the readiness script.
 #
 # Verifies: NUC-host-is-an-adapter
-# Inputs: scripts/check-boundary.sh scripts/lib/ scripts/fixtures/check-boundary.txt
+# Inputs: scripts/check-boundary.sh scripts/lib/ scripts/fixtures/check-boundary.txt scripts/boundary.txt
 #
 # Usage:
 #     scripts/test-check-boundary.sh
@@ -76,6 +77,15 @@ check "a copy of the check rewords each message with a key" \
   test "$keyed" -gt 0 -a "$keyed" -eq "$(grep -c ' reworded .*\[boundary/' "$copy/check-boundary.sh")"
 CHECK="$copy/check-boundary.sh"
 table_cases reworded
+
+# --- the template's table ------------------------------------------------------------------------
+
+# The core sensors read git only, and the readiness script names the host's step in neutral words:
+# the template's table exempts none of them (ticket 03 of host-adapter).
+for f in scripts/sensor-release-notes.sh scripts/sensor-work-measures.sh scripts/ready-for-main.sh; do
+  check "the template's table exempts no line of $f" \
+    test -z "$(grep "^$f " "$ROOT/scripts/boundary.txt")"
+done
 
 # --- summary -------------------------------------------------------------------------------------
 

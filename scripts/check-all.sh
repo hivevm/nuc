@@ -235,14 +235,10 @@ run "Action references sensor self-test" scripts/test-sensor-action-refs.sh
 run "Action references sensor" scripts/sensor-action-refs.sh
 run "Review binding sensor self-test" scripts/test-sensor-review-binding.sh
 run "Review binding sensor" scripts/sensor-review-binding.sh
-# The work measures sensor reads the pull requests on GitHub and runs on a human's instruction
-# (NUC-checks-are-bash §7); its self-test runs here.
-# On instruction: scripts/sensor-work-measures.sh
 run "Work measures sensor self-test" scripts/test-sensor-work-measures.sh
-# The release notes sensor reads the pull requests on GitHub and runs on a human's instruction
-# (NUC-checks-are-bash §7); its self-test runs here.
-# On instruction: scripts/sensor-release-notes.sh
+run "Work measures sensor" scripts/sensor-work-measures.sh
 run "Release notes sensor self-test" scripts/test-sensor-release-notes.sh
+run "Release notes sensor" scripts/sensor-release-notes.sh
 # The red commits sensor runs the checks of every commit it reads and runs on a human's
 # instruction for its cost (NUC-checks-are-bash §7); its self-test runs here.
 # On instruction: scripts/sensor-red-commits.sh

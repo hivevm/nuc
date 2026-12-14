@@ -138,8 +138,8 @@ Read what the work in scope cost. Four sources hold it:
   [`handoff.md`](../review/handoff.md): the seconds of the checks and the rounds of review. A
   `feat/` branch's line gathers its tickets';
 - [`scripts/sensor-work-measures.sh`](../../../scripts/sensor-work-measures.sh): the hours from
-  each branch's first commit to its merge, and the rounds of review. It reads GitHub, so it runs
-  on the human's instruction ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md));
+  each branch's first commit to its merge, and the rounds of review; `--verbose` of the runner
+  prints each;
 - [`scripts/sensor-red-commits.sh`](../../../scripts/sensor-red-commits.sh): the commits that were
   red alone. It runs the checks once per commit, so it runs when the human asks;
 - the times [`scripts/check-all.sh`](../../../scripts/check-all.sh) prints: each check's, the

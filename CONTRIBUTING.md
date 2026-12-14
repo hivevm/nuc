@@ -57,8 +57,8 @@ docs/adr/             # Architecture Decision Records (+ template): the template
 docs/plan/            # open work: feature specs and their tickets, deleted as they land
 scripts/check-all.sh  # runs the checks, sensors, and self-tests, as the hooks and CI do
 scripts/check-*.sh    # checks: each fails on what breaks a rule
-scripts/sensor-*.sh   # sensors: report for the reviewer; sensor-work-measures.sh,
-                      # sensor-release-notes.sh, and sensor-red-commits.sh run by hand
+scripts/sensor-*.sh   # sensors: report for the reviewer; sensor-red-commits.sh
+                      # runs by hand
 scripts/test-*.sh     # self-tests of the checks, the sensors, the hooks, the setup, and the scripts
                       # run by hand
 scripts/lib/          # what the scripts share: the bash floor (bash.sh), the ADR header (adr.sh),
@@ -296,9 +296,10 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    joins commits or rewords their messages, and keeps the base and the tree
    ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)). A rebuild that reorders
    commits or splits them, such as into a commit of ADRs, needs the review of step 5. Then
-   run the push the script names, and `gh pr ready`. What `main` gains later is taken up by the
-   script again, and the review of step 5 follows it again: a new base is no fold. Never take
-   `main` up by GitHub's "Update branch", which writes a merge into the branch.
+   run the push the script names, and mark the pull request ready for review: on GitHub,
+   `gh pr ready`. What `main` gains later is taken up by the script again, and the review of step
+   5 follows it again: a new base is no fold. Never take `main` up by GitHub's "Update branch",
+   which writes a merge into the branch.
 8. Once the pull request into `main` has merged as a merge commit, take it up and drop the branch:
    on it, [`scripts/drop-merged-branch.sh`](scripts/drop-merged-branch.sh) refuses a branch
    `origin/main` lacks, takes up the remote's `main`, and deletes the local branch; then the
@@ -316,9 +317,9 @@ Doubts, in the field "A derived project acts on".
    [NUC-releases-are-semver-tags §3](docs/adr/NUC-releases-are-semver-tags.md).
 2. Once it has merged, run
    [`scripts/sensor-release-notes.sh`](scripts/sensor-release-notes.sh) on `main`, after
-   `git fetch --tags origin`. It lists that field for each pull request merged into `main` since
-   the last tag `v*`, from its hand-off commit, else from its description, or from its merge
-   message where `gh` cannot read the description. `--since <tag>` names another tag.
+   `git fetch --tags origin`. It lists that field for each merge into `main` since the last tag
+   `v*`, from the hand-off commit of its branch, else from its merge message, and says which.
+   `--since <tag>` names another tag.
 3. Write the notes from what changed and from that list. Where the release merges, splits, or
    removes a `NUC-` ADR, the notes carry the map from each old identifier and clause to its new
    home ([NUC-releases-are-semver-tags §7](docs/adr/NUC-releases-are-semver-tags.md)). Where the
@@ -328,9 +329,9 @@ Doubts, in the field "A derived project acts on".
    `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
 5. Build the GitHub release from that tag, with the same notes.
 
-The sensor reads GitHub through `gh` and runs on a human's instruction
-([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)). A derived project that ships
-releases of its own may run the sensor for their notes.
+The sensor reads git only. It reads the commits of every merge since the tag, so it runs on a
+human's instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)). A derived
+project that ships releases of its own may run the sensor for their notes.
 
 ## Repository settings
 
