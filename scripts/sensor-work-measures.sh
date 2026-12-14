@@ -8,9 +8,13 @@
 # for the claim. The rounds come from the Measures line of the branch's hand-off commit, as
 # find_handoff of scripts/lib/git.sh finds it (AGENTS.md, section 5): its 'review rounds <n>', one
 # figure the line's end or a '|' follows, which for a branch that gathers others is their sum.
-# Without one, the rounds are unknown. More than one round means a review ran again after the
-# fixes of its findings. A merge whose subject is GitHub's, 'Merge pull request #<n> from
-# <owner>/<branch>', is named by its number and branch; any other merge by its subject. The
+# Without one, the rounds are unknown. Its 'repeats <n>', where the line has it, says how many of
+# them read again what an earlier round read, after its fixes: the first round of a ticket is no
+# repeat, nor is the one round of a whole branch after its tickets (the review skill, section 5).
+# Each is a field of the line, between '|', that holds its name and one figure and nothing else. A
+# repeats field that holds more, stands twice, or names as many repeats as rounds or more reads
+# as unknown. A merge whose subject is GitHub's, 'Merge pull request #<n> from <owner>/<branch>',
+# is named by its number and branch; any other merge by its subject. The
 # merges read are those of scripts/sensor-release-notes.sh, its twin.
 #
 # The commits of a branch that were red alone are named by scripts/sensor-red-commits.sh.
@@ -62,10 +66,23 @@ for entry in "${merges[@]:0:read_n}"; do
   # Measures line.
   body="" c="$(cd "$ROOT" && find_handoff "$merge^1" "$merge^2")" c="${c%% *}"
   [[ "$c" == - ]] || body="$(git -C "$ROOT" log -1 --format=%B "$c")"
-  # One figure alone, the line's end or a '|' after it: a line that lists several is no figure.
-  rounds="$(grep -m1 '^- Measures:' <<< "$body" | grep -oE 'review rounds [0-9]+[[:space:]]*(\||$)' \
-    | grep -oE '[0-9]+')"
-  if [[ -n "$rounds" ]] && ((rounds > 0)); then reviews="$rounds round$( ((rounds == 1)) || echo s) of review"
+  # The fields of the line, between '|'. A field is its name and one figure alone: a field that
+  # lists several figures, or carries text after its figure, is no figure.
+  rounds="" repeats="" repeat_fields=0
+  IFS='|' read -r -a fields <<< "$(grep -m1 '^- Measures:' <<< "$body" | sed 's/^- Measures://')"
+  for field in "${fields[@]}"; do
+    read -r field <<< "$field"
+    if [[ "$field" =~ ^review\ rounds\ ([0-9]+)$ ]]; then rounds="${BASH_REMATCH[1]}"
+    elif [[ "$field" == repeats* ]]; then
+      repeat_fields=$((repeat_fields + 1))
+      [[ "$field" =~ ^repeats\ ([0-9]+)$ ]] && repeats="${BASH_REMATCH[1]}"
+    fi
+  done
+  if [[ -n "$rounds" ]] && ((rounds > 0)); then
+    reviews="$rounds round$( ((rounds == 1)) || echo s) of review"
+    if ((repeat_fields == 1)) && [[ -n "$repeats" ]] && ((repeats < rounds)); then
+      reviews+=", $repeats of them repeats"
+    elif ((repeat_fields > 0)); then reviews+=", repeats unknown"; fi
   else reviews="rounds of review unknown"; fi
   echo "  - $(merge_name "${entry#* }"): $hours h from its first commit to its merge, $reviews"
 done

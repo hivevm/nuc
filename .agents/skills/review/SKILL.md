@@ -22,6 +22,7 @@ The reviewer runs in a context that did not write the change and is handed only:
   [`handoff.md`](handoff.md): what the implementer
   disagreed with, what it was unsure of, what it could not confirm, and what a derived project
   acts on;
+- the *Tests* line of that draft: how each new test was seen to fail, or that it is a pin;
 - [`docs/CONVENTIONS.md`](../../../docs/CONVENTIONS.md);
 - the golden path named in [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md);
 - the ADRs in force whose *Applies to* the diff touches: those that name a path of the diff, as
@@ -40,7 +41,7 @@ The reviewer runs in a context that did not write the change and is handed only:
 - for a normalization, its map and its clause table, and the record at the base commit
   ([NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
-A light review ([`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done)) is
+A light review ([NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md)) is
 handed the diff, the task, the doubts, and that output, and nothing else. It judges two things
 and reads nothing beyond them:
 
@@ -107,6 +108,8 @@ the suite and is the first finding.
 The reviewer hands back findings, concrete and ranked, with file and line:
 
 - each finding that must be fixed before the hand-off, with its scenario;
+- for a finding that is one case of several, the class: what the cases share, and where the
+  reviewer did not look for more;
 - each lesser finding, in a line;
 - what the reviewer itself could not verify.
 
@@ -120,6 +123,7 @@ It gives no account of what is in order, and it applies no fixes. For example:
 **Does it meet the bar?**
 2. Must fix — `scripts/foo.sh:57`: the `--force` flag nothing asked for; delete it.
    Scenario: a caller passes `--force` and skips the check.
+   Class: an option that skips a check. Looked at `foo.sh` only, not at the other scripts.
 3. Lesser — `scripts/test-foo.sh:12`: the expected value is copied from the output, not the
    criterion.
 
@@ -130,6 +134,13 @@ It gives no account of what is in order, and it applies no fixes. For example:
 
 This step is the implementer's. The implementer fixes each finding that must be fixed before the
 hand-off. It fixes a lesser one or names it in the hand-off's *Doubts*.
+
+For a finding that names a class, the implementer searches for every case of it before the next
+round, in the change and in the code the change guards or calls. The fix says where it looked.
+Where the cases cannot be listed to an end, such as every place a tool reads a setting from, the
+implementer first weighs a design that closes the set instead of listing it. It proposes that
+design to the human where it changes a decision
+([NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
 How a fix is committed depends on the branch:
 
@@ -168,4 +179,7 @@ The hand-off records in its *Review* section who reviewed, the findings on both 
 was fixed. The `--cleanup=whitespace` keeps its `## ` headings, which git would strip as comments
 where an editor opens.
 
-The `Measures:` line of the hand-off counts this review among its review rounds.
+The `Measures:` line of the hand-off counts this review among its review rounds. Its repeats are
+the rounds that read again what an earlier round read, after its fixes. The first round of a
+ticket is no repeat, nor is the one round of a whole branch after its tickets. A light review
+counts as a round.

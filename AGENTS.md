@@ -3,11 +3,10 @@
 > **The single rule file of this project**
 > ([NUC-documents-are-fixed §3](docs/adr/NUC-documents-are-fixed.md)).
 > It states each working rule or links the `NUC-` clause that carries it. Where another document
-> repeats a rule, the wording here governs. The file belongs to the template, and a derived
-> project must not edit it. A project extends or narrows a `NUC-` clause only by an ADR of its own
-> ([NUC-base-is-fixed §1](docs/adr/NUC-base-is-fixed.md)). A project writes its
-> conventions into [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md), into checks, and into ADRs. A
-> procedure is a skill under [`.agents/skills/`](.agents/skills/) and states no rule of its own
+> repeats a rule, the wording here governs. A derived project must not edit this file
+> ([NUC-base-is-fixed §1](docs/adr/NUC-base-is-fixed.md)). It writes its conventions into
+> [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md), into checks, and into ADRs. Procedures are skills
+> under [`.agents/skills/`](.agents/skills/)
 > ([NUC-procedures-are-skills §3](docs/adr/NUC-procedures-are-skills.md)).
 
 ## 1. Principles
@@ -116,10 +115,9 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
   - The author must state a duty with *must* or *must not*, and a permission with *may*. *Should*,
     *could*, *might*, and *ideally* leave the reader guessing.
 
-  [`scripts/sensor-plain-rules.sh`](scripts/sensor-plain-rules.sh) reports each sentence over 25
-  words, each soft modal verb, and each word the glossary lists under _Avoid:_ on the lines a
-  change adds. With `--require`, it fails on a soft modal verb or an avoided word in a project ADR.
-  It also fails on a sentence over 25 words in a proposed project ADR.
+  [`scripts/sensor-plain-rules.sh`](scripts/sensor-plain-rules.sh) reports what breaks this on
+  the lines a change adds. With `--require`, it fails on a project ADR, under the keys `rules/`
+  ([NUC-documents-are-fixed](docs/adr/NUC-documents-are-fixed.md), *Enforcement*).
 - **Plan work larger than one session:**
   [NUC-large-work-is-planned §1](docs/adr/NUC-large-work-is-planned.md) to
   [NUC-large-work-is-planned §5](docs/adr/NUC-large-work-is-planned.md). Skill: `plan-feature`.
@@ -128,33 +126,22 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
   [NUC-large-work-is-planned §6](docs/adr/NUC-large-work-is-planned.md) to
   [NUC-large-work-is-planned §8](docs/adr/NUC-large-work-is-planned.md).
 - **Work with the human.** The agent must work in small steps, surface its reasoning, and seek
-  feedback early. A task may run unattended only when its ticket answers for all of the following:
-  - a test decides its criteria;
-  - its scope is isolated, and a wrong result costs one revert;
-  - it touches nothing the harness ADR keeps with the human, and it fits under that ADR's cap on
-    open agent work;
-  - it says how a wrong result is noticed and undone, and what proves it right;
-  - it names the stop past which the session hands off instead of trying on.
-
-  The harness ADR is the project's ADR in the role `harness`
-  ([NUC-base-is-fixed §3](docs/adr/NUC-base-is-fixed.md)). It decides who
-  decides, which agents work, and how much agent work may be open at once.
+  feedback early. A task may run unattended only as
+  [NUC-large-work-is-planned §10](docs/adr/NUC-large-work-is-planned.md) allows.
 - **Keep the context lean.**
   - Besides a review, the agent may delegate to a subagent only independent work or a search
-    whose answer is a conclusion.
-  - A subagent must return conclusions, not file dumps. Its brief must give paths, not the
-    content of the files.
+    whose answer is a conclusion. The subagent must return conclusions. Its brief must give
+    paths, not the content of the files.
   - Alignment, implementation, and review must each start in a fresh session with only what it
-    needs. No session may start by compacting the old one.
-  - The implementing session loads what the *Read first* of its ticket names.
+    needs, never by compacting the old one. The implementing session loads what the *Read first*
+    of its ticket names.
   - The agent must read a file by the sections the work needs. It must read a file whole where a
     rule or a procedure says so, or where the work judges the file as a whole.
-  - The agent must run a command whose output is longer than the work reads through a filter for
-    its purpose. It must read the exit status and a failure unfiltered.
-  - A degraded session must hand off, and so must one whose topic is done. Every turn resends the
-    whole session.
-  - A session that hands off must leave a note under `.scratch/`. The note says what the next
-    session needs, not what this one did.
+  - The agent must filter an output longer than the work reads for its purpose. It must read the
+    exit status and a failure unfiltered.
+  - A degraded session must hand off, and so must one whose topic is done. A session that hands
+    off must leave a note under `.scratch/` that says what the next session needs, not what this
+    one did.
   - A review's topic lasts until the fixes it asked for are judged.
 - **Session artifacts are not tracked.** Session plans, handoff notes, and scratch files live
   under `.scratch/` (gitignored) or outside the tree. What has to outlive the session becomes a
@@ -199,24 +186,17 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
   - A finding that must be fixed must be fixed before the hand-off. A lesser one must be fixed or
     named in the doubts of the hand-off.
   - Each existing test that the diff changes or removes must have a reason.
-  - The hand-off is a commit with an empty diff at the head of the branch. Its trailers
-    `Reviewed-tree:` and `Reviewed-base:` name the tree and the merge base the last review saw.
-  - The review binds while the head keeps that tree and base, so a fold keeps it.
+  - The hand-off is a commit at the head of the branch. Its trailers `Reviewed-tree:` and
+    `Reviewed-base:` name what the review saw, and the review binds while the branch keeps both.
+    [NUC-main-only-via-pr §8](docs/adr/NUC-main-only-via-pr.md) decides this and which change
+    gets a light review.
     [`scripts/sensor-review-binding.sh`](scripts/sensor-review-binding.sh) lists each commit the
-    review did not see. A change of the base needs a review of the whole branch.
-  - A sensor is a script that reports. It fails only where a decision makes it a check, as
-    `--require` makes the plain-rules sensor
+    review did not see.
+  - A sensor reports and fails nothing until a decision makes it a check
     ([NUC-checks-are-bash §4](docs/adr/NUC-checks-are-bash.md)).
-  - The review scales with the change ([§1](#1-principles)). A change with green checks gets a
-    light review when it touches only these paths:
-    - the host's issue templates;
-    - documents under `docs/`, except `docs/plan/` and the set of
-      [NUC-documents-are-fixed §1](docs/adr/NUC-documents-are-fixed.md).
-  - A light review reads the diff, the task, the doubts, and the check output. Every other change
-    gets the full review.
 - **A feature spec closes only after a design revision:**
   [NUC-design-is-revised §1](docs/adr/NUC-design-is-revised.md) to
-  [NUC-design-is-revised §6](docs/adr/NUC-design-is-revised.md). Skill: `design-revision`.
+  [NUC-design-is-revised §7](docs/adr/NUC-design-is-revised.md). Skill: `design-revision`.
 - **A mistake that a check would have caught must become a check,** shipped with the fix. A rule in
   prose is the fallback for what no check can decide. The design revision drops what prevented
   nothing.

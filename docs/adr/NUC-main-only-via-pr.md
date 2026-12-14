@@ -62,9 +62,8 @@ through merged pull requests.
    - Before its pull request into `main`, the `feat/` branch is rebuilt on `main` as one commit per
      topic. A topic that changes ADRs carries them in a commit of ADRs only, before its code. Each
      topic's message names the work it folds.
-   - The hand-off of the whole branch is the commit at its head, as
-     [`AGENTS.md` §5](../../AGENTS.md#5-quality-bar--definition-of-done) says. Its review binds
-     while the branch keeps the reviewed tree and base, so a fold keeps it.
+   - The hand-off of the whole branch is the commit at its head (clause 8), so a fold keeps its
+     review.
    - Until the `feat/` branch merges into `main`, the human may rework and push all of it again.
 6. **Hooks.** The git hooks under `.githooks/` must enforce each rule of this ADR that a file
    decides.
@@ -77,12 +76,23 @@ through merged pull requests.
    - The repository settings must enforce on the remote what no file enforces.
    - A tool's own configuration enforces no rule, and no rule may rest on it. It may close a path
      for its own agent as defence in depth.
+8. **Hand-off.** The hand-off of a branch is a commit with an empty diff at its head.
+   - Its trailers `Reviewed-tree:` and `Reviewed-base:` name the tree and the merge base the last
+     review saw.
+   - The review binds while the head keeps that tree and base, so a fold keeps it. A change of the
+     base needs a review of the whole branch.
+   - A change with green checks gets a light review when it touches only these paths:
+     - the host's issue templates;
+     - documents under `docs/`, except `docs/plan/` and the set of
+       [NUC-documents-are-fixed §1](NUC-documents-are-fixed.md).
+   - A light review reads the diff, the task, the doubts, and the check output. Every other change
+     gets the full review.
 
 **Out of scope:**
 
 - making and releasing a claim: [NUC-large-work-is-planned](NUC-large-work-is-planned.md) and the
   `work-tickets` skill;
-- the review and the checks before a push:
+- the review itself and the checks before a push:
   [`AGENTS.md` §5](../../AGENTS.md#5-quality-bar--definition-of-done);
 - the commands, refusals, and settings, which `CONTRIBUTING.md` lists.
 
@@ -162,11 +172,15 @@ Five self-tests cite this ADR:
   that differs (clause 7);
 - `scripts/test-check-fixups.sh`: a pull request into `main` carries no fixup commit (clause 4).
 
-The ruleset on `main` holds clause 4 on the remote. `scripts/sensor-review-binding.sh` reads the
-hand-off commit at the head of the branch and reports whether its review binds the head. It also
-lists a merge on the branch (clause 5), and it never fails.
+The ruleset on `main` holds clause 4 on the remote. `scripts/sensor-review-binding.sh` reports
+whether the hand-off commit binds the head (clause 8) and lists a merge on the branch (clause 5).
+It never fails.
 
-**Not mechanically decidable:** the review holds clauses 2 and 3. It also holds whether a `feat/`
-branch is folded by topic before its pull request (clause 5), beyond the fixups
-`scripts/check-fixups.sh` fails. And it holds a bypass under clause 6, and clause 7 beyond the
-repository settings.
+**Not mechanically decidable:** the review holds these:
+
+- clauses 2 and 3;
+- whether a `feat/` branch is folded by topic, beyond the fixups `scripts/check-fixups.sh` fails
+  (clause 5);
+- a bypass under clause 6;
+- clause 7 beyond the repository settings;
+- whether a change took the light review rightly (clause 8).

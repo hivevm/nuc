@@ -11,13 +11,6 @@ decided in [NUC-design-is-revised](../../../docs/adr/NUC-design-is-revised.md). 
 in a fresh session and states no rule of its own
 ([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
 
-A project that plans in its host's issues, as its harness ADR records
-([NUC-large-work-is-planned §9](../../../docs/adr/NUC-large-work-is-planned.md)), takes the
-spec's closed ticket issues as its tickets in step 1, and files what it finds as issues in
-step 7. Where step 7 deletes `spec.md`, the revision's pull request names the spec's issue with a
-closing keyword (`Closes #<n>`), and the human's merge closes it; the session never closes it
-itself. The rest of this skill holds as written.
-
 ## 1. Scope
 
 Take the feature spec and its merged tickets: once only its `spec.md` is left, the tickets are the
@@ -42,13 +35,10 @@ topic's message names the tickets it folds in that form
 
 A revision without a spec reads the hand-offs of the spec revisions since the line. Each is the
 pull request of a commit since the line that deletes a spec's `spec.md`
-([NUC-design-is-revised §1](../../../docs/adr/NUC-design-is-revised.md)). In a project that
-plans in its host's issues, each is the pull request that closed a spec's issue since the line,
-as the host lists it under that issue. It keeps the directories the sensor lists as its scope.
-For a change the sensor still counts that names a spec or ticket such a hand-off names, in its
-message or by the ticket file it deletes, it takes over what that revision found and filed, and
-files none of it again. In a project that plans in its host's issues, the count leaves out
-nothing, so that is each change of a spec.
+([NUC-design-is-revised §1](../../../docs/adr/NUC-design-is-revised.md)). It keeps the
+directories the sensor lists as its scope. For a change the sensor still counts that names a spec
+or ticket such a hand-off names, in its message or by the ticket file it deletes, it takes over
+what that revision found and filed, and files none of it again.
 
 ## 2. Survey the modules
 
@@ -90,7 +80,7 @@ in prose to match. Read in full, because the revision weighs their forces agains
 One the system still bears out, its forces untouched, stands on those three parts. Decisions
 that have grown into one, each ADR true on its own and the set said in one sentence, are a
 candidate for one superseding ADR that consolidates them
-([mechanics](../../../docs/adr/README.md#mechanics)).
+([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
 
 Then the criteria of [`docs/SPECIFICATION.md`](../../../docs/SPECIFICATION.md) the feature spec
 named as served; without a spec, the criteria a `Verifies:` marker cites from the directories
@@ -135,10 +125,11 @@ file gained and lost (`git diff --stat`).
 Read what the work in scope cost. Four sources hold it:
 
 - the `Measures:` line of each branch's hand-off commit, in the form of
-  [`handoff.md`](../review/handoff.md): the seconds of the checks and the rounds of review. A
-  `feat/` branch's line sums its tickets';
+  [`handoff.md`](../review/handoff.md): the seconds of the checks, the rounds of review, and
+  the repeats among them. A `feat/` branch's line sums its tickets';
 - [`scripts/sensor-work-measures.sh`](../../../scripts/sensor-work-measures.sh): the hours from
-  each branch's first commit to its merge, and the rounds of review; `--verbose` of the runner
+  each branch's first commit to its merge, the rounds of review, and their repeats; `--verbose` of
+  the runner
   prints each;
 - [`scripts/sensor-red-commits.sh`](../../../scripts/sensor-red-commits.sh): the commits that were
   red alone. It runs the checks once per commit, so it runs when the human asks;
@@ -225,19 +216,6 @@ List the backlog entries that touch the modules in scope as candidates for the h
 ([NUC-design-is-revised §3](../../../docs/adr/NUC-design-is-revised.md)). They come from
 `scripts/check-all.sh --verbose` or the host's issues. A ticket made from one deletes the entry in
 the same commit.
-
-The hand-off proposes to the human the deletion of each stale entry
-([NUC-design-is-revised §6](../../../docs/adr/NUC-design-is-revised.md)). An entry is stale when
-both hold:
-
-- it was added before two dates of the `Last design revision` line. The date it was added is
-  `git log --diff-filter=A --format=%as -- docs/backlog/<entry>`, or the date the host shows for
-  an issue. The dates of the line are
-  `git log -L '/Last design revision/,+1:docs/ARCHITECTURE.md'`.
-- no ticket was made from it.
-
-A date with an ordinal counts on its own. While the line has read fewer than two dates, no entry
-is stale.
 
 Where the revision took the count, move the `Last design revision` line of
 [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md) to today's date. Where it reads today's

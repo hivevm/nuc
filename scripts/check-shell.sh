@@ -4,7 +4,8 @@
 #
 # Runs ShellCheck over every shell script of the repository: every '*.sh' file git does not
 # ignore, and the git hooks under .githooks/, which git requires to be named without an extension;
-# the blob list beside them, .githooks/*.blobs, is no script.
+# the blob list beside them, .githooks/*.blobs, is no script. ShellCheck runs in batches, one per
+# processor, with -x: a sourced file outside this list is followed, not reported as SC1091.
 # The files come from git, as in every other check, so a script under .scratch/ or under a build
 # directory the project ignores is no part of the gate. The scripts under scripts/ and the hooks
 # are the repository's entire enforcement layer, so they are held to a lint gate themselves.
@@ -124,7 +125,15 @@ QUIET_PIPE='(^|[^|])[|][[:space:]]*grep([[:space:]]+-[a-zA-Z]+)*[[:space:]]+(-[a
 
 failed=0
 if ((have_shellcheck)); then
-  shellcheck "${scripts[@]}" || failed=1
+  # One ShellCheck over every script runs on one processor; the scripts are split into batches of
+  # at least 8, one per processor, and -x follows a sourced library outside the batch. A fixture
+  # of a few scripts stays one batch. xargs exits non-zero when any batch does. With -x, a script
+  # that sources a file outside this list, untracked or not a '*.sh', is followed into that file
+  # instead of failing with SC1091. The batches print in no fixed order.
+  cpus="$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
+  batch=$(((${#scripts[@]} + cpus - 1) / cpus))
+  ((batch >= 8)) || batch=8
+  printf '%s\0' "${scripts[@]}" | xargs -0 -P "$cpus" -n "$batch" shellcheck -x || failed=1
 else
   echo "shellcheck is not installed — ShellCheck skipped (CI enforces it); the sed and grep rules run."
   echo "Install it to run locally: https://www.shellcheck.net"

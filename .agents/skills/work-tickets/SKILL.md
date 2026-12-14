@@ -10,7 +10,9 @@ The rules stand in three places:
 - [`AGENTS.md` §4](../../../AGENTS.md#4-working-style) and
   [§5](../../../AGENTS.md#5-quality-bar--definition-of-done);
 - [NUC-large-work-is-planned §4](../../../docs/adr/NUC-large-work-is-planned.md), which decides
-  the frontier and the claim;
+  the frontier and the claim, and
+  [NUC-large-work-is-planned §10](../../../docs/adr/NUC-large-work-is-planned.md), which decides
+  what may run unattended;
 - the project's harness ADR, the one the [harness entry](../propose-adr/concepts/harness.md) of
   the catalogue produced. It decides who works, in parallel or not, how many at once, and what
   never runs unattended.
@@ -20,19 +22,6 @@ This skill is the order of work and states no rule of its own
 
 Two roles: the **dispatcher** claims tickets and starts the sessions that work them; a
 **worker** works one ticket. A worker started with a ticket path skips to step 2.
-
-A project that plans in its host's issues, as its harness ADR records
-([NUC-large-work-is-planned §9](../../../docs/adr/NUC-large-work-is-planned.md)), differs in
-three ways:
-
-- It reads its frontier from the host's list of open, unblocked, unassigned ticket issues
-  instead of the sensor.
-- It claims a ticket by assigning its issue instead of creating its branch, only where the
-  harness ADR grants that write.
-- Where these steps delete the ticket file, the pull request names the issue with a closing
-  keyword (`Closes #<n>`), and the human's merge closes it. No session closes an issue itself.
-
-The rest of this skill holds as written.
 
 ## 1. Read the frontier and claim
 
@@ -91,7 +80,11 @@ The rest of this skill holds as written.
      [`scripts/sensor-binding-adrs.sh`](../../../scripts/sensor-binding-adrs.sh) `--sections`,
      with a `--path` for each. Read the rest of each ADR by the sections the sensor names.
 2. Turn each acceptance criterion into a failing test at the seam the ticket names, then make it
-   pass, along the golden path of [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md).
+   pass, along the golden path of [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md). Note
+   for the hand-off how each new test was seen to fail: before the change, or with the change
+   taken out again. A test that pins behaviour that must stay
+   ([§5](../../../AGENTS.md#5-quality-bar--definition-of-done)) passes before the change and
+   after it, and the note names it a pin.
 3. Stop where the *Mode* says. A session past its stop writes what it found and where it stands
    into the ticket file, commits it on the branch, and hands off instead of trying on.
 4. Done when [`scripts/check-all.sh`](../../../scripts/check-all.sh) is green. The change

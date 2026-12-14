@@ -31,8 +31,7 @@
 #     NUC-<spec>. The message is read with its lines joined, and only for a name of letters,
 #     digits, '.', '_', and '-'.
 # A spec closed before the line covers nothing the count reads and is skipped. The report names
-# how many it left out, and of which specs, three at most. A project that plans in its host's
-# issues deletes no spec.md, so each of its changes counts.
+# how many it left out, and of which specs, three at most.
 #
 # The line:  **Last design revision:** <YYYY-MM-DD [(<n>)] or none yet>, due after <N> changes.
 #

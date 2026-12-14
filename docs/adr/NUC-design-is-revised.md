@@ -54,24 +54,12 @@ number of changes without a spec.
    - A change is a commit that touches a path outside `docs/`. Merge commits do not count.
    - The count starts at the commit that set the date of the line.
    - A change that a closed spec covers does not count, since the spec's own revision surveyed it.
-   - A spec is closed by the commit that deletes its `spec.md`. The changes it covers are that
-     commit and its spec's ticket changes before it.
-   - A ticket change deletes a file of the spec, or names a ticket of the spec or the spec in its
-     message.
-   - A ticket change is also each commit that the merge of a branch `ticket/<spec>/…` brings in.
-     So is each commit of the merge that brings the closing commit in, unless another item gives
-     it to another spec. A merge of a `feat/` branch brings in none by its range.
-   - A project that plans in its host's issues
-     ([NUC-large-work-is-planned §9](NUC-large-work-is-planned.md)) has no such commit; each of its
-     changes counts.
-   - A second revision on one day writes its ordinal after the date, such as `(2)`.
+     A spec is closed by the commit that deletes its `spec.md`. The revision-due sensor decides
+     which changes a spec covers, and its self-test holds the cases.
    - The number ships as 50. The project may set it on the line. The sensor must not hold it.
 5. **Reported.** The count is reported and must not block a merge. Once it is reached, a revision
    runs over the modules those changes touched and moves the date.
-6. **Stale entries.** A backlog entry without a ticket is stale once two dates of the line of
-   clause 4 are newer than it. The revision proposes to the human the deletion of each stale
-   entry, and the human decides. A spec's revision that leaves the line as it reads does not
-   count.
+<!-- Clause 6 was removed, and its number stays unused. -->
 7. **A rule to drop.** Each revision proposes to drop at least one rule, check, or skill step that
    prevented nothing since the last revision. Where none qualifies, it says why. The human decides,
    and a drop becomes a ticket of the revision.
@@ -108,9 +96,6 @@ The catalogue has no entry for these choices, and none of them needs an ADR.
   each revision read the last one's output. Evidence ties a filed finding to a mistake the work
   made.
 - **Keep 20 changes.** Revisions came due every day or two and read their predecessor's output.
-- **Delete stale entries without asking.** Only the human triages the backlog
-  ([NUC-large-work-is-planned §8](NUC-large-work-is-planned.md)), and deleting an entry is triage
-  too. The revision only proposes.
 
 ## Sources / Prior art
 
@@ -149,5 +134,4 @@ count (clause 5). Its self-test cites this ADR.
 - a spec closed without its revision (clause 1);
 - a filed finding about the shape names its evidence (clause 3);
 - a due revision ran and moved the date (clause 5);
-- a revision proposed each stale backlog entry (clause 6);
 - a revision proposed a rule to drop, or said why none qualifies (clause 7).

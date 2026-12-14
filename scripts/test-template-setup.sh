@@ -268,6 +268,153 @@ case "${1:-}" in
   *) echo "test-template-setup: unknown argument '$1' — usage: scripts/test-template-setup.sh [--open|--close]" >&2; exit 2 ;;
 esac
 
+# pass; fail <message> — count a case as passed, or as failed with the message.
+pass() { passed=$((passed + 1)); }
+fail() { failed=$((failed + 1)); echo "FAIL: $1" >&2; }
+
+# setup_steps <dir> — the steps of the setup, done in the copy as an agent would do them.
+setup_steps() {
+  local d="$1" doc
+  close_setup "$d" >/dev/null
+  # Step 1: the project's identity.
+  edit "$d" README.md 's/^# NUC — .*/# Fixture/'
+  edit "$d" README.md 's/^\*\*NUC\*\* is named after.*/**Fixture** answers questions./'
+  edit "$d" README.md '/^## Why NUC$/,/^## Overview$/{/^## Overview$/!d;}'
+  edit "$d" .devcontainer/devcontainer.json 's/"name": "NUC DevContainer"/"name": "Fixture"/'
+  edit "$d" README.md '/^\[!\[.*hivevm\/nuc/d'
+  edit "$d" LICENSE 's/^\(Copyright .*\) Maintainer$/\1 Fixture Owner/'
+  edit "$d" .github/CODEOWNERS 's|^# \(/docs/[^ ]*\) @owner$|\1 @fixture|'
+  edit "$d" .github/CODEOWNERS '/^# TODO: add a code owner/,/^# would enforce nothing/d'
+  edit "$d" SECURITY.md 's/<!-- TODO: add a security contact address -->/security@example.invalid/'
+  edit "$d" CODE_OF_CONDUCT.md 's/<!-- TODO: add a contact address[^>]*-->/conduct@example.invalid/'
+  # Step 4: an accepted ADR for each required role, with its row in the index. A role an accepted
+  # ADR of the copy fills already, as a project's own once it has done the step, gets none: a
+  # second would fail as several.
+  local role cat=OPS roles f filled
+  read -r -a roles <<< "$(bash -c 'source "$1" && echo "${ADR_ROLES[*]}"' _ "$ROOT/scripts/lib/adr.sh")"
+  for role in "${roles[@]}"; do
+    filled=0
+    # The header fields above the first section, the Role trimmed, as check-docs.sh reads them.
+    for f in "$d"/docs/adr/*.md; do
+      awk -v r="$role" '/^## / { exit }
+        /^- \*\*Role:\*\*/ { v = $0; sub(/^- \*\*Role:\*\*[[:space:]]*/, "", v); sub(/[[:space:]]+$/, "", v); if (v == r) role = 1 }
+        /^- \*\*Status:\*\*[[:space:]]*🟢/ { accepted = 1 }
+        END { exit !(role && accepted) }' "$f" && filled=1
+    done
+    ((filled)) && continue
+    printf '# %s: The %s\n\n- **Status:** 🟢 accepted\n- **Role:** %s\n- **Applies to:** the %s\n\n## Enforcement\n\n**Not mechanically decidable:** the fixture.\n' \
+      "$cat-fixture-$role" "$role" "$role" "$role" > "$d/docs/adr/$cat-fixture-$role.md"
+    awk -v row="| [$cat-fixture-$role]($cat-fixture-$role.md) | The $role | the $role | 🟢 accepted |" '
+      /^### Binding/ { binding = 1 }
+      binding && !done && $0 == "None yet." {
+        print "| ADR | Title | Applies to | Status |"; print "|-----|-------|------------|--------|"
+        print row; done = 1; next }
+      { print } /^\|-----/ && !done { print row; done = 1 }' "$d/docs/adr/README.md" > "$d/adr.tmp" \
+      && mv "$d/adr.tmp" "$d/docs/adr/README.md"
+  done
+  # Step 3: the project idea, and the documents of docs/ named and without scaffold entries.
+  for doc in SPECIFICATION ARCHITECTURE GLOSSARY CONVENTIONS; do
+    edit "$d" "docs/$doc.md" '1s/<Project Name>/Fixture/'
+  done
+  edit "$d" docs/SPECIFICATION.md \
+    's/\*\*\(G-[0-9]*\)\*\* — …$/**\1** — When asked, the system shall answer./'
+  edit "$d" docs/SPECIFICATION.md 's/<Quality, e\.g\. [^>]*>/Simplicity/'
+  edit "$d" docs/ARCHITECTURE.md '/^- \*\*<Part>\*\*/,/^$/d'
+  # shellcheck disable=SC2016  # "$" is sed's last line, not a shell expansion
+  edit "$d" docs/GLOSSARY.md '/^- \*\*<Term>\*\*/,$d'
+  edit "$d" docs/CONVENTIONS.md '/^- \*\*<Convention>\*\*/d'
+  # Step 5: the README's Overview and Usage, and its commands; "none" where there is nothing to
+  # run.
+  edit "$d" README.md 's/^Describe what this project does.*/Fixture answers questions./'
+  edit "$d" README.md 's/^TODO — show a minimal example.*/Run fixture ask./'
+  for field in Build Test Lint Run; do
+    edit "$d" README.md "s/^- \*\*$field:\*\* TODO.*/- **$field:** none/"
+  done
+  # The project's first part at the top level, named in the Project Layout as the setup says.
+  mkdir -p "$d/src" && printf '#!/usr/bin/env bash\necho fixture\n' > "$d/src/fixture.sh"
+  awk '{ print } /^README\.md / && !done { print "src/                  # the fixture'"'"'s code"; done = 1 }' \
+    "$d/CONTRIBUTING.md" > "$d/CONTRIBUTING.md.tmp" && mv "$d/CONTRIBUTING.md.tmp" "$d/CONTRIBUTING.md"
+}
+
+# commit_copy <dir> <message> — commit everything in the copy, as 'Use this template' or an
+# adoption's copy commit does before the close.
+commit_copy() {
+  fixture "$1"
+  git -C "$1" add -A && git -C "$1" -c user.name=t -c user.email=t@t commit -qm "$2"
+}
+
+# --- case 6: another host, without the adapter and without gh ---------------------------------
+
+# Verifies: NUC-host-is-an-adapter
+# A project on another host walks the setup file's section on it (clause 6): it deletes the
+# GitHub adapter, writes one CI file that installs nuc and calls the check runner, names that file
+# in the Project Layout in place of the adapter's rows, and drops the links to the adapter's
+# files. Then every step is done and the setup closed. On a PATH without gh, the copy's own check
+# runner is green, and its hooks pass a commit off main and refuse one on main, as with the
+# adapter. The runner runs with --changed against a main at that commit: every check and sensor
+# runs, and of the self-tests, which this run tests on the same core, only those without inputs:
+# the runner's own self-test stays out, as does each whose inputs the copy keeps. The copy's
+# boundary check fails on a core script that reads the adapter's directory.
+# It runs only while the adapter is there to remove: once a project has removed it, its own check
+# runner is this proof.
+# It copies the tree and runs the copy's own check runner, the costliest case of this test, so it
+# runs in the background beside cases 1 to 5 and 7, with counts of its own that it writes for the
+# summary.
+another_host() {
+  local d nogh out rc passed=0 failed=0
+  d="$(copy another-host)"
+  commit_copy "$d" template
+  rm -rf "${d:?}/.github" "${d:?}/scripts/host/github"
+  rmdir "$d/scripts/host" 2>/dev/null
+  awk '/^(\.github\/|\.github\/workflows\/|scripts\/host\/github\/) / { skip = 1; next }
+       skip && /^ +#/ { next }
+       { skip = 0; print }
+       /^nuc\.toml / { print ".ci.yml               # the CI: one job that installs nuc and calls scripts/check-all.sh" }' \
+    "$d/CONTRIBUTING.md" > "$d/CONTRIBUTING.md.tmp" && mv "$d/CONTRIBUTING.md.tmp" "$d/CONTRIBUTING.md"
+  for f in CONTRIBUTING.md SECURITY.md; do
+    edit "$d" "$f" 's#\[\([^]]*\)\](\(\.github/\|scripts/host/github/\)[^)]*)#\1#g'
+  done
+  printf 'checks:\n  script:\n    - install nuc from its release\n    - bash scripts/check-all.sh\n' > "$d/.ci.yml"
+  setup_steps "$d"
+  commit_copy "$d" setup
+  nogh="$(path_without gh)"
+  if ! PATH="$nogh" command -v gh >/dev/null; then pass; else fail "the PATH of case 6 still finds gh"; fi
+  git -C "$d" branch main
+  out="$(cd "$d" && PATH="$nogh" bash "$d/scripts/check-all.sh" --changed 2>&1)"; rc=$?
+  if ((rc == 0)); then pass
+  else
+    fail "the check runner on another host, without the adapter and gh, exits $rc"
+    grep -v -e '^ok: ' -e '^sensor: ' <<< "$out" | sed 's/^/    /' >&2
+  fi
+  if grep -q "^ok: Check runner self-test — skipped" <<< "$out"; then pass
+  else fail "the check runner on another host runs its own self-test with --changed"; fi
+  git -C "$d" config core.hooksPath .githooks
+  echo 'echo more' >> "$d/src/fixture.sh"
+  git -C "$d" add -A
+  if out="$(PATH="$nogh" git -C "$d" -c user.name=t -c user.email=t@t commit -qm more 2>&1)"; then pass
+  else fail "the pre-commit hook on another host refuses a commit off main: $out"; fi
+  git -C "$d" switch -q main
+  out="$(PATH="$nogh" git -C "$d" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x 2>&1)"; rc=$?
+  if ((rc != 0)) && [[ $'\n'"$out"$'\n' == *"[hook/commit-on-main:main]"$'\n'* ]]; then pass
+  else fail "the pre-commit hook on another host does not refuse a commit on main: $out"; fi
+  # The copy's boundary check still holds the core to no reading of the adapter's directory.
+  printf '#!/usr/bin/env bash\ncat .github/x\n' > "$d/scripts/reads-adapter.sh"
+  out="$(PATH="$nogh" bash "$d/scripts/check-boundary.sh" 2>&1)"; rc=$?
+  if ((rc == 1)) && grep -q "scripts/reads-adapter.sh:2: .*\[boundary/core:adapter\]$" <<< "$out"; then pass
+  else fail "the boundary check on another host passes a core script that reads .github/: $out"; fi
+  echo "$passed $failed" > "$work/another-host.counts"
+}
+another_host_job=""
+if [[ -d "$ROOT/scripts/host/github" ]]; then
+  # In a process group of its own, so that a stop of this test stops the copy's runner with it.
+  set -m
+  another_host &
+  another_host_job=$!
+  set +m
+  trap 'kill -TERM -- "-$another_host_job" 2>/dev/null; rm -rf "$work"' EXIT
+  trap 'exit 143' TERM INT
+fi
+
 # --- case 1: the setup file deleted, nothing else done ----------------------------------------
 
 # TOKENS — what marks a placeholder of the scaffold; SCAFFOLD — the files that may carry one.
@@ -354,10 +501,6 @@ done < <(scaffold_tokens "$ROOT")
 
 # --- case 1, read by --open: what is open, without the findings about the setup file -----------
 
-# pass; fail <message> — count a case as passed, or as failed with the message.
-pass() { passed=$((passed + 1)); }
-fail() { failed=$((failed + 1)); echo "FAIL: $1" >&2; }
-
 open="$(open_steps)"
 # What check-docs.sh names on the copy: each finding about the setup file is a link to it
 # (docs/links:broken) or its row in the Project Layout (docs/project-layout:missing), left out;
@@ -399,7 +542,7 @@ else fail "--open lists $listed sections of the specification, and ${#unwritten[
 d="$work/scaffold"
 mkdir -p "$d/.github/workflows" "$d/docs"
 printf -- '- **%s:** TODO: the command the toolchain ADR chose.\n' Build Test Lint Run > "$d/README.md"
-one_job='jobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          fetch-depth: 0\n      - name: Install nuc\n        uses: hivevm/nuc-tools@v0\n      - name: Run every check, sensor, and self-test\n        run: bash scripts/check-all.sh --verbose\n'
+one_job='jobs:\n  checks:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          fetch-depth: 0\n      - name: Install nuc\n        uses: hivevm/nuc-tools@v0\n      - name: Run the checks, the sensors, and the self-tests\n        run: bash scripts/check-all.sh --verbose\n'
 # shellcheck disable=SC2059 # the job is the format, its escapes the line breaks
 printf "$one_job" > "$d/.github/workflows/checks.yml"
 printf '## Building blocks\n\n- **<Part>** — what it does.\n\n## Decisions\n' > "$d/docs/ARCHITECTURE.md"
@@ -415,7 +558,7 @@ steps="$(open_toolchain "$ROOT"; open_golden_path "$ROOT")"
 if [[ "$open" == *"$steps"* ]]; then pass; else fail "--open does not list what steps 6 and 7 read here:$steps"; fi
 d="$(copy steps-6-7)"
 if [[ -n "$(open_toolchain "$d")" ]]; then pass; else fail "--open does not list step 6 on the template's workflow"; fi
-awk '/^      - name: Run every check, sensor, and self-test$/ { print "      - uses: actions/setup-something@v1" } { print }' \
+awk '/^      - name: Run the checks, the sensors, and the self-tests$/ { print "      - uses: actions/setup-something@v1" } { print }' \
   "$d/.github/workflows/checks.yml" > "$d/checks.tmp" && mv "$d/checks.tmp" "$d/.github/workflows/checks.yml"
 if [[ -z "$(open_toolchain "$d")" ]]; then pass; else fail "--open lists step 6 beside a toolchain set up in the one job"; fi
 d="$(copy steps-6-none)"
@@ -446,70 +589,6 @@ rc=$?
 if ((rc == 2)); then pass; else fail "an unknown argument exits $rc, not 2"; fi
 
 # --- case 2: every step done ------------------------------------------------------------------
-
-# setup_steps <dir> — the steps of the setup, done in the copy as an agent would do them.
-setup_steps() {
-  local d="$1" doc
-  close_setup "$d" >/dev/null
-  # Step 1: the project's identity.
-  edit "$d" README.md 's/^# NUC — .*/# Fixture/'
-  edit "$d" README.md 's/^\*\*NUC\*\* is named after.*/**Fixture** answers questions./'
-  edit "$d" README.md '/^## Why NUC$/,/^## Overview$/{/^## Overview$/!d;}'
-  edit "$d" .devcontainer/devcontainer.json 's/"name": "NUC DevContainer"/"name": "Fixture"/'
-  edit "$d" README.md '/^\[!\[.*hivevm\/nuc/d'
-  edit "$d" LICENSE 's/^\(Copyright .*\) Maintainer$/\1 Fixture Owner/'
-  edit "$d" .github/CODEOWNERS 's|^# \(/docs/[^ ]*\) @owner$|\1 @fixture|'
-  edit "$d" .github/CODEOWNERS '/^# TODO: add a code owner/,/^# would enforce nothing/d'
-  edit "$d" SECURITY.md 's/<!-- TODO: add a security contact address -->/security@example.invalid/'
-  edit "$d" CODE_OF_CONDUCT.md 's/<!-- TODO: add a contact address[^>]*-->/conduct@example.invalid/'
-  # Step 4: an accepted ADR for each required role, with its row in the index. A role an accepted
-  # ADR of the copy fills already, as a project's own once it has done the step, gets none: a
-  # second would fail as several.
-  local role cat=OPS roles f filled
-  read -r -a roles <<< "$(bash -c 'source "$1" && echo "${ADR_ROLES[*]}"' _ "$ROOT/scripts/lib/adr.sh")"
-  for role in "${roles[@]}"; do
-    filled=0
-    # The header fields above the first section, the Role trimmed, as check-docs.sh reads them.
-    for f in "$d"/docs/adr/*.md; do
-      awk -v r="$role" '/^## / { exit }
-        /^- \*\*Role:\*\*/ { v = $0; sub(/^- \*\*Role:\*\*[[:space:]]*/, "", v); sub(/[[:space:]]+$/, "", v); if (v == r) role = 1 }
-        /^- \*\*Status:\*\*[[:space:]]*🟢/ { accepted = 1 }
-        END { exit !(role && accepted) }' "$f" && filled=1
-    done
-    ((filled)) && continue
-    printf '# %s: The %s\n\n- **Status:** 🟢 accepted\n- **Role:** %s\n- **Applies to:** the %s\n\n## Enforcement\n\n**Not mechanically decidable:** the fixture.\n' \
-      "$cat-fixture-$role" "$role" "$role" "$role" > "$d/docs/adr/$cat-fixture-$role.md"
-    awk -v row="| [$cat-fixture-$role]($cat-fixture-$role.md) | The $role | the $role | 🟢 accepted |" '
-      /^### Binding/ { binding = 1 }
-      binding && !done && $0 == "None yet." {
-        print "| ADR | Title | Applies to | Status |"; print "|-----|-------|------------|--------|"
-        print row; done = 1; next }
-      { print } /^\|-----/ && !done { print row; done = 1 }' "$d/docs/adr/README.md" > "$d/adr.tmp" \
-      && mv "$d/adr.tmp" "$d/docs/adr/README.md"
-  done
-  # Step 3: the project idea, and the documents of docs/ named and without scaffold entries.
-  for doc in SPECIFICATION ARCHITECTURE GLOSSARY CONVENTIONS; do
-    edit "$d" "docs/$doc.md" '1s/<Project Name>/Fixture/'
-  done
-  edit "$d" docs/SPECIFICATION.md \
-    's/\*\*\(G-[0-9]*\)\*\* — …$/**\1** — When asked, the system shall answer./'
-  edit "$d" docs/SPECIFICATION.md 's/<Quality, e\.g\. [^>]*>/Simplicity/'
-  edit "$d" docs/ARCHITECTURE.md '/^- \*\*<Part>\*\*/,/^$/d'
-  # shellcheck disable=SC2016  # "$" is sed's last line, not a shell expansion
-  edit "$d" docs/GLOSSARY.md '/^- \*\*<Term>\*\*/,$d'
-  edit "$d" docs/CONVENTIONS.md '/^- \*\*<Convention>\*\*/d'
-  # Step 5: the README's Overview and Usage, and its commands; "none" where there is nothing to
-  # run.
-  edit "$d" README.md 's/^Describe what this project does.*/Fixture answers questions./'
-  edit "$d" README.md 's/^TODO — show a minimal example.*/Run fixture ask./'
-  for field in Build Test Lint Run; do
-    edit "$d" README.md "s/^- \*\*$field:\*\* TODO.*/- **$field:** none/"
-  done
-  # The project's first part at the top level, named in the Project Layout as the setup says.
-  mkdir -p "$d/src" && printf '#!/usr/bin/env bash\necho fixture\n' > "$d/src/fixture.sh"
-  awk '{ print } /^README\.md / && !done { print "src/                  # the fixture'"'"'s code"; done = 1 }' \
-    "$d/CONTRIBUTING.md" > "$d/CONTRIBUTING.md.tmp" && mv "$d/CONTRIBUTING.md.tmp" "$d/CONTRIBUTING.md"
-}
 
 d="$(copy complete)"
 setup_steps "$d"
@@ -557,12 +636,6 @@ fi
 # On the template's tree it refuses and removes nothing. On the template the copy keeps its own
 # README, so the refusal is tested against the title it ships. A derived project has replaced the
 # title at step 1, which also removed the template's badges, so its copy is given the title back.
-# commit_copy <dir> <message> — commit everything in the copy, as 'Use this template' or an
-# adoption's copy commit does before the close.
-commit_copy() {
-  fixture "$1"
-  git -C "$1" add -A && git -C "$1" -c user.name=t -c user.email=t@t commit -qm "$2"
-}
 d="$(copy close-refused)"
 grep -q '^\[!\[.*hivevm/nuc/' "$d/README.md" \
   || edit "$d" README.md '1i\
@@ -682,63 +755,6 @@ if [[ -d "$ROOT/.github" ]]; then
   done <<< "$skill_fields"
 fi
 
-# --- case 6: another host, without the adapter and without gh ---------------------------------
-
-# Verifies: NUC-host-is-an-adapter
-# A project on another host walks the setup file's section on it (clause 6): it deletes the
-# GitHub adapter, writes one CI file that installs nuc and calls the check runner, names that file
-# in the Project Layout in place of the adapter's rows, and drops the links to the adapter's
-# files. Then every step is done and the setup closed. On a PATH without gh, the copy's own check
-# runner is green, and its hooks pass a commit off main and refuse one on main, as with the
-# adapter. The runner runs with --changed against a main at that commit: every check and sensor
-# runs, and of the self-tests, which this run tests on the same core, only those without inputs:
-# the runner's own self-test stays out, as does each whose inputs the copy keeps. The copy's
-# boundary check fails on a core script that reads the adapter's directory.
-# It runs only while the adapter is there to remove: once a project has removed it, its own check
-# runner is this proof.
-if [[ -d "$ROOT/scripts/host/github" ]]; then
-  d="$(copy another-host)"
-  commit_copy "$d" template
-  rm -rf "${d:?}/.github" "${d:?}/scripts/host/github"
-  rmdir "$d/scripts/host" 2>/dev/null
-  awk '/^(\.github\/|\.github\/workflows\/|scripts\/host\/github\/) / { skip = 1; next }
-       skip && /^ +#/ { next }
-       { skip = 0; print }
-       /^nuc\.toml / { print ".ci.yml               # the CI: one job that installs nuc and calls scripts/check-all.sh" }' \
-    "$d/CONTRIBUTING.md" > "$d/CONTRIBUTING.md.tmp" && mv "$d/CONTRIBUTING.md.tmp" "$d/CONTRIBUTING.md"
-  for f in CONTRIBUTING.md SECURITY.md; do
-    edit "$d" "$f" 's#\[\([^]]*\)\](\(\.github/\|scripts/host/github/\)[^)]*)#\1#g'
-  done
-  printf 'checks:\n  script:\n    - install nuc from its release\n    - bash scripts/check-all.sh\n' > "$d/.ci.yml"
-  setup_steps "$d"
-  commit_copy "$d" setup
-  nogh="$(path_without gh)"
-  if ! PATH="$nogh" command -v gh >/dev/null; then pass; else fail "the PATH of case 6 still finds gh"; fi
-  git -C "$d" branch main
-  out="$(cd "$d" && PATH="$nogh" bash "$d/scripts/check-all.sh" --changed 2>&1)"; rc=$?
-  if ((rc == 0)); then pass
-  else
-    fail "the check runner on another host, without the adapter and gh, exits $rc"
-    grep -v -e '^ok: ' -e '^sensor: ' <<< "$out" | sed 's/^/    /' >&2
-  fi
-  if grep -q "^ok: Check runner self-test — skipped" <<< "$out"; then pass
-  else fail "the check runner on another host runs its own self-test with --changed"; fi
-  git -C "$d" config core.hooksPath .githooks
-  echo 'echo more' >> "$d/src/fixture.sh"
-  git -C "$d" add -A
-  if out="$(PATH="$nogh" git -C "$d" -c user.name=t -c user.email=t@t commit -qm more 2>&1)"; then pass
-  else fail "the pre-commit hook on another host refuses a commit off main: $out"; fi
-  git -C "$d" switch -q main
-  out="$(PATH="$nogh" git -C "$d" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x 2>&1)"; rc=$?
-  if ((rc != 0)) && [[ $'\n'"$out"$'\n' == *"[hook/commit-on-main:main]"$'\n'* ]]; then pass
-  else fail "the pre-commit hook on another host does not refuse a commit on main: $out"; fi
-  # The copy's boundary check still holds the core to no reading of the adapter's directory.
-  printf '#!/usr/bin/env bash\ncat .github/x\n' > "$d/scripts/reads-adapter.sh"
-  out="$(PATH="$nogh" bash "$d/scripts/check-boundary.sh" 2>&1)"; rc=$?
-  if ((rc == 1)) && grep -q "scripts/reads-adapter.sh:2: .*\[boundary/core:adapter\]$" <<< "$out"; then pass
-  else fail "the boundary check on another host passes a core script that reads .github/: $out"; fi
-fi
-
 # --- case 7: the setup file names every path of the GitHub adapter ----------------------------
 
 # Verifies: NUC-host-is-an-adapter
@@ -749,6 +765,17 @@ while IFS= read -r f; do
   if grep -qF -- "\`$f\`" "$ROOT/TEMPLATE-SETUP.md"; then pass
   else fail "TEMPLATE-SETUP.md does not name the adapter's path $f"; fi
 done < <(git -C "$ROOT" ls-files -- .github scripts/host/github)
+
+# --- case 6 joins: its counts, or a failure where it stopped without them ----------------------
+
+if [[ -n "$another_host_job" ]]; then
+  wait "$another_host_job"
+  if read -r more_passed more_failed 2>/dev/null < "$work/another-host.counts"; then
+    passed=$((passed + more_passed)) failed=$((failed + more_failed))
+  else
+    fail "case 6, another host, stopped before it counted its cases"
+  fi
+fi
 
 # --- summary ---------------------------------------------------------------------------------
 
