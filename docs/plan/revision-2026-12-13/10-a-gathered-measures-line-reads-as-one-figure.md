@@ -38,11 +38,11 @@ Build:
   (step 6), `scripts/sensor-work-measures.sh`, `scripts/test-sensor-work-measures.sh`,
   `scripts/budget.txt`
 - `find_handoff` in `scripts/lib/git.sh`, which the sensor reads the hand-off commit by.
-- The ticket of host-adapter it waits for rewrites the same sensor and self-test.
+- Ticket 03 of `host-adapter` (43d000a) rewrote the same sensor and self-test.
 
 ## Blocked by
 
-- docs/plan/host-adapter/03-the-core-sensors-read-git-only.md
+- None (can start immediately)
 
 ## Mode
 
