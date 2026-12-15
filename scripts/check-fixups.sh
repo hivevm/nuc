@@ -9,7 +9,7 @@
 # main adds, naming it.
 #
 # It judges only a pull request into main. A ticket branch that integrates on a feat/ branch, and
-# the feat/ branch until its rebuild by topic, carry the fixups section 5 of the review skill asks
+# the feat/ branch until its rebuild by topic, carry the fixups review/after-review.md asks
 # for. So without a pull request into main, as the git hooks and scripts/check-all.sh run it, it
 # names nothing to judge and passes. CI hands it the pull request: the branch it goes into, its
 # base, and its head. It reads only the commits after the base, so the fixups main holds already

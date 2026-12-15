@@ -275,13 +275,13 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    `gh pr merge` or the web interface, which write a merge commit or new commits. Never use
    GitHub's "Update branch", which writes a merge; only "Update with rebase" keeps it linear.
 4. Rework it as often as needed: rebase it, regroup its commits, or drop what did not hold,
-   with `git rebase -i --autosquash`. `--autosquash` folds in the fixups a review leaves; section
-   5 of the [`review`](.agents/skills/review/SKILL.md#5-after-the-review) skill gives the forms
-   that need no editor. A pull request still open against the `feat/` branch is rebased onto the
-   rework.
+   with `git rebase -i --autosquash`. `--autosquash` folds in the fixups a review leaves;
+   [`after-review.md`](.agents/skills/review/after-review.md) of the `review` skill gives the
+   forms that need no editor. A pull request still open against the `feat/` branch is rebased
+   onto the rework.
 5. After a rework, review the whole branch at its head
    ([NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md)) and append its hand-off commit,
-   as section 5 of the [`review`](.agents/skills/review/SKILL.md#5-after-the-review) skill says.
+   as [`after-review.md`](.agents/skills/review/after-review.md) of the `review` skill says.
    The review binding sensor reads it in CI on every push. A fold
    that keeps the base and the tree of the reviewed head keeps the hand-off commit at the head,
    and needs no new review.

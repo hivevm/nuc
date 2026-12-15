@@ -10,7 +10,7 @@
 # figure the line's end or a '|' follows, which for a branch that gathers others is their sum.
 # Without one, the rounds are unknown. Its 'repeats <n>', where the line has it, says how many of
 # them read again what an earlier round read, after its fixes: the first round of a ticket is no
-# repeat, nor is the one round of a whole branch after its tickets (the review skill, section 5).
+# repeat, nor is the one round of a whole branch after its tickets (review/after-review.md).
 # Each is a field of the line, between '|', that holds its name and one figure and nothing else. A
 # repeats field that holds more, stands twice, or names as many repeats as rounds or more reads
 # as unknown. A merge whose subject is GitHub's, 'Merge pull request #<n> from <owner>/<branch>',
