@@ -125,19 +125,18 @@ file gained and lost (`git diff --stat`).
 Read what the work in scope cost. Four sources hold it:
 
 - the `Measures:` line of each branch's hand-off commit, in the form of
-  [`handoff.md`](../review/handoff.md): the seconds of the checks, the rounds of review, and
-  the repeats among them. A `feat/` branch's line sums its tickets';
+  [`handoff.md`](../review/handoff.md): the seconds of the checks, the rounds of review, the
+  repeats among them, and the tokens. A `feat/` branch's line sums its tickets';
 - [`scripts/sensor-work-measures.sh`](../../../scripts/sensor-work-measures.sh): the hours from
-  each branch's first commit to its merge, the rounds of review, and their repeats; `--verbose` of
-  the runner
-  prints each;
+  each branch's first commit to its merge, the rounds of review, their repeats, and the tokens,
+  and how many merges carry no tokens; `--verbose` of the runner prints each;
 - [`scripts/sensor-red-commits.sh`](../../../scripts/sensor-red-commits.sh): the commits that were
   red alone. It runs the checks once per commit, so it runs when the human asks;
 - the times [`scripts/check-all.sh`](../../../scripts/check-all.sh) prints: each check's, the
   slowest, and the whole run's.
 
-Tokens come from `nuc measure` or the export of
-[Measuring a session](../../../CONTRIBUTING.md#measuring-a-session) only where the human asks.
+The tokens of one session, subagent, or call come from `nuc measure --breakdown` or the export of
+[Measuring a session](../../../CONTRIBUTING.md#measuring-a-session), where the human asks.
 
 Look for what cost much and gave little: a merge with several rounds of review, a branch open long,
 a slow check that found nothing in scope, a commit red alone. Name the cause of each. A cause in

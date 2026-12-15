@@ -5,11 +5,11 @@
 # in its hand-off, for the human to accept; a change that cuts lowers the line with it. The file
 # belongs to the template, and a take-up replaces it.
 
-1856 .agents/skills/design-revision/
+1874 .agents/skills/design-revision/
 1769 .agents/skills/normalize/
 1360 .agents/skills/plan-feature/
 8020 .agents/skills/propose-adr/
-1916 .agents/skills/review/
+2007 .agents/skills/review/
 1008 .agents/skills/setup-project/
 1305 .agents/skills/work-tickets/
 1994 AGENTS.md

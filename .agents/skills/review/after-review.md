@@ -52,4 +52,14 @@ where an editor opens.
 The `Measures:` line of the hand-off counts this review among its review rounds. Its repeats are
 the rounds that read again what an earlier round read, after its fixes. The first round of a
 ticket is no repeat, nor is the one round of a whole branch after its tickets. A light review
-counts as a round.
+counts as a round. A branch that gathers others sums their rounds and repeats.
+
+Its tokens come from `nuc measure` on the branch, just before the hand-off commit. Fresh is
+input, cache written, and output; without a transcript the line gives `tokens -`. A gathering
+branch adds the tokens of each gathered hand-off to its own, and gives `tokens -` where one
+of them does.
+
+```bash
+nuc measure --finding | awk '/^tokens [0-9]+ \(/ { gsub(/[(),]/,"")
+  printf "tokens %d + %d cached\n",$4+$10+$12,$7; f=1 } END { if (!f) print "tokens -" }'
+```

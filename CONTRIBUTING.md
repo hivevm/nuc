@@ -186,11 +186,17 @@ The collector runs on the host, outside the container, which starts no container
 `host.docker.internal`. The collector listens on that interface. The event
 `claude_code.api_request` carries the tokens of each call.
 
-`nuc measure`, run on a branch, reads the tokens from the transcripts of Claude Code that the
-working tree's sessions left, and prints `tokens <n>`
-([its documentation](https://github.com/hivevm/nuc-tools#commands)). It counts every session of
-the working tree, subagents included, so its figure does not tell one change's sessions apart. A
-hand-off's `Measures:` line carries no tokens.
+`nuc measure` reads the tokens from the transcripts of Claude Code that the working tree's
+sessions left ([its documentation](https://github.com/hivevm/nuc-tools#commands)). It counts the
+sessions of the branch it runs on, subagents included, and those of each branch a `--branch`
+adds; `--finding` splits the figure into input, cache reads, cache written, and output. A
+hand-off's `Measures:` line carries its tokens as `tokens <fresh> + <cache reads> cached`, in the
+form and by the command of the `review` skill's
+[`after-review.md`](.agents/skills/review/after-review.md). Two limits shape the figure:
+- A session that spans several branches counts in full toward each.
+- A session in another worktree, such as a ticket's, has a transcript directory of its own,
+  which a run elsewhere does not read. So each ticket measures in its own worktree, and the
+  `feat/` branch that gathers it adds the tokens of the ticket's hand-off to its own.
 
 ## Git hooks
 
