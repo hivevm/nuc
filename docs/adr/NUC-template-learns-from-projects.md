@@ -14,9 +14,9 @@ template only when its human remembers it and writes to the maintainer.
 
 The template measures its own work since v0.10.0. `scripts/check-all.sh` names the time of each
 check. The hand-off carries the line
-`Measures: checks <n> s | review rounds <n> | repeats <n>`.
-`scripts/sensor-work-measures.sh` reports the hours, the rounds of review, and their repeats per
-merge, and
+`Measures: checks <n> s | review rounds <n> | repeats <n> | tokens <n> + <n> cached`.
+`scripts/sensor-work-measures.sh` reports the hours, the rounds of review, their repeats, and the
+tokens per merge, and counts the merges without tokens, and
 `scripts/sensor-red-commits.sh` the commits that were red alone. A derived project has the same
 measures. Its design
 revision ([NUC-design-is-revised](NUC-design-is-revised.md)) is the moment it reads them.
