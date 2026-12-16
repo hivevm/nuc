@@ -29,8 +29,8 @@
 #      holds and removes nothing. The setup file's opening paragraph names the two directories.
 #   5. The form of a finding about the template: the close deletes the issue template
 #      .github/ISSUE_TEMPLATE/template-finding.md, so the design-revision skill carries its fields
-#      in the code block of its section on what the work cost and what slowed it: each field of
-#      the form, and no field the form lacks.
+#      in the code block of template-findings.md, which its section on what the work cost and what
+#      slowed it names: each field of the form, and no field the form lacks.
 #   6. Another host (NUC-host-is-an-adapter §6): the GitHub adapter deleted, one CI file written,
 #      and every step done as in case 2. On a PATH without gh, the copy's own check runner is
 #      green, and its hooks pass a commit off main and refuse one on main.
@@ -727,22 +727,26 @@ else fail "TEMPLATE-SETUP.md's opening paragraph does not name the template's pl
 # --- case 5: the form of a finding stands in the skill too -------------------------------------
 
 # Verifies: NUC-template-learns-from-projects
-# Each field is a '## ' heading of the issue template. The code block of the skill's section on
-# cost carries the same headings, no more and no fewer.
+# Each field is a '## ' heading of the issue template. The first code block of the skill's
+# reference file template-findings.md, which its section on cost names, carries the same headings,
+# no more and no fewer.
 # The issue template is the GitHub adapter's: a project on another host has removed it, and the
 # skill alone carries the form (NUC-host-is-an-adapter §6). The skill has the section on any host.
 skill="$ROOT/.agents/skills/design-revision/SKILL.md"
+findings="$ROOT/.agents/skills/design-revision/template-findings.md"
 if grep -qE '^## [0-9]+\. What the work cost and what slowed it$' "$skill"; then pass
 else fail "the design-revision skill has no section on what the work cost and what slowed it"; fi
+if awk '/^## [0-9]+\. What the work cost and what slowed it$/ { s = 1; next }
+         s && /^## [0-9]+\. / { exit }
+         s && /\(template-findings\.md\)/ { f = 1 } END { exit !f }' "$skill"; then pass
+else fail "the design-revision skill's section on cost does not name template-findings.md"; fi
 if [[ -d "$ROOT/.github" ]]; then
   form="$ROOT/.github/ISSUE_TEMPLATE/template-finding.md"
   if [[ -f "$form" ]] && grep -q '^## ' "$form"; then pass
   else fail "the issue template .github/ISSUE_TEMPLATE/template-finding.md is missing or has no field"; fi
   form_fields="$(grep '^## ' "$form" 2>/dev/null)"
-  skill_fields="$(awk '/^## [0-9]+\. What the work cost and what slowed it$/ { s = 1; next }
-                       s && /^## [0-9]+\. / { exit }
-                       s && /^```/ { b = !b; next }
-                       s && b && /^## / { print }' "$skill")"
+  skill_fields="$(awk '/^```/ { if (b) exit; b = 1; next }
+                       b && /^## / { print }' "$findings")"
   while IFS= read -r field; do
     [[ -n "$field" ]] || continue
     if grep -qxF -- "$field" <<< "$skill_fields"; then pass

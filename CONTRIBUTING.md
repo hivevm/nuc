@@ -186,11 +186,17 @@ The collector runs on the host, outside the container, which starts no container
 `host.docker.internal`. The collector listens on that interface. The event
 `claude_code.api_request` carries the tokens of each call.
 
-`nuc measure`, run on a branch, reads the tokens from the transcripts of Claude Code that the
-working tree's sessions left, and prints `tokens <n>`
-([its documentation](https://github.com/hivevm/nuc-tools#commands)). It counts every session of
-the working tree, subagents included, so its figure does not tell one change's sessions apart. A
-hand-off's `Measures:` line carries no tokens.
+`nuc measure` reads the tokens from the transcripts of Claude Code that the working tree's
+sessions left ([its documentation](https://github.com/hivevm/nuc-tools#commands)). It counts the
+sessions of the branch it runs on, subagents included, and those of each branch a `--branch`
+adds; `--finding` splits the figure into input, cache reads, cache written, and output. A
+hand-off's `Measures:` line carries its tokens as `tokens <fresh> + <cache reads> cached`, in the
+form and by the command of the `review` skill's
+[`after-review.md`](.agents/skills/review/after-review.md). Two limits shape the figure:
+- A session that spans several branches counts in full toward each.
+- A session in another worktree, such as a ticket's, has a transcript directory of its own,
+  which a run elsewhere does not read. So each ticket measures in its own worktree, and the
+  `feat/` branch that gathers it adds the tokens of the ticket's hand-off to its own.
 
 ## Git hooks
 
@@ -275,13 +281,13 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    `gh pr merge` or the web interface, which write a merge commit or new commits. Never use
    GitHub's "Update branch", which writes a merge; only "Update with rebase" keeps it linear.
 4. Rework it as often as needed: rebase it, regroup its commits, or drop what did not hold,
-   with `git rebase -i --autosquash`. `--autosquash` folds in the fixups a review leaves; section
-   5 of the [`review`](.agents/skills/review/SKILL.md#5-after-the-review) skill gives the forms
-   that need no editor. A pull request still open against the `feat/` branch is rebased onto the
-   rework.
+   with `git rebase -i --autosquash`. `--autosquash` folds in the fixups a review leaves;
+   [`after-review.md`](.agents/skills/review/after-review.md) of the `review` skill gives the
+   forms that need no editor. A pull request still open against the `feat/` branch is rebased
+   onto the rework.
 5. After a rework, review the whole branch at its head
    ([NUC-main-only-via-pr §5](docs/adr/NUC-main-only-via-pr.md)) and append its hand-off commit,
-   as section 5 of the [`review`](.agents/skills/review/SKILL.md#5-after-the-review) skill says.
+   as [`after-review.md`](.agents/skills/review/after-review.md) of the `review` skill says.
    The review binding sensor reads it in CI on every push. A fold
    that keeps the base and the tree of the reviewed head keeps the hand-off commit at the head,
    and needs no new review.

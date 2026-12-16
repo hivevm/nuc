@@ -7,8 +7,8 @@
 # runs the sensor against it, and asserts the exit code and the line a reader would meet. The
 # cases cover the count from the first commit and from the commit that set the date, a second
 # revision on one day, what is not counted (a docs-only commit, a merge, a change of the number),
-# the due message with its directories and their changes, the changes a closed spec covers, which
-# are left out, and the three ways the line fails to read.
+# the due message with its directories and their changes, the fixups and the changes a closed spec
+# covers, which are left out, and the three ways the line fails to read.
 #
 # Verifies: NUC-checks-are-bash
 # Inputs: scripts/sensor-revision-due.sh scripts/lib/
@@ -393,6 +393,68 @@ expect 0 "a due revision lists what no spec covers" "$d" "  - src/ (2 changes)"
 out="$(bash "$SENSOR" --root "$d" 2>&1)"
 if [[ "$out" != *"lib/"* ]]; then passed=$((passed + 1)); else
   failed=$((failed + 1)); echo "FAIL: a directory only a closed spec touched is listed" >&2; fi
+
+# --- the fixups, which the rebuild of their branch folds away -----------------------------------
+
+# lacks <name> <dir> <needle> — run the sensor; its output must not contain the needle.
+lacks() {
+  local out
+  out="$(bash "$SENSOR" --root "$2" 2>&1)"
+  if [[ "$out" != *"$3"* ]]; then passed=$((passed + 1)); return; fi
+  failed=$((failed + 1))
+  echo "FAIL: $1 (\"$3\" in the output)" >&2
+  while IFS= read -r l; do printf '    %s\n' "$l"; done <<< "$out" >&2
+}
+
+d="$(repo fixups)"
+change "$d" 2026-01-10 "feat: one" src/a.py
+change "$d" 2026-01-11 "feat: two" src/b.py
+change "$d" 2026-01-12 "fixup! feat: one" src/a.py
+change "$d" 2026-01-13 "squash! feat: two" src/b.py
+change "$d" 2026-01-14 "amend! feat: one" src/a.py
+expect 0 "a fixup, squash, or amend commit is no change" "$d" "2 of 20 changes outside docs/ since the first commit — not yet due"
+expect 0 "the fixups left out are named with their number" "$d" "  3 fixups are left out: the rebuild of their branch folds each into the commit it names (NUC-design-is-revised §4)."
+
+d="$(repo fixup-one)"
+change "$d" 2026-01-10 "feat: one" src/a.py
+change "$d" 2026-01-11 "fixup! feat: one" src/a.py
+expect 0 "a single fixup left out is named in the singular" "$d" "  1 fixup is left out: the rebuild of its branch folds it into the commit it names"
+
+d="$(repo fixup-lookalike)"
+change "$d" 2026-01-10 "docs: fixup! in the middle" src/a.py
+change "$d" 2026-01-11 "fixup: no bang" src/b.py
+change "$d" 2026-01-12 "fixup!no space" src/c.py
+change "$d" 2026-01-13 "Fixup! capital" src/d.py
+change "$d" 2026-01-14 "  fixup! leading spaces" src/e.py
+expect 0 "a subject that is no fixup's is a change" "$d" "5 of 20 changes outside docs/ since the first commit"
+lacks "a history without fixups names none" "$d" "fixup"
+
+d="$(repo fixup-docs)"
+change "$d" 2026-01-10 "feat: one" src/a.py
+change "$d" 2026-01-11 "fixup! docs: one" docs/x.md
+expect 0 "a fixup that touches only docs/ is neither a change nor left out" "$d" "1 of 20 changes"
+lacks "a fixup that touches only docs/ is not named as left out" "$d" "fixup"
+
+d="$(repo fixup-due "**Last design revision:** none yet, due after 2 changes.")"
+change "$d" 2026-01-10 "feat: one" a/x.py
+change "$d" 2026-01-11 "feat: two" a/y.py
+change "$d" 2026-01-12 "fixup! feat: one" b/x.py
+change "$d" 2026-01-13 "amend! feat: two" b/y.py
+expect 0 "a due revision counts no fixup" "$d" "2 changes outside docs/ since the first commit, due after 2 — DUE"
+expect 0 "a due revision lists a directory with its changes, not its fixups" "$d" "  - a/ (2 changes)"
+lacks "a due revision lists no directory only fixups touched" "$d" "  - b/"
+expect 0 "a due revision names the fixups it left out" "$d" "  2 fixups are left out"
+
+d="$(planned fixup-spec)"
+change "$d" 2026-02-02 "ticket 01 of s1" lib/a.py
+change "$d" 2026-02-03 "fixup! ticket 01 of s1" lib/a.py
+change "$d" 2026-02-04 "other" src/a.py
+change "$d" 2026-02-05 "close" -docs/plan/s1/spec.md
+expect 0 "a fixup a closed spec covers is counted once, as a fixup" "$d" "1 of 20 changes outside docs/ since 2026-02-01"
+expect 0 "the spec's line leaves the fixup to the fixups' line" "$d" "  1 change of the closed spec s1 is left out"
+expect 0 "the fixups' line names the fixup the spec also covers" "$d" "  1 fixup is left out"
+expect 0 "the fixups' line follows the spec's" "$d" "surveyed it (NUC-design-is-revised §4).
+  1 fixup is left out"
 
 # --- summary ---------------------------------------------------------------------------------
 

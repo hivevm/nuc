@@ -51,7 +51,9 @@ number of changes without a spec.
 4. **Count.** Without a spec, a revision comes due after a number of changes.
    `docs/ARCHITECTURE.md` holds the count on this line:
    `**Last design revision:** <YYYY-MM-DD [(<n>)] or none yet>, due after <N> changes.`
-   - A change is a commit that touches a path outside `docs/`. Merge commits do not count.
+   - A change is a commit that touches a path outside `docs/`. Merge commits do not count, nor
+     does a commit whose subject starts with `fixup! `, `squash! `, or `amend! `, since the
+     rebuild of its branch folds it into the commit it names.
    - The count starts at the commit that set the date of the line.
    - A change that a closed spec covers does not count, since the spec's own revision surveyed it.
      A spec is closed by the commit that deletes its `spec.md`. The revision-due sensor decides
@@ -125,9 +127,9 @@ The catalogue has no entry for these choices, and none of them needs an ADR.
 ## Enforcement
 
 `scripts/sensor-revision-due.sh` reads the line of the overview (clause 4).
-It reports the count since the line's date. Once the revision is due, it lists the top-level
-paths the changes touched. It fails only on a missing or unreadable line (clause 4), never on the
-count (clause 5). Its self-test cites this ADR.
+It reports the count since the line's date and how many fixups it left out.
+Once the revision is due, it lists the top-level paths the changes touched. It fails only on a
+missing or unreadable line (clause 4), never on the count (clause 5). Its self-test cites this ADR.
 
 **Not mechanically decidable:** the review holds whether:
 

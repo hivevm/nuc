@@ -125,19 +125,18 @@ file gained and lost (`git diff --stat`).
 Read what the work in scope cost. Four sources hold it:
 
 - the `Measures:` line of each branch's hand-off commit, in the form of
-  [`handoff.md`](../review/handoff.md): the seconds of the checks, the rounds of review, and
-  the repeats among them. A `feat/` branch's line sums its tickets';
+  [`handoff.md`](../review/handoff.md): the seconds of the checks, the rounds of review, the
+  repeats among them, and the tokens. A `feat/` branch's line sums its tickets';
 - [`scripts/sensor-work-measures.sh`](../../../scripts/sensor-work-measures.sh): the hours from
-  each branch's first commit to its merge, the rounds of review, and their repeats; `--verbose` of
-  the runner
-  prints each;
+  each branch's first commit to its merge, the rounds of review, their repeats, and the tokens,
+  and how many merges carry no tokens; `--verbose` of the runner prints each;
 - [`scripts/sensor-red-commits.sh`](../../../scripts/sensor-red-commits.sh): the commits that were
   red alone. It runs the checks once per commit, so it runs when the human asks;
 - the times [`scripts/check-all.sh`](../../../scripts/check-all.sh) prints: each check's, the
   slowest, and the whole run's.
 
-Tokens come from `nuc measure` or the export of
-[Measuring a session](../../../CONTRIBUTING.md#measuring-a-session) only where the human asks.
+The tokens of one session, subagent, or call come from `nuc measure --breakdown` or the export of
+[Measuring a session](../../../CONTRIBUTING.md#measuring-a-session), where the human asks.
 
 Look for what cost much and gave little: a merge with several rounds of review, a branch open long,
 a slow check that found nothing in scope, a commit red alone. Name the cause of each. A cause in
@@ -151,49 +150,8 @@ A backlog entry about the template, recorded by another session, is a source of 
 In the template's own repository, such a cause is a candidate for a ticket of step 7, like any
 other.
 
-In a derived project, write each finding about the template as a draft under
-`.scratch/template-findings/`, one file each
-([NUC-template-learns-from-projects §3](../../../docs/adr/NUC-template-learns-from-projects.md)).
-The draft has the fields of the issue template `template-finding.md` of `hivevm/nuc`, which the
-setup deletes from a project
-([NUC-template-learns-from-projects §2](../../../docs/adr/NUC-template-learns-from-projects.md)):
-
-```markdown
-## Template release
-
-## Concerns
-
-## Finding
-
-## Measures
-
-## Proposal
-```
-
-- *Template release* is the release the `Template release` line of the README names.
-- *Concerns* names the rule, file, or skill of the template.
-- *Finding* says what the work met.
-- *Measures* names the measures that show it, or reads "none".
-- *Proposal* says what the template changes.
-
-A draft carries no code, names, paths, or data of the project
-([NUC-template-learns-from-projects §2](../../../docs/adr/NUC-template-learns-from-projects.md)).
-List the drafts in the results of the revision, so that the human sees them before the session
-ends. The human decides whether to
-send each, as an issue of `hivevm/nuc`; the session opens none
-([NUC-template-learns-from-projects §4](../../../docs/adr/NUC-template-learns-from-projects.md)).
-Mark the backlog entry a draft came from as drafted, with a line `Drafted: <YYYY-MM-DD>` or a
-comment on its issue, and leave it
-([NUC-template-learns-from-projects §1](../../../docs/adr/NUC-template-learns-from-projects.md)).
-Draft no finding from an entry marked so. A revision that found nothing about the template drafts
-none.
-
-In the template's own repository, the open issues of that form are a second input
-([NUC-template-learns-from-projects §5](../../../docs/adr/NUC-template-learns-from-projects.md)).
-Their titles start with `[Finding]`. The human hands them over, or instructs the session to read
-them with `gh`. List each as a candidate for a ticket in the results. The human decides which
-becomes a ticket, and closes each issue listed, with a link to its ticket or the reason it was
-declined.
+Read [`template-findings.md`](template-findings.md) for each finding about the template, and in
+the template's own repository always.
 
 ## 7. File, do not fix
 

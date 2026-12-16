@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Sensor: what the merged work cost in time and in rounds of review.
+# Sensor: what the merged work cost in time, in rounds of review, and in tokens.
 #
 # For each of the ten newest merges on the first-parent line of main, it reports the branch, the
 # whole hours from the branch's first commit to its merge, and the rounds of review. A claim made
@@ -10,10 +10,14 @@
 # figure the line's end or a '|' follows, which for a branch that gathers others is their sum.
 # Without one, the rounds are unknown. Its 'repeats <n>', where the line has it, says how many of
 # them read again what an earlier round read, after its fixes: the first round of a ticket is no
-# repeat, nor is the one round of a whole branch after its tickets (the review skill, section 5).
+# repeat, nor is the one round of a whole branch after its tickets (review/after-review.md).
 # Each is a field of the line, between '|', that holds its name and one figure and nothing else. A
 # repeats field that holds more, stands twice, or names as many repeats as rounds or more reads
-# as unknown. A merge whose subject is GitHub's, 'Merge pull request #<n> from <owner>/<branch>',
+# as unknown. Its 'tokens <fresh> + <cache reads> cached' names the tokens of the branch and the
+# branches it gathers, as nuc measure counts them (review/after-review.md); any other tokens
+# field, 'tokens -' among them, or a second one leaves them unknown. The headline counts the
+# merges read whose tokens are unknown, so a hand-off that skipped them shows on every run.
+# A merge whose subject is GitHub's, 'Merge pull request #<n> from <owner>/<branch>',
 # is named by its number and branch; any other merge by its subject. The
 # merges read are those of scripts/sensor-release-notes.sh, its twin.
 #
@@ -55,7 +59,7 @@ if ((${#merges[@]} == 0)); then
   exit 0
 fi
 read_n=$((last < ${#merges[@]} ? last : ${#merges[@]}))
-echo "$NAME: ${#merges[@]} merge$( ((${#merges[@]} == 1)) || echo s) on main, the newest $read_n read."
+lines=() untokened=0
 
 for entry in "${merges[@]:0:read_n}"; do
   merge="${entry%% *}"
@@ -68,11 +72,15 @@ for entry in "${merges[@]:0:read_n}"; do
   [[ "$c" == - ]] || body="$(git -C "$ROOT" log -1 --format=%B "$c")"
   # The fields of the line, between '|'. A field is its name and one figure alone: a field that
   # lists several figures, or carries text after its figure, is no figure.
-  rounds="" repeats="" repeat_fields=0
+  rounds="" repeats="" repeat_fields=0 tokens="" token_fields=0
   IFS='|' read -r -a fields <<< "$(grep -m1 '^- Measures:' <<< "$body" | sed 's/^- Measures://')"
   for field in "${fields[@]}"; do
     read -r field <<< "$field"
     if [[ "$field" =~ ^review\ rounds\ ([0-9]+)$ ]]; then rounds="${BASH_REMATCH[1]}"
+    elif [[ "$field" == tokens* ]]; then
+      token_fields=$((token_fields + 1))
+      [[ "$field" =~ ^tokens\ ([0-9]+)\ \+\ ([0-9]+)\ cached$ ]] &&
+        tokens="tokens ${BASH_REMATCH[1]} + ${BASH_REMATCH[2]} cached"
     elif [[ "$field" == repeats* ]]; then
       repeat_fields=$((repeat_fields + 1))
       [[ "$field" =~ ^repeats\ ([0-9]+)$ ]] && repeats="${BASH_REMATCH[1]}"
@@ -84,6 +92,15 @@ for entry in "${merges[@]:0:read_n}"; do
       reviews+=", $repeats of them repeats"
     elif ((repeat_fields > 0)); then reviews+=", repeats unknown"; fi
   else reviews="rounds of review unknown"; fi
-  echo "  - $(merge_name "${entry#* }"): $hours h from its first commit to its merge, $reviews"
+  if [[ -z "$tokens" ]] || ((token_fields != 1)); then
+    tokens="tokens unknown" untokened=$((untokened + 1))
+  fi
+  lines+=("  - $(merge_name "${entry#* }"): $hours h from its first commit to its merge, $reviews, $tokens")
 done
+headline="$NAME: ${#merges[@]} merge$( ((${#merges[@]} == 1)) || echo s) on main, the newest $read_n read"
+if ((untokened > 0)); then
+  headline+="; $untokened of them $( ((untokened == 1)) && echo carries || echo carry) no tokens"
+fi
+echo "$headline."
+printf '%s\n' "${lines[@]}"
 exit 0
