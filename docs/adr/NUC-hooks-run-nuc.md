@@ -145,7 +145,8 @@ A project may choose:
   a `hook/` rule of that release (clause 3). A self-test with a fixture for each cites this ADR.
 - `scripts/check-devcontainer.sh` fails where a Dev Container definition lacks the Feature
   `ghcr.io/hivevm/features/nuc`, and holds its tag and lock as NUC-container-hides-host-daemon
-  decides (clause 4).
+  decides (clause 4). It also fails where the lock pins that Feature at no X.Y.Z, or at one older
+  than the `minimum` of `nuc.toml` (clauses 3 and 4).
 
 **Not mechanically decidable:** whether each job of CI that runs a hook installs `nuc` before it
 (clause 4); the review holds it.
