@@ -7,7 +7,7 @@ supports a tree of template v0.13. The template still carries the shims, the blo
 `minimum` of `nuc` 0.2.2. `nuc` 0.3.x refuses a v0.13 tree in `nuc gate` with exit 2, so the
 template skipped it (the human's choice of 2026-12-16).
 
-It waits on a release, not on a ticket, so no blocker names it. Claim it only once
+It also waits on a release, which no blocker can name. Claim it only once
 <https://github.com/hivevm/nuc-tools/releases> holds a 0.4.0 whose notes name template v0.13 as
 supported. A session that finds none stops before the claim and tells the human.
 
@@ -70,7 +70,7 @@ untouched unless the human says otherwise.
 
 ## Blocked by
 
-- None (can start immediately)
+- docs/plan/devcontainer-lock-meets-minimum/01-the-locked-nuc-feature-meets-the-minimum.md
 
 ## Mode
 
