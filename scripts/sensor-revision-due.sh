@@ -33,6 +33,11 @@
 # A spec closed before the line covers nothing the count reads and is skipped. The report names
 # how many it left out, and of which specs, three at most.
 #
+# A fixup is no change either: a commit whose subject starts with 'fixup! ', 'squash! ', or
+# 'amend! ', since the rebuild of its branch folds it into the commit it names. It is left out of
+# the count and of the directories, and never as a spec's change, so the report names it once,
+# on a line after the spec's.
+#
 # The line:  **Last design revision:** <YYYY-MM-DD [(<n>)] or none yet>, due after <N> changes.
 #
 # Pure bash + git + coreutils. Usage:
@@ -101,6 +106,14 @@ if git -C "$ROOT" rev-parse --verify -q HEAD >/dev/null; then
 fi
 changes=()
 ((${#range[@]})) && mapfile -t changes < <(git -C "$ROOT" rev-list --no-merges "${range[@]}" -- . ':(exclude)docs')
+
+# fixup — the changes whose subject starts with 'fixup! ', 'squash! ', or 'amend! ', the subjects
+# scripts/check-fixups.sh reads: the rebuild of their branch folds each into the commit it names,
+# so none is a change (NUC-design-is-revised §4).
+declare -A fixup=()
+((${#range[@]})) && while IFS= read -r line; do
+  [[ "${line#* }" =~ ^(fixup|squash|amend)!\  ]] && fixup[${line%% *}]=1
+done < <(git -C "$ROOT" log --no-merges --format='%H %s' "${range[@]}" -- . ':(exclude)docs')
 
 # named_commits <range> <spec> — each commit of the range whose message names a ticket of the spec
 # or the spec, as a word of its own, read with its lines joined. Only a name of letters, digits,
@@ -181,7 +194,7 @@ if ((${#changes[@]})); then
     while read -r c; do of_spec[$c]=1; done < <(named_commits "$span" "$spec")
     n=0
     while read -r c; do
-      [[ -n "${of_spec[$c]-}" && -z "${left[$c]-}" ]] && { left[$c]="$spec"; n=$((n + 1)); }
+      [[ -n "${of_spec[$c]-}" && -z "${left[$c]-}" && -z "${fixup[$c]-}" ]] && { left[$c]="$spec"; n=$((n + 1)); }
     done < <(git -C "$ROOT" rev-list --no-merges "$span" -- . ':(exclude)docs')
     ((n)) && [[ -z "${named[$spec]-}" ]] && { named[$spec]=1; closed+=("$spec"); }
     unset of_spec
@@ -189,7 +202,7 @@ if ((${#changes[@]})); then
     | awk '/^\001/ { c = substr($0, 2); next } /^docs\/plan\/[^\/]+\/spec\.md$/ { split($0, p, "/"); print c, p[3] }')
 fi
 counted=()
-for c in "${changes[@]}"; do [[ -n "${left[$c]-}" ]] || counted+=("$c"); done
+for c in "${changes[@]}"; do [[ -n "${left[$c]-}" || -n "${fixup[$c]-}" ]] || counted+=("$c"); done
 count=${#counted[@]}
 
 # The line on what was left out, where anything was.
@@ -204,6 +217,14 @@ if ((${#left[@]})); then
   fi
   n=${#left[@]}
   left_line="  $n change$( ((n == 1)) || echo s) of the closed $specs $( ((n == 1)) && echo is || echo are) left out: $whose surveyed $( ((n == 1)) && echo it || echo them) (NUC-design-is-revised §4)."
+fi
+# The fixups among the changes, which none of the lines above counts.
+n=0
+for c in "${changes[@]}"; do [[ -n "${fixup[$c]-}" ]] && n=$((n + 1)); done
+if ((n == 1)); then
+  left_line+="${left_line:+$'\n'}  1 fixup is left out: the rebuild of its branch folds it into the commit it names (NUC-design-is-revised §4)."
+elif ((n)); then
+  left_line+="${left_line:+$'\n'}  $n fixups are left out: the rebuild of their branch folds each into the commit it names (NUC-design-is-revised §4)."
 fi
 
 from="the first commit"
