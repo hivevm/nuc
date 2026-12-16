@@ -172,18 +172,20 @@ needs_run() {
 
 # The checks run side by side, as many at once as the machine has processors, or as
 # CHECK_ALL_JOBS says; 1 runs them one after another. Each writes to a file of its own, and the
-# files are printed in the order of the list below once all have finished, so the output reads as
-# a run one after another would. A check therefore depends on no other and writes nowhere another
-# reads: the self-tests build their fixtures in a directory of their own, and a run line added
-# for a project's build keeps to the same. A runner stopped by a signal stops the checks it
-# started and waits for them; what a check started in turn may outlive it.
+# files are printed in the order of the list below, each as soon as its check and every check
+# before it have ended, so the output reads as a run one after another would, and a check that
+# fails in seconds is named before the slowest ends. A check therefore depends on no other and
+# writes nowhere another reads: the self-tests build their fixtures in a directory of their own,
+# and a run line added for a project's build keeps to the same. A runner stopped by a signal
+# keeps what it printed, prints no further block, stops the checks it started, and waits for them;
+# a TERM in the middle of a block may cut it short. What a check started in turn may outlive it.
 max_jobs="${CHECK_ALL_JOBS:-$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
 if [[ ! "$max_jobs" =~ ^[1-9][0-9]*$ ]]; then
   echo "check-all: CHECK_ALL_JOBS is '$max_jobs', not a number of checks from 1 up" >&2
   exit 2
 fi
 out="$(mktemp -d)"
-labels=() kinds=() running=0
+labels=() kinds=() pids=() running=0 shown=0
 lock_held=0
 # stop — on every exit, a signal's included: stop every job the runner still has, the one started
 # an instant before included, wait for them, and remove their files.
@@ -230,7 +232,9 @@ fi
 # subshell passes a TERM on to the check and waits for it, so stop() returns once each has ended.
 # Its trap stands before the check starts. A TERM that comes before the subshell holds the
 # check's process id, between the fork and '$!' included, is noted, and the subshell stops the
-# check as soon as it holds the id: an exit there would leave the check running, orphaned.
+# check as soon as it holds the id: an exit there would leave the check running, orphaned. A check
+# that has ended leaves the file <i>.done last, and each time the runner waits for a free job it
+# shows what has ended (flush).
 run() {
   local label="$1" script="$2" i="${#labels[@]}"
   shift 2
@@ -239,9 +243,11 @@ run() {
   if ((changed_mode)) && ! needs_run "$script"; then
     echo "skipped — $skipped_note" > "$out/$i"
     echo 0 > "$out/$i.rc"
+    : > "$out/$i.done"
+    pids+=("")
     return
   fi
-  while ((running >= max_jobs)); do wait -n; running=$((running - 1)); done
+  while ((running >= max_jobs)); do wait -n; running=$((running - 1)); flush; done
   {
     check="" stopped=0 start=$SECONDS
     trap 'stopped=1; [[ -z "$check" ]] || { kill "$check" 2>/dev/null; wait "$check"; exit 143; }' TERM
@@ -251,8 +257,50 @@ run() {
     wait "$check"
     echo $? > "$out/$i.rc"
     echo $((SECONDS - start)) > "$out/$i.s"
+    : > "$out/$i.done"
   } &
+  pids+=("$!")
   running=$((running + 1))
+}
+
+failed=()
+slowest="" slowest_s=-1
+# show <i> — print the block of check i, as its kind and the mode say, and note its time and
+# whether it failed.
+show() {
+  local i="$1" secs took last first more
+  # The seconds the check ran, after its label; a check skipped in changed mode did not run.
+  secs="$(cat "$out/$i.s" 2>/dev/null)" took=""
+  if [[ -n "$secs" ]]; then
+    took=" ($secs s)"
+    ((secs > slowest_s)) && slowest="${labels[i]}" slowest_s="$secs"
+  fi
+  if [[ "$(cat "$out/$i.rc" 2>/dev/null)" != 0 ]]; then
+    failed+=("${labels[i]}")
+  elif ((!verbose)) && [[ "${kinds[i]}" == check ]]; then
+    last="$(grep -v '^[[:space:]]*$' "$out/$i" | tail -n 1)"
+    printf 'ok: %s%s%s\n' "${labels[i]}" "$took" "${last:+ — $last}"
+    grep -iE 'skip' "$out/$i" | grep -vxF -- "$last" | sed 's/^/    /'
+    return
+  elif ((!verbose)); then
+    first="$(grep -m1 -v '^[[:space:]]*$' "$out/$i")"
+    more="$(grep -cv '^[[:space:]]*$' "$out/$i")"
+    more=$((more - 1))
+    printf 'sensor: %s%s%s%s\n' "${labels[i]}" "$took" "${first:+ — $first}" \
+      "$( ((more > 0)) && echo " (+$more line$( ((more == 1)) || echo s); --verbose shows them)")"
+    return
+  fi
+  printf '\n==> %s%s\n' "${labels[i]}" "$took"
+  cat "$out/$i"
+}
+
+# flush — show, in the order of the list, each check not yet shown whose job has ended, up to
+# the first that has not.
+flush() {
+  while ((shown < ${#labels[@]})) && [[ -e "$out/$shown.done" ]]; do
+    show "$shown"
+    shown=$((shown + 1))
+  done
 }
 
 run "Documentation self-test" scripts/test-check-docs.sh
@@ -315,34 +363,13 @@ while IFS= read -r script; do
   run "${host%%/*}: ${script##*/}" "$script"
 done < <(host_scripts "$ROOT")
 
-wait
-
-failed=()
-slowest="" slowest_s=-1
-for i in "${!labels[@]}"; do
-  # The seconds the check ran, after its label; a check skipped in changed mode did not run.
-  secs="$(cat "$out/$i.s" 2>/dev/null)" took=""
-  if [[ -n "$secs" ]]; then
-    took=" ($secs s)"
-    ((secs > slowest_s)) && slowest="${labels[i]}" slowest_s="$secs"
-  fi
-  if [[ "$(cat "$out/$i.rc" 2>/dev/null)" != 0 ]]; then
-    failed+=("${labels[i]}")
-  elif ((!verbose)) && [[ "${kinds[i]}" == check ]]; then
-    last="$(grep -v '^[[:space:]]*$' "$out/$i" | tail -n 1)"
-    printf 'ok: %s%s%s\n' "${labels[i]}" "$took" "${last:+ — $last}"
-    grep -iE 'skip' "$out/$i" | grep -vxF -- "$last" | sed 's/^/    /'
-    continue
-  elif ((!verbose)); then
-    first="$(grep -m1 -v '^[[:space:]]*$' "$out/$i")"
-    more="$(grep -cv '^[[:space:]]*$' "$out/$i")"
-    more=$((more - 1))
-    printf 'sensor: %s%s%s%s\n' "${labels[i]}" "$took" "${first:+ — $first}" \
-      "$( ((more > 0)) && echo " (+$more line$( ((more == 1)) || echo s); --verbose shows them)")"
-    continue
-  fi
-  printf '\n==> %s%s\n' "${labels[i]}" "$took"
-  cat "$out/$i"
+# The rest, in the order of the list: wait for each job that has not ended, then show it. A job
+# the runner already took back while it waited for a free one is no longer its child, and its
+# wait returns at once; should a later job have taken over its process id, the wait lasts until
+# that job ends, which delays the block and changes nothing else.
+for ((i = shown; i < ${#labels[@]}; i++)); do
+  [[ -z "${pids[i]}" ]] || wait "${pids[i]}" 2>/dev/null
+  show "$i"
 done
 
 printf '\n'

@@ -343,15 +343,42 @@ for path in scripts/new.sh .agents/skills/x/SKILL.md .githooks/pre-push; do
 done
 
 # The checks run side by side; their output follows the order of the list, the first check
-# finishing last included, and one at a time on CHECK_ALL_JOBS=1.
+# finishing last included, and one at a time on CHECK_ALL_JOBS=1,
+# and on CHECK_ALL_JOBS=2, where blocks are shown while the runner still starts checks.
 d="$(repo order)"
 echo "sleep 0.5" >> "$d/${scripts[0]}"
 want="$(printf 'RAN %s\n' "${scripts[@]}")"
-for jobs in "" 1; do
+for jobs in "" 1 2; do
   got="$(CHECK_ALL_JOBS="$jobs" bash "$d/scripts/check-all.sh" 2>&1 | grep -oE 'RAN [^ ]+')"
   check "the output follows the order of the list${jobs:+ on CHECK_ALL_JOBS=$jobs}" \
     test "$got" = "$want"
 done
+
+# A check's block stands in the output as soon as it and every check before it have ended, not
+# once the slowest has (hivevm/nuc#115). The second check fails at once; the last waits for a file
+# the case writes once it reads the second check's block in the runner's output, or after five
+# seconds, and gives up after ten seconds with a word of its own. With two checks at once the
+# block is printed while the runner still starts checks, with one at a time between them, and
+# with a job for every check after the last has started.
+early() {
+  local d="$1" jobs="$2" runner seen=0
+  printf 'echo "EARLY %s"\nexit 1\n' "${scripts[1]}" >> "$d/${scripts[1]}"
+  # shellcheck disable=SC2016 # the stub's loop, not this script's
+  printf 'for _ in $(seq 100); do [[ -e "%s/release" ]] && exit 0; sleep 0.1; done; echo "GAVE UP"\n' \
+    "$d" >> "$d/${scripts[-1]}"
+  CHECK_ALL_JOBS="$jobs" bash "$d/scripts/check-all.sh" > "$d/out" 2>&1 &
+  runner=$!
+  for _ in $(seq 50); do
+    grep -qF "EARLY ${scripts[1]}" "$d/out" 2>/dev/null && { seen=1; break; }
+    sleep 0.1
+  done
+  touch "$d/release"
+  wait "$runner"
+  check "a check that fails at once is shown before the last check ends (CHECK_ALL_JOBS=$jobs)" \
+    test "$seen" -eq 1
+  check "the last check ran to its end (CHECK_ALL_JOBS=$jobs)" test -z "$(grep -F 'GAVE UP' "$d/out")"
+}
+for jobs in 2 1 $((${#scripts[@]} + 1)); do early "$(repo "early-$jobs")" "$jobs"; done
 
 # A passing check shows its last line and what it skipped, a sensor its first line and how many
 # more it has, one that fails all it prints, and --verbose everything.
@@ -466,6 +493,27 @@ sed 's|^    bash "\$ROOT/\$script" "\$@" > "\$out/\$i" 2>&1 &$|&\n    sleep 1|' 
 check "a copy of the runner waits between starting a check and taking its id" \
   test "$(grep -c '^    sleep 1$' "$d/scripts/check-all.sh")" -eq "$(($(grep -c '^    sleep 1$' "$RUNNER") + 1))"
 stopped "a runner stopped by TERM before a job holds its check's id" "$d"
+
+# A runner stopped while checks still run keeps the blocks it showed and shows nothing more: the
+# first check ends at once, every other sleeps, and the TERM comes once its block stands.
+d="$(repo stopped-shown)"
+for s in "${scripts[@]:1}"; do
+  # shellcheck disable=SC2016 # the stub's variable, not this script's
+  printf 'echo $$ >> "%s/pids"; exec sleep 60\n' "$d" >> "$d/$s"
+done
+bash "$d/scripts/check-all.sh" > "$d/out" 2>&1 &
+runner=$!
+shown=0
+for _ in $(seq 100); do grep -qF "RAN ${scripts[0]}" "$d/out" && { shown=1; break; }; sleep 0.1; done
+kill -TERM "$runner"
+wait "$runner"
+while read -r pid; do kill "$pid" 2>/dev/null; done < <(cat "$d/pids" 2>/dev/null)
+check "a stopped runner had shown the block of the check that ended" test "$shown" -eq 1
+check "a stopped runner keeps that block" grep -qF "RAN ${scripts[0]}" "$d/out"
+check "a stopped runner shows no block of a check that had not ended" \
+  test -z "$(grep -F "RAN ${scripts[1]}" "$d/out")"
+check "a stopped runner names no slowest check and no result" \
+  test -z "$(grep -E '^(Slowest:|All checks passed|FAILED:)' "$d/out")"
 
 d="$(repo unknown)"
 expect_exit "an unknown argument exits 2" 2 "$d" --everything
