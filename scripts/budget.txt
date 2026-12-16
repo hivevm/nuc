@@ -19,7 +19,7 @@
 350 docs/adr/NUC-container-hides-host-daemon.md
 934 docs/adr/NUC-decisions-are-proposed-then-accepted.md
 364 docs/adr/NUC-decisions-cite-tests.md
-527 docs/adr/NUC-design-is-revised.md
+562 docs/adr/NUC-design-is-revised.md
 818 docs/adr/NUC-documents-are-fixed.md
 574 docs/adr/NUC-hooks-run-nuc.md
 378 docs/adr/NUC-host-is-an-adapter.md
