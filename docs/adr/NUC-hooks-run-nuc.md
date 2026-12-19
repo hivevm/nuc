@@ -76,12 +76,10 @@ guard only `main` where it is absent.
    - It must run with a released `nuc` no older than the `minimum` of `nuc.toml` on the `PATH`.
    - It must run each row of the column of clause 7 with no `nuc` on the `PATH`.
 7. **Absence.** Where `nuc` is not on the `PATH`, a hook must keep git usable and must still
-   refuse a commit, a merge, or a push on `main`. It must pass the rest, and CI runs the checks on
-   the pull request. Each hook but `reference-transaction` must warn on a pass. That one passes
-   silently, since git runs it on every update of a ref. No hook may run a check or fall back to
-   bash. The column *Without `nuc`* of the table of the git hooks in `CONTRIBUTING.md` holds the
-   cases. `scripts/test-git-hooks.sh` asserts each by its exit code and its key
-   `[shim/<hook>:<reason>]`.
+   refuse a commit, a merge, or a push on `main`. It must pass the rest. CI then runs the checks on
+   the pull request. No hook may run a check or fall back to bash. The column *Without `nuc`* of
+   the table of the git hooks in `CONTRIBUTING.md` holds the cases, and which pass warns.
+   `scripts/test-git-hooks.sh` asserts each by its exit code and its key `[shim/<hook>:<reason>]`.
 
 **Out of scope:**
 
