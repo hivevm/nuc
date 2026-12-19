@@ -37,8 +37,10 @@ hooks and CI run them alike, but for the scripts of clause 7.
 5. **Three lists.** `scripts/check-all.sh`, the host's CI, and the required checks of
    `CONTRIBUTING.md` must agree. The CI runs the checks through the runner, in the one job of
    [NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md), and the required checks name that job.
-6. **Local gate.** The git hooks run the checks before a commit, a merge, and a push. Their other
-   refusals are [NUC-main-only-via-pr §6](NUC-main-only-via-pr.md). With `--changed`,
+6. **Local gate.** Where `nuc` is installed, the git hooks run the checks before a commit, a merge,
+   and a push. Where it is not, the hooks run no check, and the CI job runs them on the pull request
+   ([NUC-hooks-run-nuc §7](NUC-hooks-run-nuc.md)). The hooks' other refusals are
+   [NUC-main-only-via-pr §6](NUC-main-only-via-pr.md). With `--changed`,
    `scripts/check-all.sh` runs a self-test only where its `# Inputs:` line names a changed path. CI
    must run every self-test on `main`, and on a pull request that changes a path under `scripts/`,
    `.agents/skills/`, or `.githooks/`. On any other pull request it may run as `--changed` does.
