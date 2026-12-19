@@ -164,7 +164,6 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
   checks and the build, test, and lint commands of the README's **Build, Test & Run** section.
   CI runs the same on every pull request. Where `nuc` is installed, the git hooks run the checks
   before a commit, a merge, and a push ([NUC-checks-are-bash §6](docs/adr/NUC-checks-are-bash.md)).
-  Without it, CI alone runs them.
 - **New behaviour must ship with tests.** A bug fix must ship with a regression test that fails
   before the fix and passes after. For behaviour that is genuinely untestable, the agent must say
   so and why.

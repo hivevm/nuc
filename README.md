@@ -50,8 +50,9 @@ How it compares with other spec-driven approaches, as of December 2026:
 Where another fits better: OpenSpec is lighter for small changes to existing code. Spec Kit and
 Kiro generate the spec, plan, and tasks of a feature by command, and Kiro can turn requirements
 into property-based tests in its IDE. NUC asks for more setup in exchange for checks that hold
-for every agent and every human. Its core needs only git and bash, and `nuc` for its hooks; what
-GitHub reads and the scripts that call it are an adapter, which a project on another host removes.
+for every agent and every human. Its core needs only git and bash, and its hooks hand their work
+to `nuc` where it is installed; what GitHub reads and the scripts that call it are an adapter,
+which a project on another host removes.
 
 ## Overview
 

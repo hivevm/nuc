@@ -217,17 +217,16 @@ The hooks are the reference shims of `nuc`, the binary of
 ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md)). Each hands its decision to
 `nuc hook <name>` and runs the checks where `nuc` answers that they run.
 [`scripts/check-hooks.sh`](scripts/check-hooks.sh) fails on a hook that differs from its blob.
-A hook needs `nuc` on the `PATH`, no older than the `minimum` of [`nuc.toml`](nuc.toml), whose
-`rules` turn on every `hook/` rule; a project removes none of them. The Dev Container installs
+Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.toml`](nuc.toml),
+whose `rules` turn on every `hook/` rule; a project removes none of them. The Dev Container installs
 `nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`; a project that pins actions by
 commit SHA installs it by the installer of a release instead, as the ADR's latitude says. Outside
 the Dev Container, install it from the [releases](https://github.com/hivevm/nuc-tools/releases).
-With one too old, every hook refuses in a key, such as `[config/toml:old]`. Without it, the hooks
-act as the column *Without `nuc`* of the table below says
-([NUC-hooks-run-nuc §7](docs/adr/NUC-hooks-run-nuc.md)): they guard `main`, warn on the rest, and
-leave the checks to CI on the pull request. Until the hooks come from a release of `nuc-tools`
-whose shims do so, the shims of the release `.githooks/nuc.blobs` names refuse every hook without
-`nuc` instead, in a key such as `[shim/pre-commit:missing]`. A newer release replaces the hooks
+With one too old, every hook refuses in a key, such as `[config/toml:old]`. Without `nuc`, the
+shims of the release `.githooks/nuc.blobs` names still refuse every hook, in a key such as
+`[shim/pre-commit:missing]`. Once the hooks come from a release of `nuc-tools` whose shims act as
+[NUC-hooks-run-nuc §7](docs/adr/NUC-hooks-run-nuc.md) says, they guard `main` without `nuc`, warn
+on the rest, and leave the checks to CI on the pull request. A newer release replaces the hooks
 and the blob list from its `shims/` in one change, and the `minimum` with them.
 
 `merge.ff false` makes every merge a merge commit, so that any merge on `main` is a merge commit
@@ -240,6 +239,10 @@ fast-forward skips the documentation check of `pre-merge-commit`, and the push s
 brought. The merge driver of the ADR index keeps the rows both sides add and stops on its prose
 ([`.githooks/merge-adr-index`](.githooks/merge-adr-index)); without it, every row two branches
 append conflicts.
+
+The column *Without `nuc`* holds from the shims that act as
+[NUC-hooks-run-nuc §7](docs/adr/NUC-hooks-run-nuc.md) says; until then, every hook refuses without
+`nuc`.
 
 | Hook | Refuses | Without `nuc` | Bypassed by |
 |---|---|---|---|

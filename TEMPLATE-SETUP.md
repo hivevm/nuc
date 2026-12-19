@@ -226,7 +226,7 @@ README. What can go, and how:
     Layout, with the first two paragraphs of Git hooks, the first paragraph of Coding Agents, and
     the Dev Container in the workflow rewritten for the host. The git hooks still hand their work to
     `nuc` ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md)), which a contributor then installs
-    from a release, and without which they guard only `main`; in the README, Prerequisites and
+    from a release; in the README, Prerequisites and
     Getting Started; and the first bullet of Agent execution in [`SECURITY.md`](SECURITY.md).
 
   The link and layout checks fail on a file or a link left behind;
