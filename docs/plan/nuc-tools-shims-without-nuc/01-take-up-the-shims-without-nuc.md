@@ -30,10 +30,12 @@ In one change, as [NUC-hooks-run-nuc §2](../../adr/NUC-hooks-run-nuc.md) requir
   CI's install step gets a `nuc` no older than the minimum;
 - `scripts/test-git-hooks.sh` asserts the column *Without `nuc`* of the table of the git hooks in
   `CONTRIBUTING.md` in place of the refusals without `nuc`;
-- the messages of `scripts/check-devcontainer.sh` and the comment in
-  `.devcontainer/devcontainer.json` that say a hook without `nuc` refuses, and the two passages of
-  `CONTRIBUTING.md` that say the pinned shims still refuse every hook without `nuc`, change with
-  the shims.
+- every passage that says a hook without `nuc` refuses changes with the shims:
+  - `scripts/check-devcontainer.sh`, its header and its messages with the key
+    `devcontainer/nuc:absent`, and `scripts/fixtures/check-devcontainer.txt`;
+  - the comment on the `nuc` Feature in `.devcontainer/devcontainer.json`;
+  - in `CONTRIBUTING.md`, the paragraph on `nuc` in the section Git hooks and the line above its
+    table.
 
 From 0.3.0 on, the shims run `nuc gate` rather than `scripts/check-all.sh`. `nuc gate` runs the
 runner's list, the scripts it ports in-process, and every other line as bash. That touches
@@ -44,9 +46,9 @@ whether the take-up needs a correction of a `NUC-` ADR (`propose-adr`) or stays 
 ADRs in force decide. The parked branch stays untouched unless the human says otherwise.
 
 **Release gate.** Since #123, `main` carries NUC-hooks-run-nuc §7 while its hooks refuse every
-hook without `nuc`. The template cuts no release until this ticket has landed, or a derived
-project takes up an accepted clause that its own hooks break. A session asked to cut a release
-while this ticket is open stops and tells the human.
+hook without `nuc`. The template cuts no release until this ticket has landed. Otherwise a
+derived project takes up an accepted clause that its own hooks break. A session asked to cut a
+release while this ticket is open stops and tells the human.
 
 ## Acceptance criteria
 
@@ -72,8 +74,8 @@ while this ticket is open stops and tells the human.
 - [ ] Given a runner list without the label `Documentation consistency`, when the release's
       `pre-commit` shim runs on a documentation-only commit, then the behaviour the release notes
       name holds, and `scripts/check-all.sh` still carries that label.
-- [ ] Given the take-up, when `git grep -n "missing]" -- ":!.githooks"` runs, then no line it
-      finds says that a hook without `nuc` refuses.
+- [ ] Given the take-up, when a reader goes through each passage of the build list above, then
+      none says that a hook without `nuc` refuses.
 - [ ] Given the hand-off, then it lists under "A derived project acts on" each step of the
       take-up, the new `minimum` among them, the column *Without `nuc`* of the table of the git
       hooks, and which nuc-tools release notes a project reads.
