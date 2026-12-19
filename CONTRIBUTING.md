@@ -26,9 +26,9 @@ Authority runs **specification → accepted ADRs → task**
    of integration ([NUC-main-only-via-pr](docs/adr/NUC-main-only-via-pr.md)). Run
    [`scripts/check-all.sh`](scripts/check-all.sh) locally before pushing
    ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI runs on every
-   pull request, and the repository's git hooks run them for you ([Git hooks](#git-hooks)). They
-   need bash 4.4 or later and coreutils, already in the Dev Container, and the hooks need `nuc`
-   ([Git hooks](#git-hooks)). Only the shell lint
+   pull request, and where `nuc` is installed, the repository's git hooks run them for you
+   ([Git hooks](#git-hooks)). They need bash 4.4 or later and coreutils, already in the Dev
+   Container. Only the shell lint
    additionally needs [ShellCheck](https://www.shellcheck.net), which the Dev Container installs;
    elsewhere it skips itself where that is missing, and CI runs it always. On macOS, whose bash
    is 3.2, install a current one, such as Homebrew's. On Windows they run under Git Bash in a
@@ -217,14 +217,17 @@ The hooks are the reference shims of `nuc`, the binary of
 ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md)). Each hands its decision to
 `nuc hook <name>` and runs the checks where `nuc` answers that they run.
 [`scripts/check-hooks.sh`](scripts/check-hooks.sh) fails on a hook that differs from its blob.
-A hook needs `nuc` on the `PATH`, no older than the `minimum` of [`nuc.toml`](nuc.toml), whose
-`rules` turn on every `hook/` rule; a project removes none of them. The Dev Container installs
+Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.toml`](nuc.toml),
+whose `rules` turn on every `hook/` rule; a project removes none of them. The Dev Container installs
 `nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`; a project that pins actions by
 commit SHA installs it by the installer of a release instead, as the ADR's latitude says. Outside
-the Dev Container, install it from the [releases](https://github.com/hivevm/nuc-tools/releases)
-before the first commit. Without it, or with one too old, every hook refuses in a key, such as
-`[shim/pre-commit:missing]` or `[config/toml:old]`, and falls back to nothing. A newer release
-replaces the hooks and the blob list from its `shims/` in one change, and the `minimum` with them.
+the Dev Container, install it from the [releases](https://github.com/hivevm/nuc-tools/releases).
+With one too old, every hook refuses in a key, such as `[config/toml:old]`. Without `nuc`, the
+shims of the release `.githooks/nuc.blobs` names still refuse every hook, in a key such as
+`[shim/pre-commit:missing]`. Once the hooks come from a release of `nuc-tools` whose shims act as
+[NUC-hooks-run-nuc §7](docs/adr/NUC-hooks-run-nuc.md) says, they guard `main` without `nuc`, warn
+on the rest, and leave the checks to CI on the pull request. A newer release replaces the hooks
+and the blob list from its `shims/` in one change, and the `minimum` with them.
 
 `merge.ff false` makes every merge a merge commit, so that any merge on `main` is a merge commit
 the `pre-merge-commit` hook refuses, and any other merge one it gates; a fast-forward would make
@@ -237,12 +240,17 @@ brought. The merge driver of the ADR index keeps the rows both sides add and sto
 ([`.githooks/merge-adr-index`](.githooks/merge-adr-index)); without it, every row two branches
 append conflicts.
 
-| Hook | Refuses | Bypassed by |
-|---|---|---|
-| `reference-transaction` | moving the local `main` to a commit `origin/main` lacks: by a commit, merge, cherry-pick, reset, or `git branch -f`. It lets through `git merge --ff-only origin/main`, a reset to it, `git fetch origin main:main`, a write of `main` where it already is, and a deletion. Needs git 2.28 or later. | running git without the hooks (`git -c core.hooksPath=/dev/null`), or moving `origin/main` by hand; not by `--no-verify` |
-| `pre-commit` | a commit on `main`; any other commit while `scripts/check-docs.sh` is red on the working tree; the conclusion of a conflicted merge on a `feat/` branch, and elsewhere while `scripts/check-all.sh --changed` is red | `--no-verify` |
-| `pre-merge-commit` | a merge on `main` or on a `feat/` branch; a merge into any other branch while `scripts/check-docs.sh` is red | `--no-verify` |
-| `pre-push` | a push to the remote's `main`, a deletion included; any other push while `scripts/check-all.sh --changed` is red, except one that only deletes, and one from a clean working tree whose tree the checks passed on before, as after a rework that only regroups | `--no-verify`, as the claim on a ticket does ([NUC-main-only-via-pr §6](docs/adr/NUC-main-only-via-pr.md)); a tree written by hand into `checks-green-trees` of the git directory |
+The column *Without `nuc`* holds only from the shims that act as
+[NUC-hooks-run-nuc §7](docs/adr/NUC-hooks-run-nuc.md) says; the paragraph on `nuc` above says what
+the pinned shims do until then.
+
+| Hook | Refuses | Without `nuc` | Bypassed by |
+|---|---|---|---|
+| `reference-transaction` | moving the local `main` to a commit `origin/main` lacks: by a commit, merge, cherry-pick, reset, or `git branch -f`. It lets through `git merge --ff-only origin/main`, a reset to it, `git fetch origin main:main`, a write of `main` where it already is, and a deletion. Needs git 2.28 or later. | passes every update, without a warning: git runs it on every update of a ref | running git without the hooks (`git -c core.hooksPath=/dev/null`), or moving `origin/main` by hand; not by `--no-verify` |
+| `pre-commit` | a commit on `main`; any other commit while `scripts/check-docs.sh` is red on the working tree; the conclusion of a conflicted merge on a `feat/` branch, and elsewhere while `scripts/check-all.sh --changed` is red | refuses a commit on `main`; passes every other commit with a warning, and runs no check | `--no-verify` |
+| `pre-merge-commit` | a merge on `main` or on a `feat/` branch; a merge into any other branch while `scripts/check-docs.sh` is red | refuses a merge on `main`; passes every other merge with a warning, and runs no check | `--no-verify` |
+| `pre-push` | a push to the remote's `main`, a deletion included; any other push while `scripts/check-all.sh --changed` is red, except one that only deletes, and one from a clean working tree whose tree the checks passed on before, as after a rework that only regroups | refuses a push to the remote's `main`, a deletion included; passes every other push with a warning, and runs no check | `--no-verify`, as the claim on a ticket does ([NUC-main-only-via-pr §6](docs/adr/NUC-main-only-via-pr.md)); a tree written by hand into `checks-green-trees` of the git directory |
+| `merge-adr-index` | nothing: it merges the rows of the ADR index from both sides, and stops on a conflict in its prose | merges the index as text, with a warning | a clone without the driver, which merges the index as text |
 
 With `--changed`, the self-tests of what the branch left untouched since `main` are skipped. CI runs
 every one on a pull request that changes a path under `scripts/`, `.agents/skills/`, or
