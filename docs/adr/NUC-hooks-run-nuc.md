@@ -28,9 +28,10 @@ the compiled messages of `nuc` cannot, and the check of the Dev Container asks f
 the hooks path. These files change with the hooks, so the switch happens in the template.
 
 A clone is also worked on where nobody can install `nuc`: a web editor, a locked-down machine,
-a contributor who clones once to fix a typo, or the cloud sandbox of a hosted agent. Kiro's
-autonomous agent, for one, reads `AGENTS.md` as its steering, clones the repository into a
-sandbox of its own, and opens a pull request; that sandbox has no `nuc`. A hook that refuses
+a contributor who clones once to fix a typo, or the cloud sandbox of a hosted agent. Kiro's web
+agent, for one, reads `AGENTS.md` as its steering and works a clone in a sandbox of its own, set
+up from the project's settings. Where that setup enables the hooks but installs no `nuc`, every
+hook refuses. A hook that refuses
 there leaves git unusable, and the contributor learns to bypass every hook, the guard of
 `main` included. The checks already run in CI on every pull request
 ([NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md)), so there the local gate adds speed, not
@@ -51,8 +52,8 @@ guard only `main` where it is absent.
    `pre-push`, `reference-transaction`, and `merge-adr-index`, is the file of the same name under
    `shims/` of a release of `hivevm/nuc-tools`, unchanged. That release ends every refusal and
    every warning of a hook in a key, those of `nuc.toml` included. Its shims act without `nuc` as
-   clause 7 says. A hook itself must need no more than a POSIX sh and git, and `nuc` on the `PATH`
-   where `nuc` decides. The checks it runs need what
+   clause 7 says. A hook itself must need no more than a POSIX sh and git, and, where it hands
+   off, `nuc` on the `PATH`. The checks it runs need what
    [NUC-checks-are-bash §1](NUC-checks-are-bash.md) names. Where `nuc` is installed, a hook hands
    its work to `nuc hook <name>`. `nuc` refuses and passes as the table of the git hooks in
    `CONTRIBUTING.md` says. The hook runs the checks as
@@ -74,18 +75,11 @@ guard only `main` where it is absent.
    code and its key, never by its wording.
    - It must run with a released `nuc` no older than the `minimum` of `nuc.toml` on the `PATH`.
    - It must run each case of clause 7 with no `nuc` on the `PATH`.
-7. **Absence.** Where `nuc` is not on the `PATH`, the hooks act as follows:
-   - `pre-commit` and `pre-merge-commit` must refuse a commit and a merge on `main`.
-   - `pre-push` must refuse a push that updates or deletes the remote's `main`.
-   - `pre-commit`, `pre-merge-commit`, and `pre-push` must pass every other commit, merge, and
-     push. Each must print a warning that names where to install `nuc` and that CI runs the checks
-     on the pull request.
-   - `merge-adr-index` must merge the ADR index as text, as a clone without the driver does, and
-     must print a warning.
-   - `reference-transaction` must pass without a warning, since git runs it on every update of a
-     ref.
-   - Each refusal and each warning must end in its key.
-   - No hook may run a check, and no hook may fall back to bash.
+7. **Absence.** Where `nuc` is not on the `PATH`, a hook must keep git usable and must still
+   refuse a commit, a merge, or a push on `main`. It must pass the rest with a warning, and CI
+   runs the checks on the pull request. No hook may run a check or fall back to bash. The column
+   *Without `nuc`* of the table of the git hooks in `CONTRIBUTING.md` holds the cases, and
+   `scripts/test-git-hooks.sh` asserts each by its exit code and key.
 
 **Out of scope:**
 
@@ -164,8 +158,9 @@ A project may choose:
 - Positive: a contributor without `nuc` commits, merges, and pushes branches, warned each time,
   and CI runs the checks on the pull request.
 - Negative: without `nuc`, a red tree reaches the remote on a branch. The rules of `feat/` branches
-  and the guard of the local `main` against a commit `origin/main` lacks go unenforced. The checks
-  and the review of the pull request catch what would reach `main`.
+  and the guard of the local `main` against a commit `origin/main` lacks go unenforced. The latter
+  goes silently: `reference-transaction` passes without a warning, since git runs it on every
+  update of a ref. The checks and the review of the pull request catch what would reach `main`.
 - Negative: the guard of `main` without `nuc` decides in sh what the rules `hook/commit-on-main`,
   `hook/merge-on-main`, and `hook/push-to-main` of `nuc` decide, a second implementation of three
   rules.
@@ -185,8 +180,8 @@ A project may choose:
 - `scripts/test-git-hooks.sh` runs every row of the table of the git hooks on fixture repositories
   with the hooks under `.githooks/`. It asserts each refusal by its exit code and its key. Among
   them is a hook with a `nuc` older than the minimum (clauses 1, 5, and 6). With no `nuc` on the
-  `PATH`, it asserts the refusal of a commit, a merge, and a push on `main` (clause 7). It asserts
-  the pass and the warning of each other case by exit code and key. It cites this ADR.
+  `PATH`, it runs every row of the column *Without `nuc`*. It asserts each refusal and each warning
+  there by exit code and key (clause 7). It cites this ADR.
 - A check of the hooks' blobs against the blob list fails where a listed hook is not the shim it
   names (clause 2), and where `nuc.toml` names a `minimum` below the release of the shims or lacks
   a `hook/` rule of that release (clause 3). A self-test with a fixture for each cites this ADR.
@@ -195,5 +190,8 @@ A project may choose:
   decides (clause 4). It also fails where the lock pins that Feature at no X.Y.Z, or at one older
   than the `minimum` of `nuc.toml` (clauses 3 and 4).
 
-**Not mechanically decidable:** whether each job of CI that runs a hook installs `nuc` before it
-(clause 4); the review holds it.
+**Not mechanically decidable:** the review holds these:
+
+- whether each job of CI that runs a hook installs `nuc` before it (clause 4);
+- what the warning of clause 7 says, since a test reads a key and never a wording (clause 6);
+- that a hook without `nuc` runs no check and falls back to no bash (clause 7).
