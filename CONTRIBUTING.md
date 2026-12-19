@@ -26,9 +26,9 @@ Authority runs **specification → accepted ADRs → task**
    of integration ([NUC-main-only-via-pr](docs/adr/NUC-main-only-via-pr.md)). Run
    [`scripts/check-all.sh`](scripts/check-all.sh) locally before pushing
    ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI runs on every
-   pull request, and the repository's git hooks run them for you ([Git hooks](#git-hooks)). They
-   need bash 4.4 or later and coreutils, already in the Dev Container, and the hooks hand their work
-   to `nuc` where it is installed ([Git hooks](#git-hooks)). Only the shell lint
+   pull request, and where `nuc` is installed, the repository's git hooks run them for you
+   ([Git hooks](#git-hooks)). They need bash 4.4 or later and coreutils, already in the Dev
+   Container. Only the shell lint
    additionally needs [ShellCheck](https://www.shellcheck.net), which the Dev Container installs;
    elsewhere it skips itself where that is missing, and CI runs it always. On macOS, whose bash
    is 3.2, install a current one, such as Homebrew's. On Windows they run under Git Bash in a
@@ -240,9 +240,9 @@ brought. The merge driver of the ADR index keeps the rows both sides add and sto
 ([`.githooks/merge-adr-index`](.githooks/merge-adr-index)); without it, every row two branches
 append conflicts.
 
-The column *Without `nuc`* holds from the shims that act as
-[NUC-hooks-run-nuc §7](docs/adr/NUC-hooks-run-nuc.md) says; until then, every hook refuses without
-`nuc`.
+The column *Without `nuc`* holds only from the shims that act as
+[NUC-hooks-run-nuc §7](docs/adr/NUC-hooks-run-nuc.md) says; the paragraph on `nuc` above says what
+the pinned shims do until then.
 
 | Hook | Refuses | Without `nuc` | Bypassed by |
 |---|---|---|---|
