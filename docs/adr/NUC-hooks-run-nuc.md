@@ -27,12 +27,15 @@ wording, the self-test of the normalize skill expects the hooks' citations to fo
 the compiled messages of `nuc` cannot, and the check of the Dev Container asks for `.githooks` as
 the hooks path. These files change with the hooks, so the switch happens in the template.
 
-A clone is also worked on where nobody can install `nuc`: a web editor, a locked-down machine, a
-contributor who clones once to fix a typo. A hook that refuses there leaves git unusable, and the
-contributor learns to bypass every hook, the guard of `main` included. The checks already run in CI
-on every pull request ([NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md)), so there the local
-gate adds speed, not the last word. `main` is the exception: the template ships no setting of the
-host that protects it, so a commit on `main` or a push to it without the hook reaches every clone.
+A clone is also worked on where nobody can install `nuc`: a web editor, a locked-down machine,
+a contributor who clones once to fix a typo, or the cloud sandbox of a hosted agent. Kiro's
+autonomous agent, for one, reads `AGENTS.md` as its steering, clones the repository into a
+sandbox of its own, and opens a pull request; that sandbox has no `nuc`. A hook that refuses
+there leaves git unusable, and the contributor learns to bypass every hook, the guard of
+`main` included. The checks already run in CI on every pull request
+([NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md)), so there the local gate adds speed, not
+the last word. `main` is the exception: the template ships no setting of the host that protects
+it, so a commit on `main` or a push to it without the hook reaches every clone.
 
 Three more forces bound the answer. A hook that passes silently when it cannot decide is a gate
 nobody knows is missing. A shim edited by hand, or left behind a `nuc` release, decides
@@ -146,6 +149,9 @@ A project may choose:
   <https://github.com/hivevm/nuc-tools>: the shims, their answers, and their keys.
 - Dev Container Features — <https://containers.dev/features>: a Feature installs a tool at build
   time, locked by its digest.
+- Kiro, *Steering* — <https://kiro.dev/docs/steering/>, and *Autonomous agent sandbox* —
+  <https://kiro.dev/docs/autonomous-agent/sandbox>: a hosted agent that reads `AGENTS.md` and
+  works a clone in a sandbox of its own.
 
 ## Consequences
 
