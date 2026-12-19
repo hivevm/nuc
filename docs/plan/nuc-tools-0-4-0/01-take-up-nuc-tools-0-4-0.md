@@ -28,6 +28,16 @@ against both, and brings the human the question whether the take-up needs a corr
 `NUC-` ADR (`propose-adr`) or stays inside what the ADRs in force decide. The parked branch stays
 untouched unless the human says otherwise.
 
+Since #123, [NUC-hooks-run-nuc §1](../../adr/NUC-hooks-run-nuc.md) requires shims that act
+without `nuc` as [NUC-hooks-run-nuc §7](../../adr/NUC-hooks-run-nuc.md) says. The shims of 0.4.0,
+released 2026-12-18, do not: `shims/pre-commit` still refuses with `[shim/pre-commit:missing]`. So
+the take-up waits for the first release whose shims guard `main` and warn on the rest, 0.4.x or
+later, and takes that one up instead of 0.4.0. A session that finds none stops before the claim and
+tells the human. The same change replaces the refusals without `nuc` in
+`scripts/test-git-hooks.sh`, the messages of `scripts/check-devcontainer.sh` that say a hook
+without `nuc` refuses, the comment in `.devcontainer/devcontainer.json`, and the paragraph of
+`CONTRIBUTING.md` that says the shims in `.githooks/nuc.blobs` still refuse.
+
 ## Acceptance criteria
 
 - [ ] Given `nuc` 0.4.0 is released with support for template v0.13, when the session starts,
@@ -39,6 +49,10 @@ untouched unless the human says otherwise.
 - [ ] Given `nuc` 0.4.0 on the `PATH`, when `scripts/test-git-hooks.sh` runs, then every row of
       the table of the git hooks in `CONTRIBUTING.md` holds, each refusal asserted by its exit code
       and key, a `nuc` older than 0.4.0 among them (NUC-hooks-run-nuc §6).
+- [ ] Given no `nuc` on the `PATH`, when `scripts/test-git-hooks.sh` runs, then every row of the
+      column *Without `nuc`* of that table holds: a commit, a merge, and a push on `main` refused,
+      every other one passed with a warning, each asserted by its exit code and key
+      (NUC-hooks-run-nuc §7).
 - [ ] Given a commit, a merge, and a push in this repository with `nuc` 0.4.0, when each hook
       runs, then `nuc gate` runs the runner's list to the end and does not refuse the tree as
       too new.
@@ -57,8 +71,9 @@ untouched unless the human says otherwise.
   `.devcontainer/devcontainer.json`, `.devcontainer/devcontainer-lock.json`,
   `.github/workflows/checks.yml` (the step that installs `nuc`), `scripts/test-git-hooks.sh`,
   `scripts/check-hooks.sh` and its self-test, `CONTRIBUTING.md` (the table of the git hooks),
-  `scripts/check-all.sh` where the shims need a label of it
-- ADRs: [NUC-hooks-run-nuc §1–§6](../../adr/NUC-hooks-run-nuc.md),
+  `scripts/check-all.sh` where the shims need a label of it, `scripts/check-devcontainer.sh` and
+  its fixtures
+- ADRs: [NUC-hooks-run-nuc §1–§7](../../adr/NUC-hooks-run-nuc.md),
   [NUC-checks-are-bash §6](../../adr/NUC-checks-are-bash.md),
   [NUC-container-hides-host-daemon §3](../../adr/NUC-container-hides-host-daemon.md)
 - Golden path: commit 275a964, `feat(hooks): the git hooks are the pinned shims of nuc`, which
