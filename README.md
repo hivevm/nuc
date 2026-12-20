@@ -85,7 +85,7 @@ goals live in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md), the vocabulary i
 1. Open the repository in VS Code and choose **Reopen in Container**. The Dev Container and the
    preconfigured agent extensions build automatically, and the container enables the repository's
    git hooks with the merge settings they rely on ([Git hooks](CONTRIBUTING.md#git-hooks)). Working
-   outside the container? Run the three commands listed there yourself, once per clone.
+   outside the container? Run the commands listed there yourself, once per clone.
 2. Authenticate your coding agent inside the container (for Claude Code: `claude login`).
 3. Start working with the agent. Drive the work from the specification and the ADRs.
 
