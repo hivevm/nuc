@@ -83,9 +83,8 @@ guard only `main` where it is absent.
 
 **Out of scope:**
 
-- the checks and sensors, which stay bash scripts under
-  [NUC-checks-are-bash](NUC-checks-are-bash.md), and the rules of `nuc check` that would replace
-  them;
+- the checks and sensors, which are bash scripts, and which of them `nuc gate` may run as a port of
+  its own ([NUC-checks-are-bash §3](NUC-checks-are-bash.md));
 - an update of `nuc` by `nuc` itself;
 - how `nuc-tools` builds, tests, and releases `nuc` and its shims;
 - hooks a project adds of its own.
@@ -170,10 +169,7 @@ A project may choose:
 - Negative: the shims cite clauses of `NUC-` ADRs, and those citations follow a release of
   `nuc-tools`, not a normalization: the checks and the map script skip the pinned files. A
   release that moves such a clause leaves the citation stale until the next shims.
-- Follow-ups: a release of `nuc-tools` whose shims act as clause 7 says, and its take-up; the
-  correction in place of clause 3 of NUC-checks-are-bash, its scope, and its
-  latitude, which lands with the switch of the hooks; the checks behind `nuc check`; an update of
-  `nuc` by itself.
+- Follow-ups: an update of `nuc` by itself.
 
 ## Enforcement
 
