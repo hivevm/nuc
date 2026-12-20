@@ -701,8 +701,9 @@ anchor_resolves() {
   if [[ "$frag" =~ ^L([0-9]+)(-L([0-9]+))?$ ]]; then
     start="${BASH_REMATCH[1]}"; end="${BASH_REMATCH[3]:-$start}"
     lines="$(wc -l < "$file")"
-    # +1 tolerates a final line with no trailing newline (uncounted by wc -l).
-    (( start >= 1 && end >= start && end <= lines + 1 ))
+    # wc -l counts newlines, so a last line without one is added; the substitution drops a newline.
+    [[ -z "$(tail -c 1 "$file")" ]] || (( lines += 1 ))
+    (( start >= 1 && end >= start && end <= lines ))
     return
   fi
   case "$file" in
