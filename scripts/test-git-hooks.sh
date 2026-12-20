@@ -593,6 +593,7 @@ git -C "${d:?}" switch -q --detach
 PATH="$bare_path" expect warn "a commit on a detached HEAD without nuc is on no branch and passes with a warning" "$d" \
   "[shim/pre-commit:absent]" commit -q --allow-empty -m x
 git -C "${d:?}" switch -q feature
+g "$d" -c core.hooksPath=/dev/null commit -q --allow-empty -m both
 git -C "${d:?}" -c core.hooksPath=/dev/null branch -f main feature
 PATH="$bare_path" expect refuse "a push of main and a branch together without nuc" "$d" "[shim/pre-push:absent-main]" \
   push -q origin feature main
