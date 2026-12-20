@@ -15,7 +15,7 @@
 1998 AGENTS.md
 536 docs/adr/NUC-adrs-are-named-by-category.md
 329 docs/adr/NUC-base-is-fixed.md
-822 docs/adr/NUC-checks-are-bash.md
+842 docs/adr/NUC-checks-are-bash.md
 350 docs/adr/NUC-container-hides-host-daemon.md
 934 docs/adr/NUC-decisions-are-proposed-then-accepted.md
 364 docs/adr/NUC-decisions-cite-tests.md

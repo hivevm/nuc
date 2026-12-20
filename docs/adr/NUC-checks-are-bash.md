@@ -40,8 +40,9 @@ hooks and CI run them alike, but for the scripts of clause 7.
 6. **Local gate.** Where `nuc` is installed, the git hooks run the checks before a commit, a merge,
    and a push. Where it is not, the hooks run no check, and the CI job runs them on the pull request
    ([NUC-hooks-run-nuc §7](NUC-hooks-run-nuc.md)). The hooks' other refusals are
-   [NUC-main-only-via-pr §6](NUC-main-only-via-pr.md). With `--changed`,
-   `scripts/check-all.sh` runs a self-test only where its `# Inputs:` line names a changed path. CI
+   [NUC-main-only-via-pr §6](NUC-main-only-via-pr.md). The hooks run the list of
+   `scripts/check-all.sh` by `nuc gate`, which leaves the self-tests of the scripts `nuc` ports to
+   CI. With `--changed`, a self-test runs only where its `# Inputs:` line names a changed path. CI
    must run every self-test on `main`, and on a pull request that changes a path under `scripts/`,
    `.agents/skills/`, or `.githooks/`. On any other pull request it may run as `--changed` does.
 7. **On instruction.** Three kinds of script run only on a human's instruction, never in
