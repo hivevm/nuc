@@ -11,7 +11,9 @@
 # changes files, and the newest of several. Others cover a merge on the branch and main taken up
 # by one, and a base that does not resolve. The cases after them commit ADRs and code together
 # and apart: the text of an ADR with other paths is listed, its Status, Date, and Deciders lines
-# and the index are not, inside a merged branch too.
+# and the index are not, inside a merged branch too. The last ones hold the template's correction
+# of its own ADRs: with their lines of the budget and the text that cites them it is not listed,
+# with anything else, or in a derived project, it is.
 #
 # Verifies: NUC-checks-are-bash
 # Inputs: scripts/sensor-review-binding.sh scripts/lib/
@@ -373,6 +375,120 @@ expect 0 "a hand-off commit at the head still lists the mixed commit" "$d" \
   "mixed on the topic: changes the text"
 expect 0 "a hand-off commit at the head counts the mixed commits in its headline" "$d" \
   "which covers the 2 commits since $(g "$d" rev-parse --short base); 2 findings below."
+
+# --- the template's correction of its own ADRs -----------------------------------------------
+
+# The identifiers of the fixture's NUC- ADRs, assembled so that check-docs.sh reads no reference.
+NUC_ONE="NUC""-rule-one" NUC_TWO="NUC""-rule-two"
+
+# template_repo <name> — the repository of adr_repo as the template's: TEMPLATE-SETUP.md, two
+# NUC- ADRs, their lines of the budget, and a guide of two paragraphs that cites the first.
+template_repo() {
+  local dir id
+  dir="$(adr_repo "$1")"
+  mkdir -p "$dir/scripts"
+  echo "# Template setup" > "$dir/TEMPLATE-SETUP.md"
+  for id in "$NUC_ONE" "$NUC_TWO"; do
+    printf '# %s: A rule\n\n- **Status:** 🟢 accepted\n\n## Decision\n\n1. One.\n' "$id" > "$dir/docs/adr/$id.md"
+  done
+  printf '10 AGENTS.md\n20 docs/adr/%s.md\n30 docs/adr/%s.md\n' "$NUC_ONE" "$NUC_TWO" > "$dir/scripts/budget.txt"
+  printf '# Guide\n\nAs %s §1 says,\nit is one.\n\nAnother paragraph.\n' "$NUC_ONE" > "$dir/GUIDE.md"
+  commit_all "$dir" "the template"
+  g "$dir" tag -f base > /dev/null
+  echo "$dir"
+}
+
+# correct <dir> — correct the first NUC- ADR and its line of the budget, uncommitted.
+correct() {
+  swap "$1/docs/adr/$NUC_ONE.md" 's/^1\. One\./1. One and more./'
+  swap "$1/scripts/budget.txt" "s|^20 |22 |"
+}
+
+d="$(template_repo correction)"
+correct "$d"
+commit_all "$d" "correct the rule"
+reject "the template's correction of its ADR with its line of the budget is not listed" "$d" "mixing ADR text"
+
+d="$(template_repo correction-cited)"
+correct "$d"
+swap "$d/GUIDE.md" "s/^As $NUC_ONE §1 says,/As $NUC_ONE §1 now says,/; s/^it is one\./it is one and more./"
+commit_all "$d" "correct the rule and the text that cites it"
+reject "the template's correction with the text that cites it is not listed" "$d" "mixing ADR text"
+
+d="$(template_repo correction-text)"
+correct "$d"
+swap "$d/GUIDE.md" "s/^As $NUC_ONE §1 says,/As $NUC_ONE §1 now says,/; s/^Another/One more/"
+commit_all "$d" "correct the rule and another text"
+expect 0 "a correction with a change of text that does not cite the ADR is listed" "$d" \
+  "changes the text of docs/adr/$NUC_ONE.md together with GUIDE.md"
+
+d="$(template_repo correction-text-first)"
+correct "$d"
+swap "$d/GUIDE.md" "s/^As $NUC_ONE §1 says,/As $NUC_ONE §1 now says,/; s/^# Guide/# The guide/"
+commit_all "$d" "correct the rule and a title"
+expect 0 "a correction with a change of text above the one that cites the ADR is listed" "$d" \
+  "together with GUIDE.md"
+
+d="$(template_repo correction-longer)"
+correct "$d"
+swap "$d/GUIDE.md" "s/^Another/$NUC_ONE-more, another/"
+commit_all "$d" "correct the rule and cite a longer name"
+expect 0 "a text that names an identifier the corrected one only starts is no citation" "$d" \
+  "together with GUIDE.md"
+
+d="$(template_repo correction-prefixed)"
+correct "$d"
+swap "$d/GUIDE.md" "s/^Another/X$NUC_ONE, another/"
+commit_all "$d" "correct the rule and cite a prefixed name"
+expect 0 "a text that names an identifier the corrected one only ends is no citation" "$d" \
+  "together with GUIDE.md"
+
+d="$(template_repo correction-new-text)"
+correct "$d"
+echo "As $NUC_ONE §1 says." > "$d/NOTES.md"
+commit_all "$d" "correct the rule and add a text"
+expect 0 "a correction with a new file that cites the ADR is listed" "$d" "together with NOTES.md"
+
+d="$(template_repo correction-code)"
+echo "# It is one." > "$d/a.py"
+commit_all "$d" "some code"
+g "$d" tag -f base > /dev/null
+correct "$d"
+echo "# $NUC_ONE §1" > "$d/a.py"
+commit_all "$d" "correct the rule and implement"
+expect 0 "a correction with code that cites the ADR is listed" "$d" "together with a.py"
+
+d="$(template_repo correction-budget)"
+correct "$d"
+swap "$d/scripts/budget.txt" "s|^30 |33 |"
+commit_all "$d" "correct the rule and raise another"
+expect 0 "a correction with the budget line of another ADR is listed" "$d" "together with scripts/budget.txt"
+
+d="$(template_repo correction-new-adr)"
+correct "$d"
+printf '# Three\n' > "$d/docs/adr/$NUC_ONE-b.md"
+commit_all "$d" "correct a rule and propose one"
+expect 0 "a correction in a commit with a new ADR is listed" "$d" "together with scripts/budget.txt"
+
+d="$(template_repo correction-delete)"
+g "$d" rm -q "docs/adr/$NUC_ONE.md"
+swap "$d/scripts/budget.txt" "/^20 /d"
+commit_all "$d" "drop the rule"
+expect 0 "the template dropping an ADR with its line of the budget is listed" "$d" "together with scripts/budget.txt"
+
+d="$(template_repo correction-project)"
+correct "$d"
+echo "More." >> "$d/docs/adr/FIX-rule-one.md"
+commit_all "$d" "correct a rule and a project ADR"
+expect 0 "a correction in a commit with a project ADR's text is listed" "$d" "together with scripts/budget.txt"
+
+d="$(template_repo correction-derived)"
+g "$d" rm -q TEMPLATE-SETUP.md
+g "$d" commit -q -m "the setup is done"
+g "$d" tag -f base > /dev/null
+correct "$d"
+commit_all "$d" "a project changes a rule of the base"
+expect 0 "the same commit in a derived project is listed" "$d" "together with scripts/budget.txt"
 
 d="$(repo bad-base)"
 report "a base that does not resolve" "$d" 2 "does not resolve to a commit" "" no-such-ref
