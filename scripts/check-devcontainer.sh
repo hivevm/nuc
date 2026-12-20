@@ -77,8 +77,10 @@ uncommented() { grep -vE '^[[:space:]]*//' "$1"; }
 # every string and bracket closed by its own kind, and nothing after it but blanks and comments.
 # Strings are skipped with their escapes, and '//' and '/* */' comments outside them; the commas,
 # colons, and values between the brackets are not read.
+# A byte-order mark that starts the file is skipped, as a parser of JSON may skip it.
 readable() {
-  awk '
+  LC_ALL=C awk '
+    NR == 1 && substr($0, 1, 3) == "\357\273\277" { $0 = substr($0, 4) }
     { text = text $0 "\n" }
     END {
       n = length(text)
