@@ -17,7 +17,7 @@
 329 docs/adr/NUC-base-is-fixed.md
 968 docs/adr/NUC-checks-are-bash.md
 350 docs/adr/NUC-container-hides-host-daemon.md
-934 docs/adr/NUC-decisions-are-proposed-then-accepted.md
+948 docs/adr/NUC-decisions-are-proposed-then-accepted.md
 364 docs/adr/NUC-decisions-cite-tests.md
 562 docs/adr/NUC-design-is-revised.md
 818 docs/adr/NUC-documents-are-fixed.md
