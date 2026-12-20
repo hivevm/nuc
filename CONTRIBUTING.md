@@ -325,8 +325,9 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    and rebases the branch onto the remote's `main` where it lacks it. A rebuild that keeps the
    reviewed tree and base keeps the review
    ([NUC-main-only-via-pr §8](docs/adr/NUC-main-only-via-pr.md)); one that changes either needs
-   the review of step 5. Then run the push the script names, and mark the pull request ready for
-   review: on GitHub, `gh pr ready`. What `main` gains later is taken up by the script again, and
+   the review of step 5, but for a fix that clause exempts. Then run the push the script names, and
+   mark the pull request ready for review: on GitHub, `gh pr ready`. What `main` gains later is
+   taken up by the script again, and
    the review of step 5 follows it again, since the base changes. Never take `main` up by
    GitHub's "Update branch", which writes a merge into the branch.
 8. Once the pull request into `main` has merged as a merge commit, take it up and drop the branch:
