@@ -112,6 +112,7 @@ pass | devcontainer/check:passed | a project mounted under a path of its own | e
 pass | devcontainer/check:passed | a mount whose target comes last, under another of its names | extra "workspaceMount": "source=${localWorkspaceFolder},type=bind,dst=/workspaces/${localWorkspaceFolderBasename}",
 fail | devcontainer/mount-path:mount @ /workspaces/${localWorkspaceFolderBasename} | a workspaceMount that targets a path every project shares | extra "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",; extra "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
 fail | devcontainer/git-settings:absent @ core.hooksPath | the git settings in another command than postStartCommand | post "echo started"; extra "postCreateCommand": "git config core.hooksPath .githooks && git config merge.ff false && git config pull.ff only",
+fail | devcontainer/socket:mount | a host socket mounted from outside /var/run | extra "mounts": ["source=/home/dev/.colima/default/docker.sock,target=/tmp/engine.sock,type=bind"],
 # A config longer than a pipe holds, the socket before the rest: a grep that exits at the socket
 # before the config is written cuts the writer off, and the mount goes unreported.
 fail | devcontainer/socket:mount | a host socket mount in a config longer than a pipe holds | extra "mounts": ["source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"],; extra "remoteEnv": { "PAD": "<pad 200000>" },
