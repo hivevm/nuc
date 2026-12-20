@@ -9,8 +9,9 @@
 # in-place flag fails and names the line, while a temporary file and a comment pass. A pipe into
 # grep with -q fails and names the line, while a here-string, a comment, grep -c, grep -q after
 # '||', and a POSIX sh script without pipefail pass; the forms that read the input whole report the
-# match of a producer that writes on after it, where the pipe reads none. Where ShellCheck is not
-# on PATH the lint skips ShellCheck, and so does this test with the cases that need it. The rules
+# match of a producer that writes on after it, where the pipe reads none. A tracked script the tree
+# lacks and the blob list beside the hooks are not linted. Where ShellCheck is not on PATH the lint
+# skips ShellCheck, and fails in CI; this test skips the cases that need it. The rules
 # shell/root, shell/bash-floor, and shell/mode run the cases of scripts/fixtures/check-shell.txt,
 # which says its format; inline beside them, the root.sh a script reads refuses a --root given
 # twice or standing as the value of an option, and a script the rules hold is started only when a
@@ -149,8 +150,8 @@ forms_named=(
   "true |GREP -q a" "true | GREP --quiet a" "true | GREP --silent a" "true | GREP -x -q a"
   "true | GREP -E -q a" "true | GREP -xq a" "true | GREP -Eq a"
 )
-forms_passed=("true" "SED -i.bak 's/a/b/' f" "parSED -i f" "true" "true" "true" "# Never SED -i here."
-  "# Never true | GREP -q a here.")
+forms_passed=("true" "SED -i.bak 's/a/b/' f" "parSED -i f" "true" "true" "true" "true" "true"
+  "# Never SED -i here." "# Never true | GREP -q a here.")
 # spelled <form...> — a script of the forms, one per line from line 2 on.
 spelled() {
   local form
@@ -165,9 +166,8 @@ for i in "${!forms_named[@]}"; do
 done
 d="$(repo forms-passed)"
 spelled "${forms_passed[@]}" > "$d/forms.sh"
-out="$(bash "$CHECK" --root "$d" 2>&1)"
-check "a flag with its suffix, a word that ends in 'sed', and a comment on line 10 are not named" \
-  test -z "$(grep '^forms\.sh:' <<< "$out")"
+expect 0 "a flag with its suffix, a word that ends in 'sed', and comments on lines 10 and 11 pass" "$d" \
+  "passed (1 scripts)"
 
 d="$(repo grep-quiet-sh-comment)"
 printf '#!/bin/sh\n# Sets no pipefail.\nprintf "%%s\\n" a b %s a\n' "$PIPE_Q" > "$d/find.sh"
