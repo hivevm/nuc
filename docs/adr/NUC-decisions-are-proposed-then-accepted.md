@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-11-08
 - **Deciders:** NUC maintainer
-- **Applies to:** every ADR under `docs/adr/`, `scripts/sensor-review-binding.sh`, `scripts/sensor-binding-adrs.sh`, `scripts/test-normalize-remap.sh`, the map script `.agents/skills/normalize/remap.sh`, and the skills `propose-adr` and `normalize`
+- **Applies to:** every ADR under `docs/adr/`, `scripts/sensor-review-binding.sh`, `scripts/sensor-binding-adrs.sh`, `scripts/test-normalize-remap.sh`, `scripts/test-normalize-tree.sh`, the map script `.agents/skills/normalize/remap.sh`, and the skills `propose-adr` and `normalize`
 
 ## Context
 
@@ -124,8 +124,8 @@ None.
 
 ## Enforcement
 
-`scripts/test-normalize-remap.sh` cites this ADR. It holds that a map moves every reference
-exactly once (clause 8).
+`scripts/test-normalize-remap.sh` and `scripts/test-normalize-tree.sh` cite this ADR. They hold
+that a map moves every reference exactly once (clause 8).
 
 These scripts fail nothing:
 
