@@ -190,4 +190,5 @@ It never fails.
   (clause 5);
 - a bypass under clause 6;
 - clause 7 beyond the repository settings;
-- whether a change took the light review rightly (clause 8).
+- whether a change took the light review rightly, and whether a fix that no further review read is
+  one of the two cases (clause 8).
