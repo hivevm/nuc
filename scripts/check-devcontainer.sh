@@ -192,7 +192,7 @@ fi
 if [[ ! -f "$ROOT/$CONFIG" ]]; then
   add_error "$CONFIG: not found — a .devcontainer/ without its definition (NUC-container-hides-host-daemon §1) [devcontainer/definition:absent]"
 elif ! readable "$ROOT/$CONFIG"; then
-  add_error "$CONFIG: is no JSON — an object at its root, every string and bracket closed by its own kind; what its rules would read of it names no cause [devcontainer/definition:unreadable]"
+  add_error "$CONFIG: is no JSON — an object at its root, every string and bracket closed by its own kind; repair it, so that the clauses of the decision can be read from it (NUC-container-hides-host-daemon §1) [devcontainer/definition:unreadable]"
 else
   # §2 Socket.
   if grep -qE 'docker\.sock|/var/run/docker' <<< "$(uncommented "$ROOT/$CONFIG")"; then
@@ -213,7 +213,7 @@ else
   if [[ ! -f "$ROOT/$LOCK" ]]; then
     add_error "$LOCK: not found — the lock is committed so that the same commit yields the same Features (NUC-container-hides-host-daemon §3) [devcontainer/lock:absent]"
   elif ! readable "$ROOT/$LOCK"; then
-    add_error "$LOCK: is no JSON — an object at its root, every string and bracket closed by its own kind; regenerate the lock (rebuild the container) [devcontainer/lock:unreadable]"
+    add_error "$LOCK: is no JSON — an object at its root, every string and bracket closed by its own kind; regenerate the lock (rebuild the container) (NUC-container-hides-host-daemon §3) [devcontainer/lock:unreadable]"
   else
     mapfile -t locked < <(feature_ids "$ROOT/$LOCK")
     for id in "${features[@]}"; do
@@ -282,7 +282,7 @@ fi
 if [[ -d "$ROOT/.vscode" && ! -f "$ROOT/$SETTINGS" ]]; then
   add_error "$SETTINGS: not found — it pins the container-management extension to the host side (NUC-container-hides-host-daemon §4) [devcontainer/settings:absent]"
 elif [[ -d "$ROOT/.vscode" ]] && ! readable "$ROOT/$SETTINGS"; then
-  add_error "$SETTINGS: is no JSON — an object at its root, every string and bracket closed by its own kind; the pin of the container-management extension cannot be read [devcontainer/settings:unreadable]"
+  add_error "$SETTINGS: is no JSON — an object at its root, every string and bracket closed by its own kind; repair it, so that the pin of the container-management extension can be read (NUC-container-hides-host-daemon §4) [devcontainer/settings:unreadable]"
 elif [[ -d "$ROOT/.vscode" ]] && ! grep -qE '"remote\.extensionKind":\{[^}]*"ms-azuretools\.vscode-containers":\["ui"\]' \
        <<< "$(uncommented "$ROOT/$SETTINGS" | tr -d ' \t\n')"; then
   add_error "$SETTINGS: does not pin 'ms-azuretools.vscode-containers' to [\"ui\"] under 'remote.extensionKind' — without it the extension runs in the container and asks for the socket (NUC-container-hides-host-daemon §4) [devcontainer/settings:unpinned]"
