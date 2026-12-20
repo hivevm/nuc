@@ -48,8 +48,9 @@ hooks and CI run them from one list, but for the scripts of clause 7.
      `# Inputs:` line names a changed path.
    - `nuc gate` may leave to CI the self-test of a script whose work `nuc` does itself.
    - CI must run every self-test on `main`, and on a pull request that changes a path under
-     `scripts/`, `.agents/skills/`, or `.githooks/`. On any other pull request it may run as
-     `--changed` does, and on every one for a self-test that runs the other self-tests again.
+     `scripts/`, `.agents/skills/`, or `.githooks/`. On any other pull request it may run a
+     self-test as `--changed` does. It may run a self-test that runs the other self-tests again
+     as `--changed` does on every pull request.
 7. **On instruction.** Three kinds of script run only on a human's instruction, never in
    `scripts/check-all.sh` or CI:
    - a sensor that reads what only the host holds, which may need the host's CLI, signed in as
