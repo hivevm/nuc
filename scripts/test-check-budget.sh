@@ -36,6 +36,10 @@ step() {
       read -r path n <<< "$arg"
       mkdir -p "$(dirname "$dir/$path")"
       n_words "$n" > "$dir/$path" ;;
+    text)
+      read -r path n <<< "$arg"
+      mkdir -p "$(dirname "$dir/$path")"
+      printf '%b' "$n" > "$dir/$path" ;;
     adr)
       read -r path n <<< "$arg"
       mkdir -p "$(dirname "$dir/$path")"

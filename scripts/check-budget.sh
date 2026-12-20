@@ -9,13 +9,17 @@
 # '<count> <item>', the item named by its path: 'AGENTS.md', '.agents/skills/<name>/', or
 # 'docs/adr/NUC-<slug>.md'. The cases stand in scripts/fixtures/check-budget.txt.
 #
+# A word is a run of bytes between ASCII white space: blank, tab, newline, vertical tab, form feed,
+# and carriage return. The check counts by bytes itself, since 'wc -w' moves with the locale, the
+# version of coreutils, and the implementation.
+#
 # A count that differs from its line fails either way: a rise waits for the human, and a cut is
 # recorded in the change that makes it. The template, where TEMPLATE-SETUP.md exists, also fails
 # an item without a line and a line that names no item. A derived project only compares the items
 # it has with their lines: its own skills are no item of the template, and its setup removes some
 # that are.
 #
-# Pure bash + coreutils. Usage:
+# Pure bash + coreutils/grep. Usage:
 #     scripts/check-budget.sh [--root <dir>]
 # The root defaults to this repository; scripts/test-check-budget.sh passes fixtures.
 # Exit code 0 when the check passes, 1 otherwise, and 2 on an argument it does not read.
@@ -47,7 +51,7 @@ words() {
     docs/adr/*) { adr_section Decision < "$ROOT/$1"; adr_section Enforcement < "$ROOT/$1"; } \
       | grep -vE '^## (Decision|Enforcement)$' ;;
     *) cat "$ROOT/$1" ;;
-  esac | wc -w | tr -d ' '
+  esac | LC_ALL=C tr '\t\v\f\r ' '\n' | LC_ALL=C tr -c '\n' w | LC_ALL=C grep -c w
 }
 
 # The items this tree has. Only an item compared with its line, or one the template lacks a line
