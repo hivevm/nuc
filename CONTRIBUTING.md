@@ -252,9 +252,10 @@ append conflicts.
 | `merge-adr-index` | nothing: it merges the rows of the ADR index from both sides, and stops on a conflict in its prose | merges the index as text, with a warning | a clone without the driver, which merges the index as text |
 
 With `--changed`, the self-tests of what the branch left untouched since `main` are skipped, and
-the hooks skip those of the scripts `nuc` ports. CI runs every one on a pull request that changes a path under `scripts/`, `.agents/skills/`, or
-`.githooks/`, and on `main` ([NUC-checks-are-bash §6](docs/adr/NUC-checks-are-bash.md)). A bypass
-is a deliberate act, not a default;
+the hooks skip those of the scripts `nuc` ports. CI runs every one on a pull request that changes
+a path under `scripts/`, `.agents/skills/`, or `.githooks/`, and on `main`
+([NUC-checks-are-bash §6](docs/adr/NUC-checks-are-bash.md)). A bypass is a deliberate act, not a
+default;
 [NUC-main-only-via-pr §6](docs/adr/NUC-main-only-via-pr.md) says when an agent may. Each refusal
 says what to do instead.
 [`scripts/test-git-hooks.sh`](scripts/test-git-hooks.sh) exercises every row, and asserts
