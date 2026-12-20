@@ -220,6 +220,7 @@ docs/links | pass | - | a link in a fence of tildes is not resolved | text READM
 docs/links | pass | - | a link in a fence inside a block quote is not resolved | text README.md > ```\n> [an example](no/such/file.md)\n> ```
 docs/links | pass | - | a link title is no part of the path | text README.md See [the guide](CONTRIBUTING.md "the guide") and [the rules](AGENTS.md 'the rules').
 docs/links | pass | - | a line anchor within the lines of the file | text README.md See [line 3](AGENTS.md#L3), [the last line](AGENTS.md#L9), and [lines 3 to 5](AGENTS.md#L3-L5).
+docs/links | pass | - | a line anchor at a last line without a newline | write AGENTS.md # Agent Guide\n\n## 1. Principles\n\nBe simple.\n\n## 2. Rules\n\nFollow them.; text README.md See [the last line](AGENTS.md#L9).
 docs/links | fail | docs/links:anchor @ AGENTS.md#L11 | a line anchor past the end of the file | text README.md See [line 11](AGENTS.md#L11).
 docs/links | fail | docs/links:anchor @ AGENTS.md#L3-L11 | a range of lines that ends past the end of the file | text README.md See [lines 3 to 11](AGENTS.md#L3-L11).
 docs/links | fail | docs/links:anchor @ AGENTS.md#L5-L3 | a range of lines that ends before it starts | text README.md See [lines 5 to 3](AGENTS.md#L5-L3).
