@@ -130,7 +130,8 @@ exactly once (clause 8).
 These scripts fail nothing:
 
 - `scripts/sensor-review-binding.sh` lists each commit that changes the text of an ADR and a path
-  outside `docs/adr/` (clause 4).
+  outside `docs/adr/` (clause 4). It passes over the template's correction of accepted ADRs with
+  their lines of `scripts/budget.txt`.
 - `scripts/sensor-binding-adrs.sh` lists the ADRs in force whose *Applies to* names a path the
   change touches or the session names (clause 5). For each proposed ADR with `Supersedes:`, it
   lists each path of a predecessor's *Applies to* that the successor does not name. The reviewer
