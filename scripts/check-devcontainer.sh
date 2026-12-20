@@ -23,10 +23,10 @@
 #      are '/workspaces/${localWorkspaceFolderBasename}', the default of Dev Containers.
 #   nuc: devcontainer.json adds the Feature ghcr.io/hivevm/features/nuc, which installs the nuc the
 #      git hooks hand their work to; without it they run no check and only guard main
-#      (NUC-hooks-run-nuc §4, §7). §3 holds its tag and its lock as any Feature's. Where nuc.toml names a minimum X.Y.Z (NUC-hooks-run-nuc §3), the version the
-#      lock pins for the Feature, which names the release of nuc it installs, is an X.Y.Z no older
-#      than that minimum: a container rebuilt from a lock behind it installs a nuc every hook
-#      refuses. nuc.toml is read as scripts/check-hooks.sh reads it (scripts/lib/pin.sh).
+#      (NUC-hooks-run-nuc §4, §7). §3 holds its tag and its lock as any Feature's. Where nuc.toml
+#      names a minimum X.Y.Z (NUC-hooks-run-nuc §3), the version the lock pins for the Feature,
+#      which names the release of nuc it installs, is an X.Y.Z no older than that minimum: a
+#      container rebuilt from a lock behind it installs a nuc every hook refuses. nuc.toml is read as scripts/check-hooks.sh reads it (scripts/lib/pin.sh).
 #   §6 Git settings: the postStartCommand of devcontainer.json runs 'git config core.hooksPath
 #      .githooks', 'git config merge.ff false', 'git config pull.ff only', and 'git config
 #      merge.adr-index.driver' with the driver's command as CONTRIBUTING.md writes it. The value is

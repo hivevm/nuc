@@ -216,8 +216,8 @@ The hooks are the reference shims of `nuc`, the binary of
 [`.githooks/nuc.blobs`](.githooks/nuc.blobs) names
 ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md)). Each hands its decision to
 `nuc hook <name>` and runs the checks where `nuc` answers that they run, by `nuc gate`. It reads
-the list of `scripts/check-all.sh` and runs each check as its script; a sensor may run as the port
-`nuc` carries ([NUC-checks-are-bash §3](docs/adr/NUC-checks-are-bash.md)).
+the list of `scripts/check-all.sh` and runs each check as its script or as the port `nuc` carries,
+as [NUC-checks-are-bash §3](docs/adr/NUC-checks-are-bash.md) says.
 [`scripts/check-hooks.sh`](scripts/check-hooks.sh) fails on a hook that differs from its blob.
 Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.toml`](nuc.toml),
 whose `rules` turn on every `hook/` rule; a project removes none of them. The Dev Container installs
@@ -286,6 +286,8 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    `git push --force-with-lease`, and wait for green before the fast-forward. Never merge it by
    `gh pr merge` or the web interface, which write a merge commit or new commits. Never use
    GitHub's "Update branch", which writes a merge; only "Update with rebase" keeps it linear.
+   While it or the `feat/` branch carries a fixup, name it under `ticket/`: the `pre-push` hook
+   takes any other name but `feat/` for a branch bound for `main`, and refuses the push.
 4. Rework it as often as needed: rebase it, regroup its commits, or drop what did not hold,
    with `git rebase -i --autosquash`. `--autosquash` folds in the fixups a review leaves;
    [`after-review.md`](.agents/skills/review/after-review.md) of the `review` skill gives the

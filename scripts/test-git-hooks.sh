@@ -328,7 +328,7 @@ merging() {
 # The hooks find the documentation check by its label on the runner's list: without it a commit
 # runs no check, so this repository's runner keeps it.
 check "the runner carries the label the hooks run the documentation check by" \
-  grep -qF 'run "Documentation consistency" scripts/check-docs.sh' "$ROOT/scripts/check-all.sh"
+  grep -qxF 'run "Documentation consistency" scripts/check-docs.sh' "$ROOT/scripts/check-all.sh"
 d="$(repo docs-unlabelled)"
 git -C "${d:?}" switch -q -c feature
 docs "$d" 1
@@ -481,8 +481,8 @@ fixups() {
   g "$d" add -A
   g "$d" commit -q --no-verify -m checks
   g "$d" push -q --no-verify origin main
-  git -C "${d:?}" switch -q -c "$2"
-  g "$d" commit -q --no-verify --allow-empty -m "$3"
+  [[ "$2" == main ]] || git -C "${d:?}" switch -q -c "$2"
+  g "$d" -c core.hooksPath=/dev/null commit -q --allow-empty -m "$3"
   echo "$d"
 }
 
@@ -493,6 +493,11 @@ for word in fixup squash amend; do
 done
 d="$(fixups push-fixup-plain fix/x "fix: a fixup! in the subject")"
 expect pass "a push of a branch bound for main without a fixup" "$d" "" push -q origin fix/x
+d="$(fixups push-fixup-on-main main "fixup! init")"
+g "$d" push -q --no-verify origin main
+git -C "${d:?}" switch -q -c fix/x
+g "$d" commit -q --no-verify --allow-empty -m work
+expect pass "a push of a branch whose only fixup origin/main holds already" "$d" "" push -q origin fix/x
 d="$(fixups push-fixup-feat feat/x "fixup! init")"
 expect pass "a push of a fixup on a feat/ branch" "$d" "" push -q origin feat/x
 d="$(fixups push-fixup-ticket ticket/x/01-y "fixup! init")"
@@ -625,6 +630,28 @@ d="$(merging no-nuc-merge-main 0 0)"
 git -C "${d:?}" switch -q main
 PATH="$bare_path" expect refuse "a merge on main without nuc" "$d" "[shim/pre-merge-commit:absent-main]" \
   merge -q -m m feature
+
+# What nuc refuses off main passes without it, with the warning alone.
+d="$(merging no-nuc-merge-feat 1 1)"
+git -C "${d:?}" switch -q -c feat/x main
+PATH="$bare_path" expect warn "a merge on a feat/ branch without nuc" "$d" \
+  "[shim/pre-merge-commit:absent]" merge -q -m m feature
+d="$(merging no-nuc-merge-detached 1 1)"
+git -C "${d:?}" switch -q --detach main
+PATH="$bare_path" expect warn "a merge on a detached HEAD without nuc" "$d" \
+  "[shim/pre-merge-commit:absent]" merge -q -m m feature
+PATH="$bare_path" expect warn "a commit on a detached HEAD without nuc" "$d" "[shim/pre-commit:absent]" \
+  commit -q --allow-empty -m x
+for branch in topic feat/x; do
+  d="$(conflict "no-nuc-conflict-${branch%%/*}" 1 "$branch")"
+  PATH="$bare_path" expect warn "concluding a conflicted merge on $branch without nuc" "$d" \
+    "[shim/pre-commit:absent]" commit -q --no-edit
+done
+d="$(fixups no-nuc-fixup fix/x "fixup! init")"
+PATH="$bare_path" expect warn "a push of a fixup without nuc" "$d" "[shim/pre-push:absent]" \
+  push -q origin fix/x
+PATH="$bare_path" expect warn "a push that only deletes a branch without nuc" "$d" \
+  "[shim/pre-push:absent]" push -q origin :fix/x
 
 # Without nuc the ADR index merges as text, with a warning: a merge text takes passes, and one it
 # does not stops on a conflict.
