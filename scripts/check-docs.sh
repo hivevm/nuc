@@ -717,8 +717,8 @@ anchor_resolves() {
 }
 
 # The Markdown of the repository, read by one awk pass over every file instead of a pipeline per
-# file and per check. A fence is read by fenced() of scripts/lib/adr.sh, after the marks of a
-# blockquote. Keyed by the file's path:
+# file and per check. A fence is read by fenced() of scripts/lib/adr.sh, one opened in a blockquote
+# after the quote's marks and no further than the quote. Keyed by the file's path:
 #
 #   MD_LINKS  every '[text](target)' expression outside a fence, one per line: links in fences are
 #             illustrations, not claims about files on disk.
@@ -739,9 +739,12 @@ scan_markdown() {
     esac
   done < <(awk "$ADR_FENCE_AWK"'
     function out(k, v) { printf "%s\037%s\037%s\n", k, FILENAME, v }
-    FNR == 1 { fence_c = ""; front = 0 }
+    FNR == 1 { fence_c = ""; quoted = 0; front = 0 }
     {
-      text = $0; sub(/^[[:space:]>]+/, "", text)
+      text = $0; marked = sub(/^[[:space:]]*>[[:space:]>]*/, "", text)
+      if (quoted && !marked) fence_c = ""
+      if (fence_c == "") quoted = marked
+      else if (!quoted) text = $0
       fence = fenced(text)
       if (!fence) {
         rest = $0

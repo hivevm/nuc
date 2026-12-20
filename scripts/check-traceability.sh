@@ -192,7 +192,7 @@ while IFS= read -r -d '' rel; do
   fi
   self_test="${rel%/*}/test-$name"
   if [[ ! -f "$ROOT/$self_test" ]]; then
-    add_error "$rel has no self-test $self_test — each sensor runs after one that cites $CHECKS_ADR [traceability/sensor-tests:absent]"
+    add_error "$rel has no self-test $self_test — each sensor has one that cites $CHECKS_ADR [traceability/sensor-tests:absent]"
   elif [[ " ${cited_in[$self_test]:-}" != *" $CHECKS_ADR "* ]]; then
     add_error "$self_test does not cite $CHECKS_ADR — the self-test of a sensor cites the ADR that decides the checks [traceability/sensor-tests:uncited]"
   fi

@@ -265,6 +265,8 @@ docs/links | pass | - | a link in a fence inside a longer fence is not resolved 
 docs/links | fail | docs/links:broken @ README.md @ gone.md | a link after a fence that holds one mark of the other kind | text README.md ```text\n~~~\n```\n\nSee [it](gone.md).
 docs/links | fail | docs/links:broken @ README.md @ gone.md | a link after a line that opens and closes its code with three backticks | text README.md ``` a ``` is code on one line.\nSee [it](gone.md).
 docs/links | fail | docs/links:anchor @ docs/n.md#a-comment | a '#' line in a fence makes no heading | write docs/n.md # N\n\n```sh\n# a comment\n```\n; text README.md See [it](docs/n.md#a-comment).
+docs/links | pass | - | a quoted fence mark in a fence does not close it | text README.md ```\n> ```\n[an example](no/such/file.md)\n```
+docs/links | fail | docs/links:broken @ README.md @ gone.md | a link after a quote that ends without closing its fence | text README.md > ```\n> code\n\nSee [it](gone.md).
 docs/section-refs | fail | docs/section-refs:unmatched | a section reference that names no section | text README.md Cited in [`AGENTS.md` §9](AGENTS.md#9-nowhere).
 docs/section-refs | pass | - | a reference in words to a section that exists | text scripts/lib/run.sh # Required by AGENTS.md, section 2.
 docs/section-refs | fail | docs/section-refs:unmatched @ .githooks/pre-commit:1 | a section reference in a git hook | text .githooks/pre-commit # See AGENTS.md §9.
@@ -423,6 +425,8 @@ docs/prose-width | pass | - | a rejected ADR is not read | adr SEC:decision-1 re
 docs/prose-width | fail | docs/prose-width:wide @ README.md:6 | a '|' inside a line makes no table row | text README.md <prose 60> | <prose 60>
 docs/prose-width | pass | - | a code block fenced by tildes is exempt | text README.md ~~~\n<prose 120>\n~~~
 docs/prose-width | pass | - | a code block inside a quote is exempt | text README.md > ```\n> <prose 120>\n> ```
+docs/prose-width | pass | - | a long line after a quoted fence mark in a fence is exempt | text README.md ```\n> ```\n<prose 120>\n```
+docs/prose-width | fail | docs/prose-width:wide @ README.md:9 | a long line after a quote that ends without closing its fence | text README.md > ```\n> code\n\n<prose 120>
 docs/opens-no-issue | fail | docs/opens-no-issue:cli @ scripts/lib/send.sh:1 | a script of the template that creates an issue with gh | setup; text scripts/lib/send.sh gh issue create --repo o/r --title x
 docs/opens-no-issue | fail | docs/opens-no-issue:cli @ .githooks/post-commit:2 | a hook that creates an issue by the alias new | setup; layout .githooks/; text .githooks/post-commit #!/usr/bin/env bash\ngh issue new --title x
 docs/opens-no-issue | fail | docs/opens-no-issue:api @ .agents/skills/review/SKILL.md:7 | a skill that posts to the issues endpoint with --method | setup; text .agents/skills/review/SKILL.md gh api --method POST /repos/o/r/issues --input body.json
