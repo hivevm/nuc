@@ -22,8 +22,10 @@
 #      with a matrix reports one check run per entry, so CONTRIBUTING.md names it by those,
 #      '<job> (<values>)', and never by its bare name. A step counts as running a script only on
 #      a line 'run: bash scripts/<name>.sh': a script named in a block scalar ('run: |') or on a
-#      folded continuation line is not seen. The rule docs/check-lists of scripts/check-docs.sh
-#      holds the local runner to the scripts under scripts/.
+#      folded continuation line is not seen. A job is seen only where its name stands without
+#      quotes, indented by two spaces, with nothing but a comment after the colon. The rule
+#      docs/check-lists of scripts/check-docs.sh holds the local runner to the scripts under
+#      scripts/.
 #   github/template-identity
 #      Setup done: once TEMPLATE-SETUP.md is gone, .github/CODEOWNERS has an active rule and no
 #      longer its TODO (step 1 of the setup), and the issue template
