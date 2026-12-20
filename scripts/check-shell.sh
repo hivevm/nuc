@@ -21,7 +21,7 @@
 # is the gate.
 #
 # Beyond ShellCheck it refuses GNU sed's in-place flag, `sed -i`, which BSD sed on macOS reads as
-# taking a suffix: check-all.sh, and with it the pre-push hook, runs on any host. Comment lines are
+# taking a suffix: check-all.sh and the pre-push hook by its list run on any host. Comment lines are
 # not read. The rule reads the options right after `sed`, so it misses a flag after a script
 # (`sed -e S -i f`), and it reads text, so it flags the words inside a quoted string or after a
 # trailing comment; spell those differently.

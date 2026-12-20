@@ -630,10 +630,10 @@ g "$d" add -A
 g "$d" commit -q --no-verify -m index
 git -C "${d:?}" switch -q feature
 g "$d" merge -q --no-verify -m main main
-sed -i 's/^Rule: one\.$/Rule: two./' "$d/docs/adr/README.md"
+sed 's/^Rule: one\.$/Rule: two./' "$d/docs/adr/README.md" > "$d/index.tmp" && cat "$d/index.tmp" > "$d/docs/adr/README.md" && rm "$d/index.tmp"
 g "$d" commit -q --no-verify -am rule
 git -C "${d:?}" switch -q -C topic main
-sed -i 's/^After: one\.$/After: two./' "$d/docs/adr/README.md"
+sed 's/^After: one\.$/After: two./' "$d/docs/adr/README.md" > "$d/index.tmp" && cat "$d/index.tmp" > "$d/docs/adr/README.md" && rm "$d/index.tmp"
 g "$d" commit -q --no-verify -am after
 only "$d"
 PATH="$bare_path" expect warn "a merge of the ADR index without nuc, its edits apart, merges as text with a warning" \
