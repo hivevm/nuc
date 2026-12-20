@@ -12,7 +12,8 @@
 # the project has no Dev Container or no VS Code settings, and the cases that break one clause of
 # NUC-container-hides-host-daemon each, a socket mount also in a config longer than a pipe holds,
 # a Dev Container without the nuc Feature (NUC-hooks-run-nuc §4), and a lock that pins the nuc
-# Feature at no version or one older than the minimum of nuc.toml (NUC-hooks-run-nuc §3).
+# Feature at no version or one older than the minimum of nuc.toml (NUC-hooks-run-nuc §3), and a
+# file of the three that is no JSON.
 # The table is read twice, the second time against a copy of the check that rewords its messages,
 # and the reader of the table is checked on fields of its own.
 #

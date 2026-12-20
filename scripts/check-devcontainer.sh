@@ -40,6 +40,9 @@
 # depth over the text split at braces and commas, so a block written on one line reads the same
 # as one written out. The files are small and hand-written, and no JSON parser is guaranteed on
 # PATH.
+# A file of the three that is no JSON fails on that alone, and the rules that read it say nothing:
+# it holds an object at its root, closes every string and bracket by its own kind, and holds
+# nothing after the object but blanks and comments. The commas, colons, and values are not read.
 #
 # Pure bash + coreutils/grep/awk. Usage:
 #     scripts/check-devcontainer.sh [--root <dir>]
@@ -69,6 +72,45 @@ SETTINGS=".vscode/settings.json"
 
 # uncommented <file> — the file without its full-line '//' comments.
 uncommented() { grep -vE '^[[:space:]]*//' "$1"; }
+
+# readable <file> — true if the file is one object of JSON with comments: an object at its root,
+# every string and bracket closed by its own kind, and nothing after it but blanks and comments.
+# Strings are skipped with their escapes, and '//' and '/* */' comments outside them; the commas,
+# colons, and values between the brackets are not read.
+readable() {
+  awk '
+    { text = text $0 "\n" }
+    END {
+      n = length(text)
+      for (i = 1; i <= n; i++) {
+        c = substr(text, i, 1)
+        if (in_string) {
+          if (c == "\\") i++
+          else if (c == "\"") in_string = 0
+          continue
+        }
+        if (c == "/" && substr(text, i + 1, 1) == "/") {
+          while (i <= n && substr(text, i, 1) != "\n") i++
+          continue
+        }
+        if (c == "/" && substr(text, i + 1, 1) == "*") {
+          end = index(substr(text, i + 2), "*/")
+          if (!end) exit 1
+          i += end + 2
+          continue
+        }
+        if (c ~ /[[:space:]]/) continue
+        if (closed || (!depth && c != "{")) exit 1
+        if (c == "\"") in_string = 1
+        else if (c == "{" || c == "[") open[++depth] = c
+        else if (c == "}" || c == "]") {
+          if (open[depth--] != (c == "}" ? "{" : "[")) exit 1
+          if (!depth) closed = 1
+        }
+      }
+      exit !closed
+    }' "$1"
+}
 
 # feature_ids <file> — the keys directly inside the "features" object, one per line.
 feature_ids() {
@@ -147,6 +189,8 @@ if [[ ! -d "$ROOT/.devcontainer" ]]; then
 fi
 if [[ ! -f "$ROOT/$CONFIG" ]]; then
   add_error "$CONFIG: not found — a .devcontainer/ without its definition (NUC-container-hides-host-daemon §1) [devcontainer/definition:absent]"
+elif ! readable "$ROOT/$CONFIG"; then
+  add_error "$CONFIG: is no JSON — an object at its root, every string and bracket closed by its own kind; what its rules would read of it names no cause [devcontainer/definition:unreadable]"
 else
   # §2 Socket.
   if grep -qE 'docker\.sock|/var/run/docker' <<< "$(uncommented "$ROOT/$CONFIG")"; then
@@ -166,6 +210,8 @@ else
   # §3 Lock.
   if [[ ! -f "$ROOT/$LOCK" ]]; then
     add_error "$LOCK: not found — the lock is committed so that the same commit yields the same Features (NUC-container-hides-host-daemon §3) [devcontainer/lock:absent]"
+  elif ! readable "$ROOT/$LOCK"; then
+    add_error "$LOCK: is no JSON — an object at its root, every string and bracket closed by its own kind; regenerate the lock (rebuild the container) [devcontainer/lock:unreadable]"
   else
     mapfile -t locked < <(feature_ids "$ROOT/$LOCK")
     for id in "${features[@]}"; do
@@ -233,6 +279,8 @@ fi
 # first closing brace.
 if [[ -d "$ROOT/.vscode" && ! -f "$ROOT/$SETTINGS" ]]; then
   add_error "$SETTINGS: not found — it pins the container-management extension to the host side (NUC-container-hides-host-daemon §4) [devcontainer/settings:absent]"
+elif [[ -d "$ROOT/.vscode" ]] && ! readable "$ROOT/$SETTINGS"; then
+  add_error "$SETTINGS: is no JSON — an object at its root, every string and bracket closed by its own kind; the pin of the container-management extension cannot be read [devcontainer/settings:unreadable]"
 elif [[ -d "$ROOT/.vscode" ]] && ! grep -qE '"remote\.extensionKind":\{[^}]*"ms-azuretools\.vscode-containers":\["ui"\]' \
        <<< "$(uncommented "$ROOT/$SETTINGS" | tr -d ' \t\n')"; then
   add_error "$SETTINGS: does not pin 'ms-azuretools.vscode-containers' to [\"ui\"] under 'remote.extensionKind' — without it the extension runs in the container and asks for the socket (NUC-container-hides-host-daemon §4) [devcontainer/settings:unpinned]"
