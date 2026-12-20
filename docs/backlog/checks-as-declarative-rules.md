@@ -1,4 +1,4 @@
-# The checks split into rules a file declares and rules `nuc` carries
+# Declarative rules held the Dev Container check, not the traceability and docs checks
 
 **Observed:** Three throwaway spikes wrote the rules of `scripts/check-devcontainer.sh`,
 `scripts/check-traceability.sh`, and four rules of `scripts/check-docs.sh` as TOML, read by a small
