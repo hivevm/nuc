@@ -62,7 +62,7 @@ A second review that sees the fixes is handed two things: the commits after the 
 review saw, and the findings they answer. It judges those. Where the agent can continue a
 session, it continues the first review's, which has read the change already and wrote none of
 the fixes. A later change gets a review session of its own. After a rework, the review is of the
-whole branch at its head ([NUC-main-only-via-pr §5](../../../docs/adr/NUC-main-only-via-pr.md)),
+whole branch at its head ([NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md)),
 except one that keeps the base and tree of the reviewed head, which needs none.
 
 ## 2. Report on two axes, kept apart
@@ -81,8 +81,7 @@ not met, or met by a test that does not decide it. Scope the task did not ask fo
    applies, in its order. Of the tests, also whether they take their expected values from the
    criterion rather than from the code under test.
 3. The conventions, the ADRs, and the sensor output. A sensor finding the implementer suppressed
-   is a finding here. A script that enters or leaves the runner or an `On instruction:`
-   line is searched across documents: two stale mentions slipped by.
+   is a finding here.
 4. Of each statement the change adds to the rules, whether it is one sentence
    ([`AGENTS.md` §4](../../../AGENTS.md#4-working-style)). Each sentence the plain-rules report
    names on a line the change adds to a proposed project ADR fails `check-all.sh` and must be
