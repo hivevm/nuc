@@ -12,11 +12,8 @@ implementer first weighs a design that closes the set instead of listing it. It 
 design to the human where it changes a decision
 ([NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
-A further round reads the fixes. None is needed where the *Review* section of the hand-off names
-the commit of each fix and why it needs none, for one of these reasons:
-
-- a test decides it, seen to fail before the fix and to pass after it;
-- it takes the wording the reviewer handed back.
+A further round reads the fixes, but for those that
+[NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md) exempts.
 
 How a fix is committed depends on the branch:
 

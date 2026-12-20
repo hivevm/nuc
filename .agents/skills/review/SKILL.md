@@ -81,7 +81,8 @@ not met, or met by a test that does not decide it. Scope the task did not ask fo
    applies, in its order. Of the tests, also whether they take their expected values from the
    criterion rather than from the code under test.
 3. The conventions, the ADRs, and the sensor output. A sensor finding the implementer suppressed
-   is a finding here.
+   is a finding here. A script that enters or leaves the runner or an `On instruction:`
+   line is searched across documents: two stale mentions slipped by.
 4. Of each statement the change adds to the rules, whether it is one sentence
    ([`AGENTS.md` §4](../../../AGENTS.md#4-working-style)). Each sentence the plain-rules report
    names on a line the change adds to a proposed project ADR fails `check-all.sh` and must be
@@ -110,6 +111,7 @@ The reviewer hands back findings, concrete and ranked, with file and line:
 - each finding that must be fixed before the hand-off, with its scenario;
 - for a finding that is one case of several, the class: what the cases share, and where the
   reviewer did not look for more;
+- for a finding a wording settles, the exact replacement wording;
 - each lesser finding, in a line;
 - what the reviewer itself could not verify.
 

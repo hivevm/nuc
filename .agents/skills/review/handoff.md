@@ -35,4 +35,5 @@ What the change does, and why.
 
 ## Review
 
-Who reviewed, the findings on both axes, and what was fixed.
+Who reviewed, the findings on both axes, what was fixed, and each fix no further round read, by its
+commit and the reason.
