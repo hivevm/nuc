@@ -141,6 +141,55 @@ d="$(repo grep-quiet-whole)"
 git -C "${d:?}" add find.sh
 expect 0 "a here-string, a comment, grep -c, and grep -q after || pass" "$d"
 
+# The forms the two rules read, one per line of a fixture, spelled with SED and GREP so that this
+# file passes its own lint. Each line of the first list is named, and no line of the second.
+forms_named=(
+  "SED -n -i 's/a/b/' f" "SED -E -i 's/a/b/' f" "SED -ni 's/a/b/' f" "SED -Ei 's/a/b/' f"
+  "SED --in-place 's/a/b/' f" "echo f | xargs SED -i"
+  "true |GREP -q a" "true | GREP --quiet a" "true | GREP --silent a" "true | GREP -x -q a"
+  "true | GREP -E -q a" "true | GREP -xq a" "true | GREP -Eq a"
+)
+forms_passed=("true" "SED -i.bak 's/a/b/' f" "parSED -i f" "true" "true" "true" "# Never SED -i here."
+  "# Never true | GREP -q a here.")
+# spelled <form...> — a script of the forms, one per line from line 2 on.
+spelled() {
+  local form
+  echo '#!/usr/bin/env bash'
+  for form in "$@"; do form="${form//SED/sed}"; echo "${form//GREP/grep}"; done
+}
+d="$(repo forms-named)"
+spelled "${forms_named[@]}" > "$d/forms.sh"
+out="$(bash "$CHECK" --root "$d" 2>&1)"
+for i in "${!forms_named[@]}"; do
+  check "the form '${forms_named[i]}' is named by its line" grep -qE "^forms\.sh:$((i + 2)): (GNU sed|a pipe into)" <<< "$out"
+done
+d="$(repo forms-passed)"
+spelled "${forms_passed[@]}" > "$d/forms.sh"
+out="$(bash "$CHECK" --root "$d" 2>&1)"
+check "a flag with its suffix, a word that ends in 'sed', and a comment on line 10 are not named" \
+  test -z "$(grep '^forms\.sh:' <<< "$out")"
+
+d="$(repo grep-quiet-sh-comment)"
+printf '#!/bin/sh\n# Sets no pipefail.\nprintf "%%s\\n" a b %s a\n' "$PIPE_Q" > "$d/find.sh"
+expect 0 "a POSIX sh script that names pipefail in a comment only pipes into grep -q" "$d"
+
+# A tracked script the working tree lacks is no file to lint, and the blob list beside the hooks is
+# no script.
+d="$(repo removed)"
+mkdir -p "$d/.githooks"
+printf '#!/usr/bin/env bash\ntrue\n' | tee "$d/kept.sh" > "$d/gone.sh"
+echo "release v1.2.3" > "$d/.githooks/nuc.blobs"
+git -C "${d:?}" add -A && rm "$d/gone.sh"
+expect 0 "a tracked script the working tree lacks and a blob list are not linted" "$d" "passed (1 scripts)"
+
+# Without ShellCheck the lint runs its own rules and says so; in CI it fails instead.
+without="$(path_without shellcheck)"
+CI='' PATH="$without" expect 0 "without ShellCheck, outside CI: the lint passes" "$d"
+CI=true PATH="$without" expect 1 "without ShellCheck, in CI: the lint fails" "$d"
+d="$(repo without-shellcheck)"
+spelled "SED -i 's/a/b/' f" > "$d/edit.sh"
+CI='' PATH="$without" expect 1 "without ShellCheck, outside CI: the rule on sed still runs" "$d" "edit.sh:2:"
+
 # The forms the fixed sites use, under pipefail, against a producer that writes its second line
 # after a delay, after grep has matched the first: each reports the match every time. The pipe
 # beside them shows the producer does what it is meant to: its last line is longer than a pipe
@@ -317,6 +366,17 @@ kind() {
       printf '%b' 'enter_root "${BASH_SOURCE[0]}" "$usage" "$@"\nset -- "${ARGS[@]}"\nwhile (($#)); do\n'
       printf '%b' '  case "$1" in\n    "--path" | -p)\n      echo "${2:-}"\n      shift 2\n      ;;\n'
       printf '%b' '    *) break ;;\n  esac\ndone\n'"$rest" ;;
+    oneline | onelined)
+      local valued='[--base <ref>] [--path-2 <path>]'
+      [[ "$2" == onelined ]] || valued='[--base <ref>] [--path-2]'
+      printf '%b' "$head$src/bash.sh\"\n$src/root.sh\"\n"'usage="'"$1"' [--root <dir>] '"$valued"'"\n'
+      printf '%b' 'enter_root "${BASH_SOURCE[0]}" "$usage" "$@"\nset -- "${ARGS[@]}"\nwhile (($#)); do\n'
+      printf '%b' '  case "$1" in\n    --base) echo "${2:-}"; shift 2 ;;\n    --path-2) echo "${2:-}"; shift 2 ;;\n'
+      printf '%b' '    *) break ;;\n  esac\ndone\n'"$rest" ;;
+    commented) printf '%b' "$head$src/bash.sh\"\n$src/root.sh\"\n$enter$rest"'  # --path) echo "$2"\necho "$ROOT"\n' ;;
+    nameless)
+      printf '%b' "$head$src/bash.sh\"\n$src/root.sh\"\n$enter"'[[ "${ARGS[*]}" != *--verbose* ]] || exit 2\n'"$rest" ;;
+    selftest) printf '%b' "$head$src/selftest.sh\"\necho ok\n" ;;
     *) echo "fixture table: unknown kind '$2'" >&2; exit 2 ;;
   esac
 }
