@@ -605,6 +605,27 @@ PATH="$bare_path" expect refuse "a merge of the ADR index without nuc merges it 
   "[shim/merge-adr-index:absent]" merge -q -m m feature
 check "the merge of the ADR index without nuc stops on the conflict of the text" \
   grep -q "^<<<<<<<" "$d/docs/adr/README.md"
+# Edits apart from each other merge as text without a conflict, and the merge passes with the warning.
+d="$(merging no-nuc-index-clean 0 0)"
+git -C "${d:?}" config merge.adr-index.driver "$HOOKS/merge-adr-index %O %A %B %S %X %Y"
+cp "$ROOT/.gitattributes" "$d/.gitattributes"
+mkdir -p "$d/docs/adr"
+git -C "${d:?}" switch -q main
+printf 'Rule: one.\n\n| ADR |\n|-----|\n| [0001](0001-a.md) |\nAfter: one.\n' > "$d/docs/adr/README.md"
+g "$d" add -A
+g "$d" commit -q --no-verify -m index
+git -C "${d:?}" switch -q feature
+g "$d" merge -q --no-verify -m main main
+sed -i 's/^Rule: one\.$/Rule: two./' "$d/docs/adr/README.md"
+g "$d" commit -q --no-verify -am rule
+git -C "${d:?}" switch -q -C topic main
+sed -i 's/^After: one\.$/After: two./' "$d/docs/adr/README.md"
+g "$d" commit -q --no-verify -am after
+only "$d"
+PATH="$bare_path" expect warn "a merge of the ADR index without nuc, its edits apart, merges as text with a warning" \
+  "$d" "[shim/merge-adr-index:absent]" merge -q -m m feature
+check "the text merge of the ADR index without nuc keeps both edits" \
+  grep -qzE 'Rule: two\..*After: two\.' "$d/docs/adr/README.md"
 
 # A nuc older than the minimum of the tree's nuc.toml refuses in its key and names where to update.
 d="$(repo too-old)"
