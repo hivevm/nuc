@@ -232,7 +232,7 @@ else
     [[ "$id" == ghcr.io/hivevm/features/nuc || "$id" == ghcr.io/hivevm/features/nuc:* ]] && nuc_id="$id"
   done
   [[ -n "$nuc_id" ]] \
-    || add_error "$CONFIG: adds no Feature 'ghcr.io/hivevm/features/nuc' — the git hooks hand their work to nuc, and a hook without it refuses (NUC-hooks-run-nuc §4) [devcontainer/nuc:absent]"
+    || add_error "$CONFIG: adds no Feature 'ghcr.io/hivevm/features/nuc' — the git hooks hand their work to nuc, and without it a hook guards only main and runs no check (NUC-hooks-run-nuc §4, §7) [devcontainer/nuc:absent]"
 
   # NUC-hooks-run-nuc §3, §4: the version the lock pins for the nuc Feature names the release of
   # nuc it installs, and is no older than the minimum of nuc.toml. Without a nuc.toml or a minimum
