@@ -26,7 +26,8 @@
 #      (NUC-hooks-run-nuc §4, §7). §3 holds its tag and its lock as any Feature's. Where nuc.toml
 #      names a minimum X.Y.Z (NUC-hooks-run-nuc §3), the version the lock pins for the Feature,
 #      which names the release of nuc it installs, is an X.Y.Z no older than that minimum: a
-#      container rebuilt from a lock behind it installs a nuc every hook refuses. nuc.toml is read as scripts/check-hooks.sh reads it (scripts/lib/pin.sh).
+#      container rebuilt from a lock behind it installs a nuc every hook refuses. nuc.toml is read
+#      as scripts/check-hooks.sh reads it (scripts/lib/pin.sh).
 #   §6 Git settings: the postStartCommand of devcontainer.json runs 'git config core.hooksPath
 #      .githooks', 'git config merge.ff false', 'git config pull.ff only', and 'git config
 #      merge.adr-index.driver' with the driver's command as CONTRIBUTING.md writes it. The value is
