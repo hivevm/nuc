@@ -108,8 +108,11 @@ check_check_lists() {  # github/check-lists
     _contains "$rel" "${not_gate[@]}" && is_gate=0
     while IFS= read -r line; do
       [[ "$line" == "jobs:"* ]] && { in_jobs=1; continue; }
+      # Another key of the top level ends the jobs: 'on:' may stand below them.
+      [[ "$line" =~ ^[^[:space:]#] ]] && in_jobs=0
       ((in_jobs)) || continue
-      if [[ "$line" =~ ^\ \ ([a-z][a-z0-9-]*):[[:space:]]*$ ]]; then
+      # A job's name as GitHub allows it: letters, digits, '-', and '_', no digit or '-' first.
+      if [[ "$line" =~ ^\ \ ([A-Za-z_][A-Za-z0-9_-]*):([[:space:]]+#.*|[[:space:]]*)$ ]]; then
         job_done
         job="${BASH_REMATCH[1]}"
         job_runner=0
@@ -173,7 +176,7 @@ check_check_lists() {  # github/check-lists
     # shellcheck disable=SC2016  # the backticks are literal Markdown, not a command substitution
     while IFS= read -r name; do
       readme_names+=("$name")
-    done < <(grep -oE '`[a-z][a-z0-9-]*( \([^`()]+\))?`' <<< "$line" | tr -d '`')
+    done < <(grep -oE '`[A-Za-z_][A-Za-z0-9_-]*( \([^`()]+\))?`' <<< "$line" | tr -d '`')
   done < "$readme"
   if ((${#readme_names[@]} == 0)); then
     add_error "CONTRIBUTING.md: no job names between the 'required-checks' markers — the required status checks are unverifiable [github/check-lists:unnamed]"
