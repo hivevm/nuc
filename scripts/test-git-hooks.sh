@@ -170,6 +170,13 @@ printf '#!/usr/bin/env bash\nrun "Checks" scripts/check-suite.sh\n' > "$d/script
 expect pass "a commit whose runner lists no documentation check runs none" "$d" "" commit -q --allow-empty -m x
 check "this repository's runner lists the documentation check under the label the shims name" \
   grep -q '^run "Documentation consistency" scripts/check-docs.sh' "$ROOT/scripts/check-all.sh"
+# The documentation check a commit runs is the script the runner lists under that label, as
+# 'nuc gate --only' runs it, not scripts/check-docs.sh by its name.
+docs "$d" 0
+printf '#!/usr/bin/env bash\necho "labelled docs output for the test"\nexit 1\n' > "$d/scripts/check-docs-own.sh"
+printf '#!/usr/bin/env bash\nrun "Documentation consistency" scripts/check-docs-own.sh\n' > "$d/scripts/check-all.sh"
+expect refuse "a commit runs the documentation check the runner lists under its label" "$d" \
+  "labelled docs output for the test" commit -q --allow-empty -m x
 
 # A deletion sends nothing to check: it passes while the checks are red, and a push that sends a
 # branch besides is checked as any other.
@@ -582,6 +589,13 @@ PATH="$bare_path" expect warn "a push of a branch without nuc passes with a warn
   "[shim/pre-push:absent]" push -q origin feature
 check "a ref update without nuc passes and says nothing" \
   test -z "$(PATH="$bare_path" g "$d" update-ref refs/heads/other HEAD 2>&1)"
+git -C "${d:?}" switch -q --detach
+PATH="$bare_path" expect warn "a commit on a detached HEAD without nuc is on no branch and passes with a warning" "$d" \
+  "[shim/pre-commit:absent]" commit -q --allow-empty -m x
+git -C "${d:?}" switch -q feature
+git -C "${d:?}" -c core.hooksPath=/dev/null branch -f main feature
+PATH="$bare_path" expect refuse "a push of main and a branch together without nuc" "$d" "[shim/pre-push:absent-main]" \
+  push -q origin feature main
 # only <dir> [hook] — point the fixture's core.hooksPath at a directory with only that hook, or
 # with none.
 only() {
