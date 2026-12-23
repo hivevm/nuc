@@ -18,7 +18,8 @@
 # without the field. The headline counts the merges listed. Whoever cuts the release writes the
 # notes from this list (CONTRIBUTING.md → Cutting a release).
 #
-# scripts/check-all.sh runs it, locally and in CI; it reads git only. It reports and never fails.
+# It runs from the list of scripts/check-all.sh, in the hooks and in CI; it reads git only. It
+# reports and never fails.
 # scripts/test-sensor-release-notes.sh runs it on fixture repositories.
 #
 # Bash + coreutils + git + grep + sed + awk; no host CLI (NUC-host-is-an-adapter §1). Usage:
