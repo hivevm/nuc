@@ -17,8 +17,8 @@
 # The two sources may differ in release: the Dev Container takes the Debian package of its base
 # image, and the runner image ships a newer release that moves with the image. A newer release
 # may report a code the older one does not, so a disable comment may need the codes of both, and a
-# green local lint does not imply a green lint in CI. The shell lint in CI's run of check-all.sh
-# is the gate.
+# green local lint does not imply a green lint in CI. The shell lint in CI's run of the runner's
+# list is the gate.
 #
 # Beyond ShellCheck it refuses GNU sed's in-place flag, `sed -i`, which BSD sed on macOS reads as
 # taking a suffix: check-all.sh, and with it the pre-push hook, runs on any host. Comment lines are

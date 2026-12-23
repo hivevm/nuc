@@ -25,7 +25,8 @@
 #
 # The commits of a branch that were red alone are named by scripts/sensor-red-commits.sh.
 #
-# scripts/check-all.sh runs it, locally and in CI; it reads git only. It reports and never fails.
+# It runs from the list of scripts/check-all.sh, in the hooks and in CI; it reads git only. It
+# reports and never fails.
 # scripts/test-sensor-work-measures.sh runs it on fixture repositories.
 #
 # Bash + coreutils + git + grep + sed; no host CLI (NUC-host-is-an-adapter §1). Usage:
