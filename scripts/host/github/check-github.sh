@@ -11,22 +11,28 @@
 #      The workflows agree with the local runner and the required checks
 #      (NUC-checks-are-bash §5, NUC-host-is-an-adapter §4). Every job of a workflow under
 #      .github/workflows/ runs the list of scripts/check-all.sh on a one-line 'run: bash
-#      scripts/check-all.sh' step, or on a one-line 'run: nuc gate --ci' step with three variables
-#      in double quotes, '--verbose' before '--ci' or at the end, and runs no other script under
-#      scripts/ itself. The required status checks named between the 'required-checks' markers in
-#      CONTRIBUTING.md name the jobs of .github/workflows/checks.yml. A script a job runs beside
-#      the runner is a second list that drifts from the first, and a job that does not run the
-#      runner's list does work CI does and the local gate cannot (AGENTS.md, section 5). A
-#      toolchain is set up as steps of that job, which run no script. A workflow check-all.sh
-#      names on a '# Not a gate:' line, one that publishes rather than checks, is exempt, while
-#      each script it runs must be one check-all.sh runs, by a 'run' line or as a script it finds
-#      in a subdirectory of scripts/host/. A job with a matrix reports one check run per entry,
-#      so CONTRIBUTING.md names it by those, '<job> (<values>)', and never by its bare name. A
-#      step counts as running a script only on a line 'run: bash scripts/<name>.sh': a script
-#      named in a block scalar ('run: |') or on a folded continuation line is not seen. A job
-#      is seen only where its name stands without quotes, indented by two spaces, with nothing
-#      but a comment after the colon. The rule docs/check-lists of scripts/check-docs.sh holds
-#      the local runner to the scripts under scripts/.
+#      scripts/check-all.sh' step, or on a one-line 'run: nuc gate --ci' step with three
+#      variables in double quotes, '--verbose' before '--ci' or at the end, and runs no other
+#      script under scripts/ itself. That step has no 'if:', 'continue-on-error:', 'shell:',
+#      or 'working-directory:' of its own, its job no 'if:', 'continue-on-error:', or 'needs:',
+#      and nothing follows the runner's arguments on its line: a gate that is skipped, or that
+#      fails and still passes, decides nothing. The required status checks named between the
+#      'required-checks' markers in CONTRIBUTING.md name the jobs of .github/workflows/checks.yml. A
+#      script a job runs beside the runner is a second list that drifts from the first, and a job
+#      that does not run the runner's list does work CI does and the local gate cannot (AGENTS.md,
+#      section 5). A toolchain is set up as steps of that job, which run no script. A workflow
+#      check-all.sh names on a '# Not a gate:' line, one that publishes rather than checks, is
+#      exempt, while each script it runs must be one check-all.sh runs, by a 'run' line or as a
+#      script it finds in a subdirectory of scripts/host/. A job with a matrix reports one check
+#      run per entry, so CONTRIBUTING.md names it by those, '<job> (<values>)', and never by its
+#      bare name. A step counts as running a script only on a line 'run: bash scripts/<name>.sh':
+#      a script named in a block scalar ('run: |') or on a folded continuation line is not seen,
+#      while a run of the list that goes on on a deeper line is refused. A step's keys are seen
+#      where they stand without quotes, two columns in from its '- ', or on its line; a key in
+#      a flow mapping ('{ ... }') or under 'defaults:' is not seen. A job is seen only where its
+#      name stands without quotes, indented by two spaces, with nothing but a comment after the
+#      colon. The rule docs/check-lists of scripts/check-docs.sh holds the local runner to the
+#      scripts under scripts/.
 #   github/template-identity
 #      Setup done: once TEMPLATE-SETUP.md is gone, .github/CODEOWNERS has an active rule and no
 #      longer its TODO (step 1 of the setup), and the issue template
@@ -97,20 +103,47 @@ check_check_lists() {  # github/check-lists
     fi
     not_gate+=("$name")
   done < <(sed -n 's/^#[[:space:]]*Not a gate:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$all")
-  local line job="" job_runner=0 in_jobs=0 file rel is_checks is_gate key="" script
+  local line job="" job_runner=0 in_jobs=0 file rel is_checks is_gate key="" script rest after
   local wf_jobs=() published=() matrix_jobs=()
+  # A gate decides only where it can neither be skipped nor fail green (NUC-host-is-an-adapter
+  # §4): the step that runs the list has no 'if:', 'continue-on-error:', 'shell:', or
+  # 'working-directory:' of its own, and its job no 'if:', 'continue-on-error:', or 'needs:'. A
+  # step is an item of the job's 'steps:' list at the indentation of its first item; its keys stand
+  # two columns further in, the first one on the item's line. A key of the workflow, such as
+  # 'defaults:', is no key of the step.
+  local step_ind="" in_step=0 step_gate=0 step_keys=() job_keys=() k run_col=""
+  # step_done — report the gate step just parsed by each key that keeps it from deciding.
+  step_done() {
+    if ((in_step && step_gate && is_gate)); then
+      for k in "${step_keys[@]}"; do
+        case "$k" in
+          if | continue-on-error)
+            add_error "$rel: job '$job' runs the list on a step with its own '$k:' — a gate that is skipped, or that fails and still passes, decides nothing (NUC-host-is-an-adapter §4) [github/check-lists:optional]" ;;
+          shell | working-directory)
+            add_error "$rel: job '$job' runs the list on a step with its own '$k:' — a gate step runs the list in the shell and the directory the local gate runs it in (NUC-host-is-an-adapter §4) [github/check-lists:shell]" ;;
+        esac
+      done
+    fi
+    in_step=0 step_gate=0 step_keys=()
+  }
   # The other call of the runner's list: one line 'run: nuc gate --ci' with three variables in
   # double quotes, '--verbose' before '--ci' or at the end, as nuc reads such a step.
   local gate_ci='^[[:space:]]*(-[[:space:]]+)?run:[[:space:]]+nuc[[:space:]]+gate([[:space:]]+--verbose)?[[:space:]]+--ci([[:space:]]+"\$[A-Z0-9_]+"){3}([[:space:]]+--verbose)?[[:space:]]*$'
   # job_done — report the gate job just parsed when none of its steps ran the runner's list.
   job_done() {
+    step_done
     [[ -n "$job" ]] && ((is_gate && job_runner == 0)) \
       && add_error "$rel: job '$job' does not run the list of $rel_all on a one-line 'run: bash $rel_all' or 'run: nuc gate --ci' step — the local gate cannot run what it does [github/check-lists:inline]"
-    job=""
+    if [[ -n "$job" ]] && ((is_gate && job_runner > 0)); then
+      for k in "${job_keys[@]}"; do
+        add_error "$rel: job '$job' runs the list with '$k:' on the job — a gate that is skipped, or that fails and still passes, decides nothing (NUC-host-is-an-adapter §4) [github/check-lists:optional]"
+      done
+    fi
+    job="" job_keys=() step_ind=""
   }
   for file in "$ROOT"/.github/workflows/*.yml "$ROOT"/.github/workflows/*.yaml; do
     [[ -f "$file" ]] || continue
-    rel="${file#"$ROOT"/}" in_jobs=0 job="" job_runner=0 is_checks=0 is_gate=1
+    rel="${file#"$ROOT"/}" in_jobs=0 job="" job_runner=0 is_checks=0 is_gate=1 run_col=""
     [[ "$file" == "$wf" ]] && is_checks=1
     _contains "$rel" "${not_gate[@]}" && is_gate=0
     while IFS= read -r line; do
@@ -118,6 +151,14 @@ check_check_lists() {  # github/check-lists
       # Another key of the top level ends the jobs: 'on:' may stand below them.
       [[ "$line" =~ ^[^[:space:]#] ]] && in_jobs=0
       ((in_jobs)) || continue
+      # The line after a run of the list: one indented deeper than its 'run:' carries the run's
+      # value on, as YAML folds a plain scalar, so '|| true' there keeps a red gate green too.
+      if [[ -n "$run_col" && ! "$line" =~ ^[[:space:]]*(#.*)?$ ]]; then
+        [[ "$line" =~ ^(\ *) ]]
+        ((${#BASH_REMATCH[1]} > run_col && is_gate)) \
+          && add_error "$rel: job '$job' runs the list on a 'run:' that goes on on the next line — the step's words end on its line, or a red gate may pass (NUC-host-is-an-adapter §4) [github/check-lists:operator]"
+        run_col=""
+      fi
       # A job's name as GitHub allows it: letters, digits, '-', and '_', no digit or '-' first.
       if [[ "$line" =~ ^\ \ ([A-Za-z_][A-Za-z0-9_-]*):([[:space:]]+#.*|[[:space:]]*)$ ]]; then
         job_done
@@ -130,21 +171,42 @@ check_check_lists() {  # github/check-lists
       # A job with a matrix reports one check run per entry, '<job> (<values>)', never '<job>'.
       # The matrix is the one under the job's 'strategy:', in block or in flow style; a 'matrix'
       # elsewhere, such as an output that computes one, is no strategy of this job.
-      [[ "$line" =~ ^\ {4}([a-z][a-z-]*): ]] && key="${BASH_REMATCH[1]}"
+      if [[ "$line" =~ ^\ {4}([a-z][a-z-]*): ]]; then
+        key="${BASH_REMATCH[1]}"
+        step_done
+        step_ind=""
+        [[ -n "$job" && "$key" =~ ^(if|continue-on-error|needs)$ ]] && job_keys+=("$key")
+      fi
+      # The steps of the job, and the keys of each.
+      if [[ -n "$job" && "$key" == steps && "$line" =~ ^(\ +)-[[:space:]]+(.*)$ ]] \
+        && { [[ -z "$step_ind" ]] || ((${#BASH_REMATCH[1]} == step_ind)); }; then
+        step_ind=${#BASH_REMATCH[1]}
+        step_done
+        in_step=1
+        [[ "${BASH_REMATCH[2]}" =~ ^([a-z][a-z-]*): ]] && step_keys+=("${BASH_REMATCH[1]}")
+      elif ((in_step)) && [[ "$line" =~ ^\ {$((step_ind + 2))}([a-z][a-z-]*): ]]; then
+        step_keys+=("${BASH_REMATCH[1]}")
+      fi
       if ((is_checks)) && [[ -n "$job" ]] \
         && { [[ "$key" == strategy && "$line" =~ ^\ {6}matrix: ]] \
           || [[ "$line" =~ ^\ {4}strategy:.*[{,][[:space:]]*matrix: ]]; }; then
         _contains "$job" "${matrix_jobs[@]}" || matrix_jobs+=("$job")
       fi
       if [[ "$line" =~ $gate_ci ]]; then
-        job_runner=$((job_runner + 1))
+        job_runner=$((job_runner + 1)) step_gate=1
+        after="${line#*run:}" run_col=$((${#line} - ${#after} - 4))
         continue
       fi
-      [[ "$line" =~ run:[[:space:]]+bash[[:space:]]+(scripts/(host/[A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+\.sh) ]] \
+      [[ "$line" =~ ^[[:space:]]*(-[[:space:]]+)?run:[[:space:]]+bash[[:space:]]+(scripts/(host/[A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+\.sh)([[:space:]].*)?$ ]] \
         || continue
-      script="${BASH_REMATCH[1]}"
+      script="${BASH_REMATCH[2]}" rest="${BASH_REMATCH[4]}"
       if [[ "$script" == "$rel_all" ]]; then
-        job_runner=$((job_runner + 1))
+        job_runner=$((job_runner + 1)) step_gate=1
+        after="${line#*run:}" run_col=$((${#line} - ${#after} - 4))
+        # Its words end the line: an operator after them, such as '|| true', keeps a red gate
+        # green, and a comment hides what follows it.
+        [[ "$rest" =~ ([\|\&\;\#\<\>\`\(\)\\].*)$ ]] && ((is_gate)) \
+          && add_error "$rel: job '$job' runs $rel_all with '${BASH_REMATCH[1]}' after its arguments — the step's words end there, or a red gate may pass (NUC-host-is-an-adapter §4) [github/check-lists:operator]"
       elif ((is_gate)); then
         add_error "$rel: job '$job' runs $script itself — a gate job runs the list of $rel_all, which runs it [github/check-lists:direct]"
       else
