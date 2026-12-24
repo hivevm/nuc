@@ -1,8 +1,38 @@
 # The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
-# the one the shims under .githooks/ come from, and every hook/ rule of it, none of which a
-# project removes.
+# the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
+# of which a project removes, and each rule of the list nuc carries for template v0.15.0.
 minimum = "0.11.0"
 rules = [
+  "boundary/core",
+  "budget/list",
+  "budget/size",
+  "devcontainer/definition",
+  "devcontainer/git-settings",
+  "devcontainer/lock",
+  "devcontainer/mount-path",
+  "devcontainer/nuc",
+  "devcontainer/settings",
+  "devcontainer/socket",
+  "docs/adr-header",
+  "docs/adr-identifiers",
+  "docs/adr-index",
+  "docs/adr-link-targets",
+  "docs/adr-refs",
+  "docs/adr-supersessions",
+  "docs/base-blobs",
+  "docs/check-lists",
+  "docs/check-tables",
+  "docs/links",
+  "docs/opens-no-issue",
+  "docs/project-layout",
+  "docs/prose-width",
+  "docs/section-refs",
+  "docs/skill-pointers",
+  "docs/template-identity",
+  "docs/template-release",
+  "github/check-lists",
+  "github/opens-no-issue",
+  "github/template-identity",
   "hook/commit-docs",
   "hook/commit-on-main",
   "hook/concluded-merge-on-feat",
@@ -14,4 +44,11 @@ rules = [
   "hook/push-checks",
   "hook/push-fixups",
   "hook/push-to-main",
+  "hooks/pin",
+  "hooks/toml",
+  "shell/mode",
+  "traceability/citations",
+  "traceability/coverage",
+  "traceability/criteria",
+  "traceability/sensor-tests",
 ]

@@ -24,7 +24,7 @@ Authority runs **specification → accepted ADRs → task**
    ([NUC-decisions-are-proposed-then-accepted](docs/adr/NUC-decisions-are-proposed-then-accepted.md)),
    when a change counts as done ([§5](AGENTS.md#5-quality-bar--definition-of-done)), and the rules
    of integration ([NUC-main-only-via-pr](docs/adr/NUC-main-only-via-pr.md)). Run
-   [`scripts/check-all.sh`](scripts/check-all.sh) locally before pushing
+   `scripts/check-all.sh` locally before pushing
    ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI runs on every
    pull request, and where `nuc` is installed, the repository's git hooks run its list for you
    ([Git hooks](#git-hooks)). They need bash 4.4 or later and coreutils, already in the Dev
@@ -55,29 +55,12 @@ docs/ARCHITECTURE.md  # the system as it currently stands
 docs/adr/             # Architecture Decision Records (+ template): the template's NUC- base,
                       # held by its blob list NUC.blobs, and the project's own
 docs/plan/            # open work: feature specs and their tickets, deleted as they land
-scripts/check-all.sh  # runs the checks, sensors, and self-tests, the list the hooks and CI run
-scripts/check-*.sh    # checks: each fails on what breaks a rule
-scripts/sensor-*.sh   # sensors: report for the reviewer; sensor-red-commits.sh
-                      # runs by hand
-scripts/test-*.sh     # self-tests of the checks, the sensors, the hooks, the setup, and the scripts
-                      # run by hand
-scripts/lib/          # what the scripts share: the bash floor (bash.sh), the ADR header (adr.sh),
-                      # the findings of a check (check.sh), git (git.sh), the root a script
-                      # reads (root.sh): every scripts/*.sh and scripts/host/<host>/*.sh but the
-                      # self-tests and check-all.sh takes it, as check-shell.sh checks; the plain
-                      # rules (rules.sh), the self-tests (selftest.sh), the ticket path
-                      # (ticket.sh), the files the hooks' blob list pins (pin.sh), the scripts of
-                      # a host's adapter check-all.sh finds (host.sh), the forms that open an
-                      # issue (issue.sh)
-scripts/fixtures/     # the cases of a check as a table, which its self-test reads
-scripts/host/github/  # the GitHub adapter's scripts: check-all.sh runs each self-test, check, and
-                      # sensor it finds there, but sensor-repo-settings.sh, which runs by hand;
-                      # check-github.sh reads the files of .github/, its cases in fixtures/
-scripts/*.sh          # run by hand, steps 7 and 8 of the integration branches: ready-for-main.sh,
-                      # drop-merged-branch.sh
+scripts/              # the runner check-all.sh and its checks, sensors, self-tests, and library;
+                      # they leave with template v0.15.0, from which nuc runs the list itself
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
-nuc.toml              # the minimum nuc the hooks need and the hook/ rules they run
+nuc.toml              # the minimum nuc the hooks need, and the rules it runs: the hook/ rules
+                      # and the list it carries for template v0.15.0
 .github/workflows/    # checks.yml: one job that runs the list of check-all.sh by nuc gate --ci
 .github/              # Dependabot, issue & pull request templates, code owners
 .devcontainer/        # Dev Container definition (base image + Features)
@@ -219,7 +202,7 @@ The hooks are the reference shims of `nuc`, the binary of
 `nuc hook <name>` and runs the checks where `nuc` answers that they run, by `nuc gate`. It reads
 the list of `scripts/check-all.sh` and runs each check as its script or as the port `nuc` carries,
 as [NUC-checks-are-bash §3](docs/adr/NUC-checks-are-bash.md) says.
-[`scripts/check-hooks.sh`](scripts/check-hooks.sh) fails on a hook that differs from its blob.
+`scripts/check-hooks.sh` fails on a hook that differs from its blob.
 Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.toml`](nuc.toml),
 whose `rules` turn on every `hook/` rule; a project removes none of them. The Dev Container installs
 `nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`; a project that pins actions by
@@ -257,7 +240,7 @@ every one on a pull request that changes a path under `scripts/`, `.agents/skill
 is a deliberate act, not a default;
 [NUC-main-only-via-pr §6](docs/adr/NUC-main-only-via-pr.md) says when an agent may. Each refusal
 says what to do instead.
-[`scripts/test-git-hooks.sh`](scripts/test-git-hooks.sh) exercises every row, and asserts
+`scripts/test-git-hooks.sh` exercises every row, and asserts
 each refusal by its key.
 
 ## Integration branches
@@ -305,7 +288,7 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    `gh pr create --draft --base main --fill`, which runs them on every
    push against what the merge into `main` would produce. While the branch carries a fixup, the
    fixups check in its `checks` job fails on each fixup
-   ([`scripts/check-fixups.sh`](scripts/check-fixups.sh)), until the rebuild of step 7. Its
+   (`scripts/check-fixups.sh`), until the rebuild of step 7. Its
    hand-off commit is the hand-off of the whole branch: it gathers the summaries, the doubts, and
    what a derived project acts on from the hand-off commits of the branches it integrates,
    `git log --grep='^Reviewed-tree: ' --format=%B origin/main..feat/<topic>`, before step 7
@@ -322,7 +305,7 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    work it folds, such as the reviewed branches and the tickets, as `ticket 03 of <spec>` or
    `tickets 01 and 02 of <spec>`: the revision count reads that form
    ([NUC-design-is-revised §4](docs/adr/NUC-design-is-revised.md)).
-   [`scripts/ready-for-main.sh`](scripts/ready-for-main.sh) then refuses a fixup the rework left,
+   `scripts/ready-for-main.sh` then refuses a fixup the rework left,
    a head that is no hand-off commit, and a `Measures:` line that breaks the form of the hand-off.
    It rebases the branch onto the remote's `main` where it lacks it. A rebuild that keeps the
    reviewed tree and base keeps the review
@@ -333,7 +316,7 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    the review of step 5 follows it again, since the base changes. Never take `main` up by
    GitHub's "Update branch", which writes a merge into the branch.
 8. Once the pull request into `main` has merged as a merge commit, take it up and drop the branch:
-   on it, [`scripts/drop-merged-branch.sh`](scripts/drop-merged-branch.sh) refuses a branch
+   on it, `scripts/drop-merged-branch.sh` refuses a branch
    `origin/main` lacks, takes up the remote's `main`, and deletes the local branch; then the
    `git push origin --delete feat/<topic>` it names.
 
@@ -348,17 +331,17 @@ Doubts, in the field "A derived project acts on".
    `vX.Y.Z`. The maintainer picks the version by
    [NUC-releases-are-semver-tags §3](docs/adr/NUC-releases-are-semver-tags.md).
 2. Once it has merged, run
-   [`scripts/sensor-release-notes.sh`](scripts/sensor-release-notes.sh) on `main`, after
+   `scripts/sensor-release-notes.sh` on `main`, after
    `git fetch --tags origin`. It lists that field for each merge into `main` since the last tag
    `v*`, from the hand-off commit of its branch, else from its merge message, and says which.
    `--since <tag>` names another tag.
 3. Write the notes from what changed and from that list. Where the release merges, splits, or
    removes a `NUC-` ADR, the notes carry the map from each old identifier and clause to its new
    home ([NUC-releases-are-semver-tags §7](docs/adr/NUC-releases-are-semver-tags.md)). Where the
-   release changes the form of a row of a table under [`scripts/fixtures/`](scripts/fixtures/) or
+   release changes the form of a row of a table under `scripts/fixtures/` or
    `scripts/host/<host>/fixtures/`, the notes give the new form: a project's own rows in the old
    form stop the table's self-test. The notes may quote the first line of
-   [`scripts/sensor-rule-load.sh`](scripts/sensor-rule-load.sh) on `main`, and that of the same
+   `scripts/sensor-rule-load.sh` on `main`, and that of the same
    script with `--root` on a worktree of the last tag: the words a session starts from, before
    and after.
 4. Follow the draft notes in a clone of a derived project on the last tag, and correct what they
@@ -367,7 +350,7 @@ Doubts, in the field "A derived project acts on".
    `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
 6. Build the GitHub release from that tag, with the same notes.
 
-The sensor reads git only, so [`scripts/check-all.sh`](scripts/check-all.sh) runs it and prints
+The sensor reads git only, so `scripts/check-all.sh` runs it and prints
 its list on every run; step 2 runs it alone, after the tags are fetched, or with `--since <tag>`.
 A derived project that ships releases of its own reads that list for their notes.
 
@@ -401,7 +384,7 @@ for the settings of its own host:
   rule ([`AGENTS.md` §7](AGENTS.md#7-secrets)), which is otherwise carried by review alone;
 - enable **private vulnerability reporting** (see [`SECURITY.md`](SECURITY.md)).
 
-[`scripts/host/github/sensor-repo-settings.sh`](scripts/host/github/sensor-repo-settings.sh)
+`scripts/host/github/sensor-repo-settings.sh`
 reads these settings through `gh` and reports each one that differs from this list. It runs on a
 human's instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)).
 
