@@ -30,7 +30,7 @@ Two roles: the **dispatcher** claims tickets and starts the sessions that work t
    - Check the paths it touches against the tree first, and correct them in the ticket file. A
      path goes stale where the behaviour it serves does not.
    - Then read the ADRs that bind them through
-     [`scripts/sensor-binding-adrs.sh`](../../../scripts/sensor-binding-adrs.sh) `--sections`,
+     `scripts/sensor-binding-adrs.sh` `--sections`,
      with a `--path` for each. Read the rest of each ADR by the sections the sensor names.
 2. Turn each acceptance criterion into a failing test at the seam the ticket names, then make it
    pass, along the golden path of [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md). Note
@@ -40,7 +40,7 @@ Two roles: the **dispatcher** claims tickets and starts the sessions that work t
    after it, and the note names it a pin.
 3. Stop where the *Mode* says. A session past its stop writes what it found and where it stands
    into the ticket file, commits it on the branch, and hands off instead of trying on.
-4. Done when [`scripts/check-all.sh`](../../../scripts/check-all.sh) is green. The change
+4. Done when `scripts/check-all.sh` is green. The change
    deletes the ticket file in the same branch, and the hand-off draft under `.scratch/` says
    which ticket it lands and carries the *Doubts*.
    - The session runs a check from its worktree's root, by the check's absolute path in that

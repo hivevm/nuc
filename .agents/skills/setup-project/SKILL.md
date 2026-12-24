@@ -32,7 +32,7 @@ conversation and states no rule of its own
 - A later session resumes from the tree:
   - The profile is read from the team and the work in the specification's *Constraints* and the
     assets in its *Threats*. While those are unwritten, it is asked again.
-  - [`scripts/test-template-setup.sh`](../../../scripts/test-template-setup.sh) `--open` lists
+  - `scripts/test-template-setup.sh` `--open` lists
     what is still open of steps 1, 3, 5, 6, and 7, and each required role without its accepted
     ADR.
   - The *Problem*, *Mission*, *Vision*, and *Strategy* of the specification are read from the
@@ -117,5 +117,5 @@ the first spec, planned through [`plan-feature`](../plan-feature/SKILL.md).
 
 Run `scripts/test-template-setup.sh --close`, which removes the setup file with everything that
 exists for it, this skill and its pointer included. Then run
-[`scripts/check-all.sh`](../../../scripts/check-all.sh): `check-docs.sh` names what the walk
+`scripts/check-all.sh`: `check-docs.sh` names what the walk
 left behind.

@@ -27,16 +27,16 @@ The reviewer runs in a context that did not write the change and is handed only:
 - [`docs/CONVENTIONS.md`](../../../docs/CONVENTIONS.md);
 - the golden path named in [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md);
 - the ADRs in force whose *Applies to* the diff touches: those that name a path of the diff, as
-  [`scripts/sensor-binding-adrs.sh`](../../../scripts/sensor-binding-adrs.sh) `--sections`
+  `scripts/sensor-binding-adrs.sh` `--sections`
   lists them with the parts a session reads, and those whose *Applies to* is prose, which it
   prints from the ADR files, the `NUC-` ones included;
 - for each of those ADRs that chose a concept of the catalogue in
   [`propose-adr`](../propose-adr/concepts/README.md), that entry's *Does not fit* and *The rule a
   test decides*: what the tests decide is checked there, and the rest is checked here;
 - the output of the sensors the toolchain ADR names, and of
-  [`scripts/check-all.sh`](../../../scripts/check-all.sh) `--verbose`, whose tests-kept sensor
+  `scripts/check-all.sh` `--verbose`, whose tests-kept sensor
   lists the test files deleted and the skip markers added since the base;
-- the report of [`scripts/sensor-plain-rules.sh`](../../../scripts/sensor-plain-rules.sh) on the
+- the report of `scripts/sensor-plain-rules.sh` on the
   change's commits, run by itself: `check-all.sh` passes a long sentence outside a proposed
   project ADR, and its report stands among a long output;
 - for a normalization, its map and its clause table, and the record at the base commit
