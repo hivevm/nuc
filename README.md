@@ -18,7 +18,7 @@ explicit and reviewable.
 > **This project still carries its template setup.** The one-time steps that turn the scaffold
 > into your own project are in [`TEMPLATE-SETUP.md`](TEMPLATE-SETUP.md); ask your agent to run the
 > `setup-project` skill to be walked through them, one question at a time. Once you are through
-> them, `scripts/test-template-setup.sh --close` removes that file and this note.
+> them, `.agents/skills/setup-project/setup.sh --close` removes that file and this note.
 
 ## Why NUC
 

@@ -1,6 +1,6 @@
 # The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
 # the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
-# of which a project removes, and each rule of the list nuc carries for template v0.15.0.
+# of which a project removes, and each rule of the list nuc carries for the template release.
 minimum = "0.11.0"
 rules = [
   "boundary/core",
@@ -51,4 +51,47 @@ rules = [
   "traceability/coverage",
   "traceability/criteria",
   "traceability/sensor-tests",
+]
+
+# The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
+# under .agents/ and .github/scripts/, and ShellCheck on those scripts. Each table whose label
+# starts with "Setup " goes with the setup-project skill, and the close of the setup removes it.
+
+[[check]]
+label = "Claim self-test"
+run = ["bash", ".agents/skills/work-tickets/test-claim.sh"]
+
+[[check]]
+label = "Normalize map self-test (skill)"
+run = ["bash", ".agents/skills/normalize/test-remap.sh"]
+
+[[check]]
+label = "Repository settings sensor self-test (adapter)"
+run = ["bash", ".github/scripts/test-sensor-repo-settings.sh"]
+
+[[check]]
+label = "ShellCheck"
+run = [
+  "shellcheck", "-x",
+  ".agents/lib/bash.sh", ".agents/lib/pin.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
+  ".agents/lib/ticket.sh",
+  ".agents/skills/normalize/remap.sh", ".agents/skills/normalize/test-remap.sh",
+  ".agents/skills/work-tickets/claim.sh", ".agents/skills/work-tickets/test-claim.sh",
+  ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
+]
+
+[[check]]
+label = "Setup self-test"
+run = ["bash", ".agents/skills/setup-project/test-setup.sh"]
+
+[[check]]
+label = "Setup adapter self-test"
+run = ["bash", ".github/scripts/test-setup.sh"]
+
+[[check]]
+label = "Setup ShellCheck"
+run = [
+  "shellcheck", "-x",
+  ".agents/skills/setup-project/setup.sh", ".agents/skills/setup-project/test-setup.sh",
+  ".github/scripts/setup.sh", ".github/scripts/test-setup.sh",
 ]
