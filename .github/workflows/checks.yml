@@ -1,19 +1,16 @@
 name: Checks
 
-# Enforces the repository's rules as CI, in one job that runs the list of scripts/check-all.sh by
-# 'nuc gate --ci', as the git hooks run it locally by 'nuc gate' (NUC-host-is-an-adapter §4,
-# NUC-checks-are-bash §5). The runner holds the one list of checks, sensors, and self-tests, and
-# nuc gate runs each as its script, but for the ports of the sensors and of the fixups check. The
-# rule github/check-lists of scripts/host/github/check-github.sh holds that each job of a workflow
-# runs that list, by the runner or by 'nuc gate --ci', and runs no script itself, and that the
-# required checks named in CONTRIBUTING.md name this job. On a pull request that changes a path
-# under scripts/, .agents/skills/, or .githooks/, and on main, nuc gate runs every self-test, as
-# the runner does; on any other pull request it runs a self-test by its inputs. A self-test that
-# repeats the others runs by its inputs on every pull request (NUC-checks-are-bash §6). With
-# --verbose, nuc gate shows all each check and sensor printed, for the reviewer. Each script's
-# header says what it checks and which ADR it holds.
+# Enforces the repository's rules as CI, in one job that runs the checks by 'nuc gate --ci', as the
+# git hooks run them locally by 'nuc gate' (NUC-host-is-an-adapter §4, NUC-checks-are-bash §5).
+# nuc gate runs the list nuc carries for the template release, the rules nuc.toml turns on, and the
+# checks its [[check]] tables declare; on a tree that still has the runner scripts/check-all.sh, it
+# reads the runner's list. The rule github/check-lists holds that each job of a workflow runs the
+# gate and runs no check itself, and that the required checks named in CONTRIBUTING.md name this
+# job. On main, every self-test runs; on a pull request, a self-test may run by its inputs
+# (NUC-checks-are-bash §6). With --verbose, nuc gate shows all each check and sensor printed, for
+# the reviewer. Each check's header or rule says what it checks and which ADR it holds.
 #
-# Pure bash + coreutils — nothing is installed but nuc. ShellCheck, which the shell lint needs,
+# Pure bash + coreutils — nothing is installed but nuc. ShellCheck, which a check of nuc.toml needs,
 # ships preinstalled on the GitHub-hosted runner image. The git hooks hand their work to nuc, and
 # nuc gate runs the checks, so the job installs nuc first by the Action of hivevm/nuc-tools, which
 # verifies it against the checksums of its release and puts it on the PATH (NUC-hooks-run-nuc §4).
@@ -71,7 +68,7 @@ jobs:
     steps:
       # Submodules are checked out because the link check resolves relative targets against the
       # working tree: a documentation link into a submodule would otherwise break in CI while
-      # working locally. Their *contents* are never read — check-docs.sh enumerates via
+      # working locally. Their *contents* are never read — the docs rules enumerate via
       # `git ls-files`, which lists a submodule as one gitlink entry, not as its files. The whole
       # history is fetched: the sensors and the fixups check read the commits of the range, the
       # rule docs/adr-identifiers the identifiers of deleted ADRs, and the rule
