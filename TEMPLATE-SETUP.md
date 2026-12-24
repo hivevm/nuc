@@ -2,7 +2,7 @@
 
 This repository is a scaffold. Work through this file to turn it into your own project. Then
 close the setup with `scripts/test-template-setup.sh --close`, and run
-[`scripts/check-all.sh`](scripts/check-all.sh). The close removes this file and what exists only
+`scripts/check-all.sh`. The close removes this file and what exists only
 for it: the notes of [`README.md`](README.md), the layout row of
 [`CONTRIBUTING.md`](CONTRIBUTING.md), the
 [`setup-project`](.agents/skills/setup-project/SKILL.md) skill, and the setup's own self-test.
@@ -11,7 +11,7 @@ It also deletes the issue template
 goes to the template's repository, not to the project's
 ([NUC-template-learns-from-projects §6](docs/adr/NUC-template-learns-from-projects.md)).
 Documents that mention the setup in passing, such as the ADRs, keep their sentence.
-Its function `close_setup` in [`scripts/test-template-setup.sh`](scripts/test-template-setup.sh)
+Its function `close_setup` in `scripts/test-template-setup.sh`
 lists them. The close also removes the template's own open work, so the project starts with an
 empty plan and an empty backlog. That work is the files under `docs/plan/` and `docs/backlog/`
 that the committed copy of the template brought. A file the project wrote there itself stays. The
@@ -45,7 +45,7 @@ The steps still open follow.
      the template's name, and delete its **Why NUC** section, which presents the template. Keep
      `NUC maintainer` in the `Deciders` lines of the ADRs: it names who decided. Leave the `NUC-`
      files of [`docs/adr/`](docs/adr/) and [`AGENTS.md`](AGENTS.md) as they are: the rule
-     `docs/base-blobs` of [`scripts/check-docs.sh`](scripts/check-docs.sh) holds them against
+     `docs/base-blobs` of `scripts/check-docs.sh` holds them against
      their blob list.
    - **Repository.** The badges of checks, release, and license in [`README.md`](README.md)
      point at the template's repository, `hivevm/nuc`. Repoint them to this project's
@@ -58,7 +58,7 @@ The steps still open follow.
      [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
    - **License.** MIT ships in [`LICENSE`](LICENSE) and in the **License** section of the README.
      For another license, replace the text of both.
-   The rules `docs/template-identity` of [`scripts/check-docs.sh`](scripts/check-docs.sh) and
+   The rules `docs/template-identity` of `scripts/check-docs.sh` and
    `github/template-identity` of
    `scripts/host/github/check-github.sh`, for the code
    owners, fail on any of these placeholders still present once this file is gone.
@@ -149,16 +149,16 @@ The steps still open follow.
    sentence, the Usage `TODO`, and a Build, Test, Lint, or Run command still `TODO` once this
    file is gone; write "none" where there is nothing to run.
 6. Add the toolchain of step 4 to the environment (the base image ships none). The build, test,
-   and lint commands of the README run through **one script under [`scripts/`](scripts/)**, say
+   and lint commands of the README run through **one script under `scripts/`**, say
    `check-build.sh`. Like every `scripts/*.sh` but the self-tests and `check-all.sh`, it reads
    another root only as `--root <dir>`
    ([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)): a line of its own at the start of
    the script calls
-   `enter_root "${BASH_SOURCE[0]}" "$usage" "$@"` of [`scripts/lib/root.sh`](scripts/lib/root.sh),
+   `enter_root "${BASH_SOURCE[0]}" "$usage" "$@"` of `scripts/lib/root.sh`,
    and `rest_args` refuses an argument it does not read, `--verbose` included, before anything
    that needs the toolchain runs. The rule `shell/root` of
-   [`scripts/check-shell.sh`](scripts/check-shell.sh)
-   fails on a script that does not. [`scripts/check-all.sh`](scripts/check-all.sh) invokes it
+   `scripts/check-shell.sh`
+   fails on a script that does not. `scripts/check-all.sh` invokes it
    with a `run` line,
    beside the other checks at once, so it must write nowhere they read. The one job of
    `.github/workflows/checks.yml` sets the toolchain up as steps before its gate step,
@@ -200,7 +200,7 @@ project that ships releases of its own may run the sensor for their notes, and o
 leaves it unused. The **Project Layout** block of
 `CONTRIBUTING.md` inventories the top level, so a part you remove goes out of it, this file
 included, and a part you add goes in, such as the source tree and the toolchain's files of step 6;
-the rule `docs/project-layout` of [`scripts/check-docs.sh`](scripts/check-docs.sh) fails on one it
+the rule `docs/project-layout` of `scripts/check-docs.sh` fails on one it
 does not name.
 
 ## A small project
@@ -262,7 +262,7 @@ entries.
   the cap on open agent work, the parts never worked unattended, and, where several people
   dispatch from clones of their own, the remote claims are made on. Tickets are worked through
   the [`work-tickets`](.agents/skills/work-tickets/SKILL.md) skill: a dispatching session reads
-  the frontier from [`scripts/sensor-plan-frontier.sh`](scripts/sensor-plan-frontier.sh), claims
+  the frontier from `scripts/sensor-plan-frontier.sh`, claims
   each ticket by its branch in a worktree of its own, and starts a fresh session in each.
 - **The environment** says how parallel sessions are kept apart: worktrees in the one Dev
   Container, or a container each. The worktrees lie under the ignored `.scratch/`, so a tool of

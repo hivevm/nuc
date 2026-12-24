@@ -67,7 +67,7 @@ the criteria, and, for an adoption, each decision found outside a record with wh
    map outside the tree or under `.scratch/`; its header gives the form of the lines. Rewrite by
    hand what it lists as left, and the citations noted in the step before.
 4. Name every accepted ADR whose basis the change moves, and why. The human judges that list.
-5. Run [`scripts/check-all.sh`](../../../scripts/check-all.sh), commit on the normalization's
+5. Run `scripts/check-all.sh`, commit on the normalization's
    branch, `chore/normalize`, and hand the commit to the human with the map. The supersessions
    and the record follow on the same branch once the human has confirmed it.
 
@@ -165,7 +165,7 @@ own ADRs stay as they are; no inherited ADR is merged into its record. Work on a
    the repository settings follow as [section 1](#1-entry-point-and-inputs) says.
 4. **The release line.** Move the `Template release` line to the new tag in the same change
    ([NUC-releases-are-semver-tags §5](../../../docs/adr/NUC-releases-are-semver-tags.md)).
-5. **The checks.** Run [`scripts/check-all.sh`](../../../scripts/check-all.sh) and fix the
+5. **The checks.** Run `scripts/check-all.sh` and fix the
    project's own files until it passes. Where a map from step 1 moves a clause the project cites,
    list the citations with `git grep -nwE '<old identifiers>'` and move each as the map says, in
    accepted ADRs too
