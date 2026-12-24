@@ -21,6 +21,7 @@
 364 docs/adr/NUC-decisions-cite-tests.md
 562 docs/adr/NUC-design-is-revised.md
 818 docs/adr/NUC-documents-are-fixed.md
+230 docs/adr/NUC-handoff-has-five-sections.md
 768 docs/adr/NUC-hooks-run-nuc.md
 420 docs/adr/NUC-host-is-an-adapter.md
 733 docs/adr/NUC-large-work-is-planned.md
