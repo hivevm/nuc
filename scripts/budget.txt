@@ -14,6 +14,7 @@
 1305 .agents/skills/work-tickets/
 1998 AGENTS.md
 580 docs/adr/NUC-adrs-are-named-by-category.md
+378 docs/adr/NUC-changes-take-three-lanes.md
 329 docs/adr/NUC-base-is-fixed.md
 1035 docs/adr/NUC-checks-are-bash.md
 350 docs/adr/NUC-container-hides-host-daemon.md
