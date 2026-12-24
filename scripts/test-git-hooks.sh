@@ -471,12 +471,13 @@ expect refuse "the driver stops on a line changed right below a row the other si
 d="$(indexed index-no-driver one one one none)"
 expect refuse "without the driver configured the index merges as text" "$d" "CONFLICT (content): Merge conflict in docs/adr/README.md" merge -q -m m feature
 
-# fixups <name> <branch> <subject> — a fixture with the nuc.toml of this repository and green
-# checks, on the branch, one commit with that subject past the main its remote has.
+# fixups <name> <branch> <subject> — a fixture with the nuc.toml of this repository, up to its
+# first declared check, whose files the fixture lacks, and green checks, on the branch, one commit
+# with that subject past the main its remote has.
 fixups() {
   local d
   d="$(repo "$1")"
-  cp "$ROOT/nuc.toml" "$d/nuc.toml"
+  sed -n '/^\[\[check\]\]/q;p' "$ROOT/nuc.toml" > "$d/nuc.toml"
   checks "$d" 0
   g "$d" add -A
   g "$d" commit -q --no-verify -m checks
