@@ -203,9 +203,10 @@ The hooks are the reference shims of `nuc`, the binary of
 the list of `scripts/check-all.sh` and runs each check as its script or as the port `nuc` carries,
 as [NUC-checks-are-bash §3](docs/adr/NUC-checks-are-bash.md) says.
 `scripts/check-hooks.sh` fails on a hook that differs from its blob.
-Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.toml`](nuc.toml),
-whose `rules` turn on every `hook/` rule, which a project removes none of, and the list `nuc`
-carries for template v0.15.0, which makes `nuc gate` run those ports. The Dev Container installs
+Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.toml`](nuc.toml).
+Its `rules` turn on every `hook/` rule, none of which a project removes. They also turn on the
+list `nuc` carries for template v0.15.0, whose rules `nuc gate` runs as its ports where it has
+one. The Dev Container installs
 `nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`; a project that pins actions by
 commit SHA installs it by the installer of a release instead, as the ADR's latitude says. Outside
 the Dev Container, install it from the [releases](https://github.com/hivevm/nuc-tools/releases).
