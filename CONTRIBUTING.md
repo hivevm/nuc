@@ -55,8 +55,6 @@ docs/ARCHITECTURE.md  # the system as it currently stands
 docs/adr/             # Architecture Decision Records (+ template): the template's NUC- base,
                       # held by its blob list NUC.blobs, and the project's own
 docs/plan/            # open work: feature specs and their tickets, deleted as they land
-scripts/              # the runner check-all.sh and its checks, sensors, self-tests, and library;
-                      # they leave with template v0.15.0, from which nuc runs the list itself
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need, the rules it runs: the hook/ rules and
