@@ -13,7 +13,7 @@
 1033 .agents/skills/setup-project/
 1305 .agents/skills/work-tickets/
 2005 AGENTS.md
-580 docs/adr/NUC-adrs-are-named-by-category.md
+578 docs/adr/NUC-adrs-are-named-by-category.md
 328 docs/adr/NUC-base-is-fixed.md
 1035 docs/adr/NUC-checks-are-bash.md
 906 docs/adr/NUC-checks-run-by-nuc.md
