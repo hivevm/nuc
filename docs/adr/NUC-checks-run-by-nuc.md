@@ -67,8 +67,8 @@ adapter.
    must ship a sensor the list does not carry as a script of clause 6.
    - A sensor must not fail on what it counts until a decision turns it into a check.
    - The self-test of a sensor script must cite this ADR.
-5. **On instruction.** Two kinds of script must run only on a human's instruction, never in the
-   gate or in CI:
+5. **On instruction.** Two kinds of the template's scripts must run only on a human's
+   instruction, never in the gate or in CI:
    - a script that reads what only the host holds, which may need the host's CLI, signed in as
      NUC-main-only-via-pr §3 says;
    - a script that changes the repository instead of reporting on it.
