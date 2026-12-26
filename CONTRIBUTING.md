@@ -37,7 +37,10 @@ Authority runs **specification → accepted ADRs → task**
    need the Developer Mode of Windows.
    `ln -s` makes a link there under `MSYS=winsymlinks:nativestrict`; without such a setting it
    copies, and the documentation check refuses the copy.
-3. **Open a pull request** against `main` and fill in the PR template.
+3. **Open a pull request** against `main` and fill in the PR template. Its body and its commits
+   name an issue with a closing keyword of the host, such as `Closes #12`, only where the merge
+   settles the issue whole, since the host closes it at the merge; one settled in part, or closed
+   by hand after a tag, is named without such a keyword.
 
 ## Project Layout
 
