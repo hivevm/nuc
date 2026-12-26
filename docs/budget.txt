@@ -28,5 +28,5 @@
 914 docs/adr/NUC-main-only-via-pr.md
 345 docs/adr/NUC-procedures-are-skills.md
 554 docs/adr/NUC-releases-are-semver-tags.md
-278 docs/adr/NUC-rule-text-is-budgeted.md
+277 docs/adr/NUC-rule-text-is-budgeted.md
 639 docs/adr/NUC-template-learns-from-projects.md
