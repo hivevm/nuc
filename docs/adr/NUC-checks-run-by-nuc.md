@@ -1,6 +1,6 @@
 # NUC-checks-run-by-nuc: `nuc` runs the template's checks and sensors from the list it carries for the release, a project declares its own checks in `nuc.toml`, and the template keeps bash only in its skills, their library, and its host adapter
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-26
 - **Deciders:** NUC maintainer
 - **Applies to:** `nuc.toml` and its `[[check]]` tables, the checks the git hooks under `.githooks/` run, the workflows under `.github/workflows/`, the required checks of `CONTRIBUTING.md`, and every script `.agents/skills/<name>/*.sh`, `.agents/lib/*.sh`, and `.github/scripts/*.sh` with its self-test

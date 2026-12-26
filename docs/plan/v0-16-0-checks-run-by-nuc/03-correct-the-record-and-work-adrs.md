@@ -26,6 +26,9 @@ design-revision skill and the issue template of findings, which follow the ADR.
       the hand-off names it as changed in meaning.
 - [ ] Given the design-revision skill and `.github/ISSUE_TEMPLATE/template-finding.md`, when they
       list the evidence or the measures of a finding, then they name no commit red alone.
+- [ ] Given these eight ADRs, when they are searched for the superseded ADR, then each citation
+      cites the clause of NUC-checks-run-by-nuc that carries it, by the map of 01's hand-off. A
+      sentence that names the old ADR as history names its successor on the same line.
 - [ ] Given each other correction, when the hand-off is read, then it lists each changed clause
       and why its decision did not change.
 - [ ] Given the corrected tree, when `nuc gate` runs, then it passes.

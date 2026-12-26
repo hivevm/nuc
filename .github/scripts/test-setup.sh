@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Self-test of the GitHub adapter's part of the template setup, .github/scripts/setup.sh.
-# Verifies: NUC-host-is-an-adapter NUC-template-learns-from-projects NUC-checks-are-bash
+# Verifies: NUC-host-is-an-adapter NUC-template-learns-from-projects NUC-checks-run-by-nuc
 #
 # Each case copies this repository's files, or a small scaffold with the script, into a throwaway
 # git repository and runs the copy's own script there.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Self-test of the claim script of the work-tickets skill, .agents/skills/work-tickets/claim.sh.
-# Verifies: NUC-large-work-is-planned NUC-checks-are-bash
+# Verifies: NUC-large-work-is-planned NUC-checks-run-by-nuc
 #
 # Each case builds a throwaway git repository under a temporary directory with tickets under
 # docs/plan/, runs the claim script in it, and asserts the exit code and the branch it leaves.

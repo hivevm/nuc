@@ -26,6 +26,10 @@ written.
 - [ ] Given a clause whose meaning changes, NUC-host-is-an-adapter §2 and §3 among them, when it is
       corrected, then the human decided its new text, and the hand-off names the clause as
       changed in meaning.
+- [ ] Given these seven ADRs, when they are searched for the superseded ADR, then each citation
+      cites the clause of NUC-checks-run-by-nuc that carries it, by the map of 01's hand-off. A
+      sentence that names the old ADR as history names its successor on the same line.
+      NUC-hooks-run-nuc cites clause 8 of the old ADR, which has no successor.
 - [ ] Given each other correction, when the hand-off is read, then it lists each changed clause and
       why its decision did not change.
 - [ ] Given the corrected tree, when `nuc gate` runs, then it passes: the blobs, the budget, and

@@ -5,7 +5,7 @@
 The pull request that lands v0.16.0 moves the release line and carries notes the human tags with.
 The notes say what changed and what a derived project does to take it up:
 
-- the map from each clause of NUC-checks-are-bash to its home in its successor;
+- the map from each clause of NUC-checks-are-bash to its home in NUC-checks-run-by-nuc;
 - each `NUC-` clause that changed in meaning, so that a project supersedes its own ADR that cites
   one;
 - the corrected `NUC-` ADRs, which a project replaces whole;

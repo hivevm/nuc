@@ -86,12 +86,12 @@ and runs `nuc gate --ci`
 names the adapter's directory.
 
 A script `scripts/*.sh` of the project, other than its self-tests, takes its root as the
-template's do ([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)): it reads its own
+template's do ([NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md)): it reads its own
 repository, or another one only as `--root <dir>`, through `enter_root` of `scripts/lib/root.sh`,
 and `rest_args` refuses an argument it does not read. The rule `shell/root` of
 `scripts/check-shell.sh` fails on one that does not. The rule `shell/mode` fails on a tracked
 script `scripts/*.sh` or `.agents/skills/<name>/*.sh` whose mode in the index is not 100755
-([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)).
+([NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md)).
 
 ## Dev Container
 
@@ -202,7 +202,7 @@ The hooks are the reference shims of `nuc`, the binary of
 `nuc hook <name>` and runs the checks where `nuc` answers that they run, by `nuc gate`. It runs
 the list `nuc` carries for the template release. On a tree that still has the runner
 `scripts/check-all.sh`, it reads the runner's list and runs each check as its script or as the port
-`nuc` carries, as [NUC-checks-are-bash §3](docs/adr/NUC-checks-are-bash.md) says. The rule
+`nuc` carries, as [NUC-checks-run-by-nuc §3](docs/adr/NUC-checks-run-by-nuc.md) says. The rule
 `hooks/pin` fails on a hook that differs from its blob.
 Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.toml`](nuc.toml).
 Its `rules` turn on every `hook/` rule, none of which a project removes. They also turn on each
@@ -240,8 +240,8 @@ append conflicts.
 With `--changed`, the self-tests of what the branch left untouched since `main` are skipped. `nuc
 gate` also skips the self-test of a script whose work `nuc` does itself. CI runs
 every one on a pull request that changes a path under `scripts/`, `.agents/skills/`, or
-`.githooks/`, and on `main` ([NUC-checks-are-bash §6](docs/adr/NUC-checks-are-bash.md)). A bypass
-is a deliberate act, not a default;
+`.githooks/`, and on `main` ([NUC-checks-run-by-nuc §3](docs/adr/NUC-checks-run-by-nuc.md)).
+A bypass is a deliberate act, not a default;
 [NUC-main-only-via-pr §6](docs/adr/NUC-main-only-via-pr.md) says when an agent may. Each refusal
 says what to do instead.
 On a tree that still has it, `scripts/test-git-hooks.sh` exercises every row, and asserts
@@ -388,7 +388,7 @@ for the settings of its own host:
 
 `.github/scripts/sensor-repo-settings.sh`
 reads these settings through `gh` and reports each one that differs from this list. It runs on a
-human's instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)).
+human's instruction ([NUC-checks-run-by-nuc §5](docs/adr/NUC-checks-run-by-nuc.md)).
 
 ## Reporting security issues
 
