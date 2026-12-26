@@ -39,6 +39,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../lib/bash.sh"
 # shellcheck source-path=SCRIPTDIR source=../../lib/ticket.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/ticket.sh"
 
+if (( $# > 2 )); then
+  echo "claim: unexpected argument '$3'; usage: claim.sh <ticket> [remote]" >&2
+  exit 1
+fi
 ticket="${1:-}" remote="${2:-}"
 
 top="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "claim: not inside a git repository" >&2; exit 1; }
