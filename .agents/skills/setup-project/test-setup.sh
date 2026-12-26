@@ -21,12 +21,20 @@
 #      a ticket the project wrote, after a 'Use this template' commit and in an adoption, and
 #      names each file it removed and kept. It refuses a copy no commit holds and removes
 #      nothing. The setup file's opening paragraph names the two directories.
+#   4. The setup file deleted, nothing else done: each file that carries a token of a placeholder
+#      of the scaffold is named by a '<area>/template-identity' rule, so a placeholder added to a
+#      file no rule reads fails here.
+#   5. Every step done by scripted edits that follow the steps' wording, and the setup closed by
+#      the copy's own scripts, the host adapter's after the core's: the close exits 0, no token is
+#      left, and nuc gate passes in the copy without its [[check]] tables, which the gate that
+#      runs this self-test holds. The same on a copy whose own accepted ADR fills the harness
+#      role, which gets no second one, and on the path without a Dev Container of 'A small
+#      project'.
 #
-# The script and this self-test go with the skill when the close runs. --open runs nuc, as the
-# Dev Container and CI install it; without nuc this self-test fails. The host adapter's part of
-# the setup has a self-test of its own.
-#
-# Inputs: .agents/skills/setup-project/ .agents/lib/ README.md CONTRIBUTING.md TEMPLATE-SETUP.md
+# The script and this self-test go with the skill when the close runs. --open and the cases 4 and
+# 5 run nuc from the PATH, as the Dev Container and CI install it; without nuc this self-test
+# fails. The cases 2, 4, and 5 read the whole tree. The host adapter's part of the setup has a
+# self-test of its own.
 #
 # Usage:
 #     .agents/skills/setup-project/test-setup.sh
@@ -347,6 +355,210 @@ if [[ -f "$ROOT/TEMPLATE-SETUP.md" ]]; then
   if [[ "$opening" == *docs/plan/* && "$opening" == *docs/backlog/* ]]; then pass
   else fail "the opening paragraph of TEMPLATE-SETUP.md does not name the plan and backlog"
   fi
+fi
+
+# --- case 4: the setup file deleted, nothing else done ----------------------------------------
+
+# Every file that carries a token of a placeholder of the scaffold is named by a finding of a
+# '<area>/template-identity' rule, as a datum before its key: a placeholder added to a file the
+# rules do not read is one no rule holds. TOKENS marks a placeholder, SCAFFOLD the files that may
+# carry one. Both are the template's own, so a project's own TODO or owner is not read, and the
+# case holds at every point of the setup: it asks only for the files still carrying a token.
+TOKENS='<Project Name>|TODO: add a |^- \*\*<[A-Z][a-z]+>\*\*|@owner$|\*\*NUC\*\*|NUC DevContainer'
+TOKENS+='|^## Why NUC$|^Describe what this project|^TODO — show'
+SCAFFOLD='^(README|CONTRIBUTING|SECURITY|CODE_OF_CONDUCT|AGENTS)\.md$|^LICENSE$|^docs/[A-Z]+\.md$'
+SCAFFOLD+='|^\.github/CODEOWNERS$|^\.devcontainer/devcontainer\.json$'
+
+# scaffold_tokens <dir> — every file of the tree that still carries a token, one per line.
+scaffold_tokens() {
+  local f
+  while IFS= read -r f; do
+    [[ -f "$1/$f" ]] && grep -qE "$TOKENS" "$1/$f" && echo "$f"
+  done < <(git -C "${1:?}" ls-files --cached --others --exclude-standard | grep -E "$SCAFFOLD")
+}
+
+# identity_names <output> <file> — whether a finding of a template-identity rule names the file.
+identity_names() {
+  local l
+  while IFS= read -r l; do
+    [[ "$l" =~ ^(.*)\[[a-z]+/template-identity:[a-z]+\]$ ]] \
+      && table_datum "${BASH_REMATCH[1]}" "$2" && return 0
+  done <<< "$1"
+  return 1
+}
+
+if [[ -f "$ROOT/TEMPLATE-SETUP.md" ]]; then
+  d="$(copy pending)"
+  rm "$d/TEMPLATE-SETUP.md"
+  git -C "$d" add -A
+  out="$(nuc check --repo "$d" 2>&1)"
+  while IFS= read -r f; do
+    if identity_names "$out" "$f"; then pass
+    else fail "$f carries a placeholder of the scaffold, and no template-identity rule names it"
+    fi
+  done < <(scaffold_tokens "$ROOT")
+fi
+
+# --- case 5: every step done, the gate green --------------------------------------------------
+
+# role_adr <dir> <id> <role> — an accepted ADR of the copy that fills the role, with its row in the
+# Binding table of the index, as step 4 asks for the harness and the toolchain.
+role_adr() {
+  local d="$1" adr="$2" role="$3"
+  printf '# %s: The %s\n\n- **Status:** 🟢 accepted\n- **Role:** %s\n- **Applies to:** %s\n' \
+    "$adr" "$role" "$role" "the $role" > "$d/docs/adr/$adr.md"
+  printf '\n## Enforcement\n\n**Not mechanically decidable:** the fixture.\n' \
+    >> "$d/docs/adr/$adr.md"
+  awk -v row="| [$adr]($adr.md) | The $role | the $role | 🟢 accepted |" '
+    /^### Binding/ { binding = 1 }
+    binding && !done && $0 == "None yet." {
+      print "| ADR | Title | Applies to | Status |"; print "|-----|-------|------------|--------|"
+      print row; done = 1; next }
+    { print }
+    binding && /^\|-----/ && !done { print row; done = 1 }' "$d/docs/adr/README.md" \
+    > "$d/adr.tmp" && cat "$d/adr.tmp" > "$d/docs/adr/README.md" && rm "$d/adr.tmp"
+}
+
+# role_filled <dir> <role> — whether an accepted ADR of the copy fills the role: the header fields
+# above its first section, the Role trimmed, as the rule docs/template-identity reads them.
+role_filled() {
+  local f
+  for f in "$1"/docs/adr/*.md; do
+    awk -v r="$2" '/^## / { exit }
+      /^- \*\*Role:\*\*/ { v = $0; sub(/^- \*\*Role:\*\*[[:space:]]*/, "", v)
+                           sub(/[[:space:]]+$/, "", v); if (v == r) role = 1 }
+      /^- \*\*Status:\*\*[[:space:]]*🟢/ { accepted = 1 }
+      END { exit !(role && accepted) }' "$f" && return 0
+  done
+  return 1
+}
+
+# setup_steps <dir> — the steps of the setup, done in the copy as an agent does them from the
+# steps' wording, and the setup closed by the copy's own scripts: the core's, then the host
+# adapter's where the copy keeps it. An edit that finds nothing to change does nothing.
+setup_steps() {
+  local d="$1" doc role field
+  # Step 1: the project's identity. The title goes first, since the close refuses before it, and
+  # the copy is committed, as 'Use this template' does.
+  edit "$d" README.md 's/^# NUC — .*/# Fixture/'
+  commit_copy "$d" template
+  bash "$d/$SETUP" --close >/dev/null 2>&1 \
+    || fail "the steps: the close of the setup exits $?"
+  [[ ! -f "$d/.github/scripts/setup.sh" ]] \
+    || bash "$d/.github/scripts/setup.sh" --close >/dev/null 2>&1
+  edit "$d" README.md 's/^\*\*NUC\*\* is named after.*/**Fixture** answers questions./'
+  edit "$d" README.md '/^## Why NUC$/,/^## Overview$/{/^## Overview$/!d;}'
+  edit "$d" README.md '/^\[!\[.*hivevm\/nuc/d'
+  edit "$d" .devcontainer/devcontainer.json 's/"name": "NUC DevContainer"/"name": "Fixture"/'
+  edit "$d" LICENSE 's/^\(Copyright .*\) Maintainer$/\1 Fixture Owner/'
+  edit "$d" .github/CODEOWNERS 's|^# \(/docs/[^ ]*\) @owner$|\1 @fixture|'
+  edit "$d" .github/CODEOWNERS '/^# TODO: add a code owner/,/^# would enforce nothing/d'
+  edit "$d" SECURITY.md 's/<!-- TODO: add a security contact address -->/security@example.invalid/'
+  edit "$d" CODE_OF_CONDUCT.md \
+    's/<!-- TODO: add a contact address[^>]*-->/conduct@example.invalid/'
+  # Step 3: the project idea, and the documents of docs/ named and without scaffold entries.
+  for doc in SPECIFICATION ARCHITECTURE GLOSSARY CONVENTIONS; do
+    edit "$d" "docs/$doc.md" '1s/<Project Name>/Fixture/'
+  done
+  edit "$d" docs/SPECIFICATION.md \
+    's/\*\*\(G-[0-9]*\)\*\* — …$/**\1** — When asked, the system shall answer./'
+  edit "$d" docs/SPECIFICATION.md 's/<Quality, e\.g\. [^>]*>/Simplicity/'
+  edit "$d" docs/ARCHITECTURE.md '/^- \*\*<Part>\*\*/,/^$/d'
+  # shellcheck disable=SC2016 # "$" is sed's last line, not a shell expansion
+  edit "$d" docs/GLOSSARY.md '/^- \*\*<Term>\*\*/,$d'
+  edit "$d" docs/CONVENTIONS.md '/^- \*\*<Convention>\*\*/d'
+  # Step 4: an accepted ADR for each role, harness and toolchain. A role an accepted ADR of the
+  # copy fills already, as a project's own once it has done the step, gets none.
+  for role in harness toolchain; do
+    role_filled "$d" "$role" || role_adr "$d" "OPS-fixture-$role" "$role"
+  done
+  # Step 5: the README's Overview and Usage, and "none" where there is nothing to run.
+  edit "$d" README.md 's/^Describe what this project does.*/Fixture answers questions./'
+  edit "$d" README.md 's/^TODO — show a minimal example.*/Run fixture ask./'
+  for field in Build Test Lint Run; do
+    edit "$d" README.md "s/^- \*\*$field:\*\* TODO.*/- **$field:** none/"
+  done
+  # Step 7: the project's first part at the top level, named in the Project Layout once.
+  mkdir -p "$d/src" && printf '#!/usr/bin/env bash\necho fixture\n' > "$d/src/fixture.sh"
+  grep -q '^src/ ' "$d/CONTRIBUTING.md" || awk -v row="src/                  # the fixture's code" '{ print }
+       /^README\.md / && !done { print row; done = 1 }' \
+    "$d/CONTRIBUTING.md" > "$d/CONTRIBUTING.md.tmp" \
+    && cat "$d/CONTRIBUTING.md.tmp" > "$d/CONTRIBUTING.md" && rm "$d/CONTRIBUTING.md.tmp"
+  git -C "$d" add -A
+}
+
+# gate_copy <dir> — nuc gate in the copy, as it runs from a project's root; prints its output.
+# The copy's [[check]] tables go first, from the comment block above the first table to the end
+# of nuc.toml: the gate that runs this self-test holds them on the real tree, and a copy whose
+# setup still runs this self-test would gate itself again. The rules and sensors of the list all
+# run.
+gate_copy() {
+  fixture "$1"
+  awk '{ line[NR] = $0 }
+       END {
+         for (n = 1; n <= NR && line[n] != "[[check]]"; n++) {}
+         while (n > 1 && line[n - 1] ~ /^#/) n--
+         if (n > 1 && line[n - 1] == "") n--
+         for (i = 1; i < n; i++) print line[i]
+       }' "$1/nuc.toml" > "$1/nuc.toml.tmp" && cat "$1/nuc.toml.tmp" > "$1/nuc.toml" \
+    && rm "$1/nuc.toml.tmp"
+  git -C "$1" add -A
+  (cd "$1" && nuc gate --verbose 2>&1)
+}
+
+# expect_gate <name> <dir> — nuc gate passes in the copy once the setup is closed; else its output
+# is shown.
+expect_gate() {
+  local out rc
+  if [[ -f "$2/TEMPLATE-SETUP.md" ]]; then
+    fail "$1: the setup is not closed, so nuc gate does not run"
+    return
+  fi
+  out="$(gate_copy "$2")"
+  rc=$?
+  if ((rc == 0)); then pass; return; fi
+  fail "$1: nuc gate exits $rc"
+  grep -E -e '\]$' -e 'FAIL' -e '^  - ' <<< "$out" | sed 's/^/    /' >&2
+}
+
+if [[ -f "$ROOT/TEMPLATE-SETUP.md" ]]; then
+  d="$(copy complete)"
+  setup_steps "$d"
+  left="$(scaffold_tokens "$d")"
+  if [[ -z "$left" ]]; then pass
+  else fail "placeholders no step of the setup replaces, in: $(tr '\n' ' ' <<< "$left")"; fi
+  expect_gate "every step done" "$d"
+fi
+
+# Partway through the setup: a copy whose own accepted ADR fills the harness role already gets no
+# second one, since a second fails as several.
+if [[ -f "$ROOT/TEMPLATE-SETUP.md" ]]; then
+  d="$(copy partway)"
+  role=harness
+  role_filled "$d" "$role" || role_adr "$d" "OPS-own-$role" "$role"
+  setup_steps "$d"
+  if [[ ! -e "$d/docs/adr/OPS-fixture-$role.md" ]]; then pass
+  else fail "partway: the steps add a second harness ADR beside the copy's own"; fi
+  expect_gate "partway, with a harness ADR of the copy's own" "$d"
+fi
+
+# The same on the path of 'A small project' without a Dev Container: .devcontainer/ deleted and
+# the rest of what the container brings removed as the path lists it, nothing superseded. The
+# rules devcontainer/ stay on and pass. It runs while the path is open, before a project has
+# begun it: a project that walked it has no container left, and the case above covers it.
+if [[ -f "$ROOT/TEMPLATE-SETUP.md" && -d "$ROOT/.devcontainer" ]]; then
+  d="$(copy no-container)"
+  setup_steps "$d"
+  rm -r "$d/.devcontainer"
+  edit "$d" .vscode/settings.json '/^  \/\/ Manage the \*host/,/^  }$/d'
+  edit "$d" .gitignore '/^# Dev Container:/,/(NUC-container-hides-host-daemon §3)\.$/d'
+  edit "$d" CONTRIBUTING.md '/^## Dev Container$/,/^## Coding Agents$/{/^## Coding Agents$/!d;}'
+  edit "$d" CONTRIBUTING.md '/^\.devcontainer\/ /d'
+  edit "$d" CONTRIBUTING.md '/^This Dev Container preinstalls/,/^$/d'
+  edit "$d" SECURITY.md \
+    '/^- \*\*The Dev Container has no access/,/^- \*\*Nothing leaves/{/^- \*\*Nothing leaves/!d;}'
+  git -C "$d" add -A
+  expect_gate "the path without a Dev Container" "$d"
 fi
 
 summary "Setup script self-test"
