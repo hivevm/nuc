@@ -21,15 +21,15 @@ The dispatcher's part of [`work-tickets`](SKILL.md). A ticket claimed alone is w
 
    A ticket whose *Read first* names no paths is dispatched only while no other ticket is
    claimed. A ticket "with the human" is worked in a session the human sits in, never dispatched.
-3. Claim each with [`claim.sh`](claim.sh): `.agents/skills/work-tickets/claim.sh <ticket path>`
-   creates the branch `ticket/<spec>/<NN>-<slug>` at `main`. Only a ticket on `main` is
-   claimable ([NUC-large-work-is-planned §4](../../../docs/adr/NUC-large-work-is-planned.md)):
-   the worker's branch starts there, and other clones read the frontier there. A plan still on a
+3. Claim each: `nuc branch claim <ticket path>` creates the branch `ticket/<spec>/<NN>-<slug>` at
+   `main`. Only a ticket on `main` is claimable
+   ([NUC-large-work-is-planned §4](../../../docs/adr/NUC-large-work-is-planned.md)): the worker's
+   branch starts there, and other clones read the frontier there. A plan still on a
    branch lands first, as the `plan-feature` skill says.
    - Among sessions that share the repository, the claim is the local branch, which git refuses
      to create twice. It needs no commit and nothing pushed.
    - Among clones that share a remote, pass the remote the harness ADR names as a second
-     argument. The script claims on the remote first, by a push that only creates the branch.
+     argument. nuc claims on the remote first, by a push that only creates the branch.
      The push carries an empty commit of its own on top of the remote's `main`. A push of a
      commit the branch already points at would succeed without creating anything, and two
      clones would both win. That push skips the pre-push hook, since its commit carries the
