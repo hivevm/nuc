@@ -19,7 +19,7 @@
 906 docs/adr/NUC-checks-run-by-nuc.md
 277 docs/adr/NUC-container-hides-host-daemon.md
 968 docs/adr/NUC-decisions-are-proposed-then-accepted.md
-364 docs/adr/NUC-decisions-cite-tests.md
+372 docs/adr/NUC-decisions-cite-tests.md
 562 docs/adr/NUC-design-is-revised.md
 764 docs/adr/NUC-documents-are-fixed.md
 630 docs/adr/NUC-hooks-run-nuc.md
