@@ -17,8 +17,9 @@ Where it looked first:
 
 - [ ] Given the tree outside `docs/adr/`, `docs/plan/`, the shims, the files of ticket 05, and
       history, when it is searched for a path under `scripts/` outside `.github/scripts/`, for
-      `check-all`, and for "runner", then no hit remains but those this ticket lists here before
-      it closes, each with its reason.
+      `check-all`, and for "runner", then no hit remains but those the body of the hand-off
+      commit lists, each with its reason; a hit on a CI machine (a GitHub-hosted runner) needs no
+      reason.
 - [ ] Given the shims' comments and the texts of `nuc` that cite the old ADR, when the ticket
       closes, then a finding for `nuc-tools` is drafted under `.scratch/` for the human to send.
 - [ ] Given the changed tree, when `nuc gate` runs, then it passes.

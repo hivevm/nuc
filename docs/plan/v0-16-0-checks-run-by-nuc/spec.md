@@ -10,13 +10,14 @@ describes the tree before that:
 - The ADR that decides the checks says that they are bash scripts of the template, run by its
   runner. Its title and most of its clauses no longer hold.
 - Fifteen further `NUC-` ADRs, the contributor guide, the setup guide, the README, the checks
-  workflow, an issue template, and a skill name script paths or a runner that are gone.
+  workflow, and a skill name script paths or a runner that are gone.
 - The ADR of the host adapter decides a directory and a discovery of the adapter's scripts that
   the tree no longer has: the adapter's scripts moved, and the project's `nuc` configuration
   declares their checks.
 - The setup self-test lost the cases that held a freshly set-up project green. Nothing else holds
   that path, since the tests of `nuc-tools` decide each rule, not the template's setup.
-- The design revision names evidence, a commit that was red alone, which no tool finds any more.
+- The design revision and the issue template of findings name evidence, a commit that was red
+  alone, which no tool finds any more.
 
 A maintainer or a derived project that reads the record is told how to run and change checks that
 do not exist, and an agent that follows the binding ADRs is sent to dead paths.

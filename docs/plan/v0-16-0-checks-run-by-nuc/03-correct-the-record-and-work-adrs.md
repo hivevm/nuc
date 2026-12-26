@@ -18,7 +18,9 @@ design-revision skill and the issue template of findings, which follow the ADR.
 ## Acceptance criteria
 
 - [ ] Given these eight ADRs, when they are searched for a path under `scripts/` outside
-      `.github/scripts/`, for `check-all`, and for "runner", then none remains.
+      `.github/scripts/`, for `check-all`, and for "runner", then none remains in a
+      *Decision*, *Latitude*, *Enforcement*, or *Applies to* line, and each hit left in *Context* or
+      *Alternatives considered* describes the tree before v0.15.0 and is named in the hand-off.
 - [ ] Given a clause that names the red commits sensor, the whole-tree remap self-test, or a commit
       that was red alone, when it is corrected, then it names what decides it now, or it drops, and
       the hand-off names it as changed in meaning.

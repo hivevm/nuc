@@ -31,8 +31,8 @@ The notes say what changed and what a derived project does to take it up:
 
 - Touches: `README.md` (the section *Template*), the release branch's hand-off
 - NUC-releases-are-semver-tags §2, §3, §6, and §7
-- The map of 01 and the clause lists of 02 and 03: the bodies of their hand-off commits,
-  `git log --format=%B` of each merge since v0.15.0
+- The map of 01 and the clause lists of 02 and 03: `git log --format=%B v0.15.0..origin/main`,
+  the hand-off commits of 01, 02, and 03
 - The notes of v0.15.0 (`gh release view v0.15.0`) as prior art
 - `nuc sense release-notes`
 - Seam: `nuc gate`

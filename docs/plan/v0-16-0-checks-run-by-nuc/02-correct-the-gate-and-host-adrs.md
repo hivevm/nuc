@@ -20,7 +20,9 @@ written.
 ## Acceptance criteria
 
 - [ ] Given these seven ADRs, when they are searched for a path under `scripts/` outside
-      `.github/scripts/`, for `check-all`, and for "runner", then none remains.
+      `.github/scripts/`, for `check-all`, and for "runner", then none remains in a
+      *Decision*, *Latitude*, *Enforcement*, or *Applies to* line, and each hit left in *Context* or
+      *Alternatives considered* describes the tree before v0.15.0 and is named in the hand-off.
 - [ ] Given a clause whose meaning changes, NUC-host-is-an-adapter §2 and §3 among them, when it is
       corrected, then the human decided its new text, and the hand-off names the clause as
       changed in meaning.
