@@ -45,48 +45,49 @@ We will have `nuc` run every check and sensor of the template from the list it c
 template release. The template keeps its remaining bash in its skills, their library, and its host
 adapter.
 
-1. **The list.** The template ships no check of its own outside the scripts of clause 6.
+1. **The list.** The template must ship no check of its own outside the scripts of clause 6.
    - `nuc gate` runs the list `nuc` carries for the template release the tree names.
-   - `nuc.toml` turns on each rule of that list and every `hook/` rule.
+   - `nuc.toml` must turn on each rule of that list and every `hook/` rule.
    - A change to the list is a release of `nuc`, which an ADR of `nuc-tools` decides.
-2. **Declared checks.** A check of a project's own is a `[[check]]` table of `nuc.toml`. So is
-   each check of the template that the list does not carry.
-   - The template declares ShellCheck on every script of clause 6.
-   - It declares each self-test of clause 6.
+2. **Declared checks.** A project must declare each check of its own as a `[[check]]` table of
+   `nuc.toml`. The template must declare each of its checks that the list does not carry the same
+   way.
+   - The template must declare ShellCheck on every script of clause 6.
+   - It must declare each self-test of clause 6.
    - `nuc gate` runs every declared check on every run.
 3. **Hooks and CI.** The git hooks are the pinned shims of `nuc`, which NUC-hooks-run-nuc decides.
    - Where `nuc` is installed, the hooks run the checks by `nuc gate` before a commit, a merge, and
      a push.
-   - CI runs them by `nuc gate --ci` in the one job of NUC-host-is-an-adapter §4.
-   - The required checks of `CONTRIBUTING.md` name that job.
+   - CI must run them by `nuc gate --ci` in the one job of NUC-host-is-an-adapter §4.
+   - The required checks of `CONTRIBUTING.md` must name that job.
    - Where `nuc` is not installed, the hooks run no check, and the CI job runs them on the pull
      request (NUC-hooks-run-nuc §7).
    - The hooks' other refusals are NUC-main-only-via-pr §6.
-4. **Sensors.** A sensor of the list runs as `nuc sense <name>` and in `nuc gate`. A sensor the
-   list does not carry is a script of clause 6.
+4. **Sensors.** A sensor of the list runs as `nuc sense <name>` and in `nuc gate`. The template
+   must ship a sensor the list does not carry as a script of clause 6.
    - A sensor must not fail on what it counts until a decision turns it into a check.
    - The self-test of a sensor script must cite this ADR.
-5. **On instruction.** Two kinds of script run only on a human's instruction, never in the gate or
-   in CI:
+5. **On instruction.** Two kinds of script must run only on a human's instruction, never in the
+   gate or in CI:
    - a script that reads what only the host holds, which may need the host's CLI, signed in as
      NUC-main-only-via-pr §3 says;
    - a script that changes the repository instead of reporting on it.
 
-   Each is a script of a skill, of the adapter, or a command of `nuc`. The header of such a script
-   says that it runs on instruction. Its self-test runs without the CLI, on fixture responses
-   where it reads the host, and runs in the gate.
-6. **The scripts.** These hold for every script `.agents/skills/<name>/*.sh`, `.agents/lib/*.sh`,
-   and `.github/scripts/*.sh`:
-   - It needs nothing beyond bash 4.4 or later, git, coreutils, grep, sed, awk, find, and tar.
-   - It stops below bash 4.4 with its name.
-   - A script of a skill or of the adapter reads the repository it lives in, or another one only
-     as `--root <dir>`.
-   - It refuses with exit 2 an argument it does not read.
-   - A script of a skill or of the adapter runs when called by its path, so git tracks it with the
-     mode 100755.
-   - A script of a skill or of the adapter has a self-test `test-<name>.sh` beside it, which runs
-     it on fixture repositories and cites this ADR. That self-test needs no self-test of its own.
-   - The library is sourced, not run, and its self-test is that of the scripts that source it.
+   Each must be a script of a skill, of the adapter, or a command of `nuc`. The header of such a
+   script must say that it runs on instruction. Its self-test must run without the CLI, on fixture
+   responses where it reads the host. The gate must run that self-test.
+6. **The scripts.** These duties bind every script `.agents/skills/<name>/*.sh` and
+   `.github/scripts/*.sh`, and the first one binds the library `.agents/lib/*.sh` too:
+   - It must need nothing beyond bash 4.4 or later, git, coreutils, grep, sed, awk, find, and tar.
+   - It must source the floor of the library first, so that it stops below bash 4.4 with its name.
+   - It must read the repository it lives in, or the repository of the working directory where its
+     header says so. It must read another one only as `--root <dir>`.
+   - A script other than a self-test must refuse an argument it does not read, with an exit code
+     other than 0.
+   - It must run when called by its path. Git must track it with the mode 100755.
+   - A script other than a self-test must have a self-test `test-<name>.sh` beside it. That
+     self-test must run it on fixture repositories and must cite this ADR.
+   - The scripts that source the library hold it by their self-tests, since nobody runs it alone.
 
 **Out of scope:**
 
@@ -169,8 +170,8 @@ Neither needs an ADR.
   `checks/declared` holds that the job runs each declared check (clause 2).
 - The declared ShellCheck lints every script of clause 6. The rule `shell/mode` holds the mode of
   each script of a skill (clause 6).
-- The self-tests of the skills and of the adapter run in `nuc gate` as declared checks, and each
-  cites this ADR (clauses 2, 5, and 6).
+- The self-tests of the skills and of the adapter run in `nuc gate` as declared checks (clauses 2,
+  5, and 6).
 - The enforcement of NUC-hooks-run-nuc holds the hooks to their shims (clause 3).
 
 **Not mechanically decidable:** the review holds these judgements:
@@ -178,7 +179,8 @@ Neither needs an ADR.
 - whether `nuc.toml` turns on each rule of the list (clause 1), which `nuc` does not compare with
   the list it carries;
 - whether the ShellCheck table names each script of clause 6 (clause 2);
-- whether each script of a skill or of the adapter has its self-test (clause 6);
+- whether each script of clause 6 has its self-test, and whether that self-test cites this ADR
+  (clauses 4 and 6);
 - what no rule of `nuc` reaches of clause 6: a further tool, the floor, the root, an argument
   refused, and the mode under `.github/scripts/`;
 - whether a script that runs on instruction is one of the two kinds, says so in its header, and
