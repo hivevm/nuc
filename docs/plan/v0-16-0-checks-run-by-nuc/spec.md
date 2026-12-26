@@ -125,7 +125,8 @@ and the duty that the record states the tree as it stands (NUC-documents-are-fix
 
 ## ADR impact
 
-- Needs a new `proposed` ADR before implementation: the successor of NUC-checks-are-bash.
+- Needs a new `proposed` ADR before implementation:
+  NUC-checks-run-by-nuc, which supersedes NUC-checks-are-bash.
 - Corrects in place, by NUC-decisions-are-proposed-then-accepted §6: the fifteen `NUC-` ADRs that
   name a gone path, among them NUC-host-is-an-adapter, whose directory and discovery change in
   meaning, and NUC-design-is-revised, whose evidence of a finding changes.

@@ -4,6 +4,9 @@
 # (NUC-decisions-are-proposed-then-accepted §8, NUC-releases-are-semver-tags §7), and the citations
 # of the ADRs a newly accepted ADR supersedes (section 5 of the propose-adr skill).
 #
+# On instruction: it rewrites the tracked files, so it changes the repository instead of reporting
+# on it (NUC-checks-run-by-nuc §5). It reads the repository of the working directory.
+#
 # The map is a reviewed file of lines 'OLD NEW'. Blank lines and lines starting with '#' are
 # ignored. An identifier is '<CAT>-<slug>'; a clause is written without a space, '<CAT>-<slug>§n'.
 #

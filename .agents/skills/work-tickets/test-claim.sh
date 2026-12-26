@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Self-test of the claim script of the work-tickets skill, .agents/skills/work-tickets/claim.sh.
-# Verifies: NUC-large-work-is-planned NUC-checks-are-bash
+# Verifies: NUC-large-work-is-planned NUC-checks-run-by-nuc
 #
 # Each case builds a throwaway git repository under a temporary directory with tickets under
 # docs/plan/, runs the claim script in it, and asserts the exit code and the branch it leaves.
@@ -84,6 +84,7 @@ expect_branch() {
 
 d="$(repo local-claim)"
 ticket "$d" docs/plan/s/01-first.md
+ticket "$d" docs/plan/s/02-extra.md
 expect_claim 1 "a ticket not yet on main is refused" "$d" docs/plan/s/01-first.md
 commit_plan "$d"
 mkdir -p "$d/docs/plan/s/sub"
@@ -97,6 +98,13 @@ else
   failed=$((failed + 1)); echo "FAIL: a local claim creates a commit" >&2
 fi
 expect_claim 1 "a path that is no ticket is refused" "$d" docs/plan/s/spec.md
+# An argument the script does not read is refused, and nothing is claimed (NUC-checks-run-by-nuc §6).
+if (cd "$d" && bash "$CLAIM" docs/plan/s/02-extra.md "" extra >/dev/null 2>&1); then rc=0; else rc=$?; fi
+if [[ "$rc" -eq 1 ]] && ! git -C "$d" rev-parse -q --verify refs/heads/ticket/s/02-extra >/dev/null; then
+  passed=$((passed + 1))
+else
+  failed=$((failed + 1)); echo "FAIL: a third argument is refused (exit $rc)" >&2
+fi
 
 seed="$(repo seed)"
 for n in 01-first 02-plain 03-narrow 04-same; do

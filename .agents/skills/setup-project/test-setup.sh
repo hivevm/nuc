@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Self-test of the setup script of the setup-project skill, .agents/skills/setup-project/setup.sh.
-# Verifies: NUC-host-is-an-adapter NUC-checks-are-bash
+# Verifies: NUC-host-is-an-adapter NUC-checks-run-by-nuc
 #
 # Each case copies this repository's files, or a small scaffold with the script, into a throwaway
 # git repository and runs the copy's own script there.

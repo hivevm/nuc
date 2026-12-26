@@ -5,6 +5,9 @@
 # setup script of the setup-project skill names nowhere (NUC-host-is-an-adapter §5). A session
 # runs the core's script first and then this one, with the same option.
 #
+# On instruction: --close removes the adapter's template files, so the script changes the
+# repository instead of reporting on it (NUC-checks-run-by-nuc §5).
+#
 # --open changes nothing. It lists, one line each, step 6 while no job of
 # .github/workflows/checks.yml that runs the checks sets a toolchain up beside the checkout, the
 # install of nuc, and its gate step, and the README names a command to run. Once the setup file
