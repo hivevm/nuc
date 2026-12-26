@@ -28,9 +28,7 @@
 #     pointer under .claude/skills/;
 #   - the template's own plan and backlog: the files under docs/plan/ and docs/backlog/ that the
 #     commit which added the setup file added. A file the project wrote there stays, and a
-#     directory left empty goes. Each file removed there and each kept is printed;
-#   - the self-test of the setup of releases before this script, and its 'run' line in the check
-#     runner, where the tree still holds them.
+#     directory left empty goes. Each file removed there and each kept is printed.
 #
 # The close refuses while the README carries the template's title, so the template's own tree
 # stays, and while no commit holds the setup file, since only that commit tells the template's
@@ -116,9 +114,6 @@ close_setup() {
   edit "$d" README.md '/^> Setting the project up/,/^$/d'
   edit "$d" CONTRIBUTING.md '/^TEMPLATE-SETUP\.md /d'
   close_checks "$d"
-  # The self-test of the setup of earlier releases and its 'run' line, where they still exist.
-  edit "$d" scripts/check-all.sh '/ scripts\/test-template-setup\.sh$/d'
-  rm -f "$d/scripts/test-template-setup.sh"
   close_template_work "$d"
   # Last, this skill with this script: bash runs main, the last line, already read.
   rm -rf "$d/.agents/skills/setup-project" "$d/.claude/skills/setup-project"
