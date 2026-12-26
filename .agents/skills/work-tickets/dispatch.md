@@ -37,12 +37,14 @@ The dispatcher's part of [`work-tickets`](SKILL.md). A ticket claimed alone is w
      It is the one push the harness ADR may grant without an instruction per push
      ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md)).
 
-   Exit code 2 says another session was first: choose again. Then isolate the claim in a
-   worktree, `git worktree add .scratch/worktrees/<spec>-<NN>-<slug> ticket/<spec>/<NN>-<slug>`,
-   in the ignored `.scratch/`, so it stays where the repository is mounted. Should that fail, the
-   claim is still this session's: clear the path and add the worktree again, rather than
-   reading the branch as another session's. Where the sessions share neither a repository nor a
-   remote, the harness ADR says how the claim is made instead.
+   Exit code 2 with the line `claim: … another session was first` says so: choose again. Exit
+   code 2 with any other line is a refusal of nuc's own: report it to the human, and claim no
+   other ticket. Then isolate the claim in a worktree,
+   `git worktree add .scratch/worktrees/<spec>-<NN>-<slug> ticket/<spec>/<NN>-<slug>`, in the
+   ignored `.scratch/`, so it stays where the repository is mounted. Should that fail, the claim
+   is still this session's: clear the path and add the worktree again, rather than reading the
+   branch as another session's. Where the sessions share neither a repository nor a remote, the
+   harness ADR says how the claim is made instead.
 4. In parallel, start one fresh session per worktree, of the agent and model the harness ADR
    names for implementing, with the command it gives for that agent, inside the worktree and
    handed only the ticket's path and this skill. The dispatcher's session does no ticket's
