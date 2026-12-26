@@ -201,14 +201,14 @@ if ((rc == 2)) && [[ -f "$d/TEMPLATE-SETUP.md" && -f "$d/$SETUP" ]]; then pass
 else fail "the close on the template's own tree exits $rc or removes the setup file"; fi
 
 # Once step 1 has named the project it removes what its header lists, and nothing names the setup
-# file, its old self-test, or this script any more.
+# file or this script any more.
 d="$(copy close)"
 edit "$d" README.md 's/^# NUC — .*/# Fixture/'
 printf '\n> [!NOTE]\n> **Fixture keeps this note.**\n' >> "$d/README.md"
 commit_copy "$d" template
 if run_copy "$d" --close >/dev/null; then pass
 else fail "the close after step 1 does not exit 0"; fi
-for f in TEMPLATE-SETUP.md scripts/test-template-setup.sh .agents/skills/setup-project; do
+for f in TEMPLATE-SETUP.md .agents/skills/setup-project; do
   if [[ ! -e "$d/$f" ]]; then pass; else fail "the close leaves $f"; fi
 done
 # What the host adapter's setup script reads and removes stays for it, the script included.
@@ -219,17 +219,13 @@ done
 if [[ ! -L "$d/.claude/skills/setup-project" ]]; then pass
 else fail "the close leaves the skill's pointer"; fi
 mentions=()
-for f in README.md CONTRIBUTING.md scripts/check-all.sh .github/workflows/checks.yml; do
+for f in README.md CONTRIBUTING.md .github/workflows/checks.yml; do
   [[ -f "$d/$f" ]] && mentions+=("$d/$f")
 done
-left="$(grep -l -e 'TEMPLATE-SETUP\.md' -e 'test-template-setup\.sh' \
-  -e 'setup-project/setup\.sh' \
-  "${mentions[@]}")"
+left="$(grep -l -e 'TEMPLATE-SETUP\.md' -e 'setup-project/setup\.sh' "${mentions[@]}")"
 if [[ -z "$left" ]]; then pass; else fail "the close leaves a mention of the setup in: $left"; fi
 if grep -q 'Fixture keeps this note' "$d/README.md"; then pass
 else fail "the close removes a NOTE block of the project's own"; fi
-if [[ ! -e "$d/scripts/check-all.sh" || -x "$d/scripts/check-all.sh" ]]; then pass
-else fail "the close drops the executable bit of the check runner"; fi
 
 # The checks of this skill in nuc.toml go, each '[[check]]' table whose label starts with 'Setup ',
 # with a comment directly above it and the blank line before; a run array may span lines. A table
@@ -287,10 +283,8 @@ edit "$d" README.md 's/^# NUC — .*/# Fixture/'
 commit_copy "$d" template
 rm "$d/TEMPLATE-SETUP.md"
 run_copy "$d" --close >/dev/null
-if [[ ! -e "$d/scripts/test-template-setup.sh" && ! -e "$d/.agents/skills/setup-project" ]]
-then pass
-else fail "the close after the setup file was deleted by hand leaves the old self-test or the skill"
-fi
+if [[ ! -e "$d/.agents/skills/setup-project" ]]; then pass
+else fail "the close after the setup file was deleted by hand leaves the skill"; fi
 
 # The template's plan and backlog go, the project's own stay. A repository created with 'Use this
 # template' starts with one commit of the template's tree; the copy is given a ticket and a
