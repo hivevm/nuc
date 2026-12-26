@@ -49,9 +49,9 @@ adapter.
    - `nuc gate` runs the list `nuc` carries for the template release the tree names.
    - `nuc.toml` must turn on each rule of that list and every `hook/` rule.
    - A change to the list is a release of `nuc`, which an ADR of `nuc-tools` decides.
-2. **Declared checks.** A project must declare each check of its own as a `[[check]]` table of
-   `nuc.toml`. The template must declare each of its checks that the list does not carry the same
-   way.
+2. **Declared checks.** A check of a project's own that is not a command of the README's Build,
+   Test & Run section must be a `[[check]]` table of `nuc.toml`. The template must declare each of
+   its checks that the list does not carry the same way.
    - The template must declare ShellCheck on every script of clause 6.
    - It must declare each self-test of clause 6.
    - `nuc gate` runs every declared check on every run.
@@ -73,13 +73,14 @@ adapter.
      NUC-main-only-via-pr §3 says;
    - a script that changes the repository instead of reporting on it.
 
-   Each must be a script of a skill, of the adapter, or a command of `nuc`. The header of such a
-   script must say that it runs on instruction. Its self-test must run without the CLI, on fixture
-   responses where it reads the host. The gate must run that self-test.
+   Each of the template's is a script of a skill, of the adapter, or a command of `nuc`. The header
+   of such a script must say that it runs on instruction. Its self-test must run without the CLI,
+   on fixture responses where it reads the host. The gate must run that self-test.
 6. **The scripts.** These duties bind every script `.agents/skills/<name>/*.sh` and
    `.github/scripts/*.sh`, and the first one binds the library `.agents/lib/*.sh` too:
    - It must need nothing beyond bash 4.4 or later, git, coreutils, grep, sed, awk, find, and tar.
    - It must source the floor of the library first, so that it stops below bash 4.4 with its name.
+     A self-test may source it through the library's self-test helper.
    - It must read the repository it lives in, or the repository of the working directory where its
      header says so. It must read another one only as `--root <dir>`.
    - A script other than a self-test must refuse an argument it does not read, with an exit code

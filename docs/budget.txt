@@ -16,7 +16,7 @@
 580 docs/adr/NUC-adrs-are-named-by-category.md
 329 docs/adr/NUC-base-is-fixed.md
 1035 docs/adr/NUC-checks-are-bash.md
-881 docs/adr/NUC-checks-run-by-nuc.md
+904 docs/adr/NUC-checks-run-by-nuc.md
 350 docs/adr/NUC-container-hides-host-daemon.md
 950 docs/adr/NUC-decisions-are-proposed-then-accepted.md
 364 docs/adr/NUC-decisions-cite-tests.md
