@@ -11,7 +11,7 @@
 8072 .agents/skills/propose-adr/
 2085 .agents/skills/review/
 1033 .agents/skills/setup-project/
-1333 .agents/skills/work-tickets/
+1339 .agents/skills/work-tickets/
 2005 AGENTS.md
 578 docs/adr/NUC-adrs-are-named-by-category.md
 328 docs/adr/NUC-base-is-fixed.md
