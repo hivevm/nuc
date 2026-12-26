@@ -15,10 +15,10 @@ What sits outside the system and what crosses its boundary. A diagram earns its 
 than anywhere else, and none beats one that has stopped being true.
 
 The host crosses the boundary through its adapter alone: what the host reads and the scripts
-that call it, on GitHub under `.github/`. The core of the template, its checks, the git hooks, and
-the scripts of the skills with their library, needs git and bash alone
-([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). Its hooks hand their work to `nuc`
-where it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
+that call it, on GitHub under `.github/`. The core of the template, the git hooks and the scripts
+of the skills with their library, and in a project its own scripts under `scripts/`, needs git
+and bash alone ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). Its hooks hand their
+work to `nuc` where it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
 
 TODO — fill in once the system has a boundary worth drawing.
 
