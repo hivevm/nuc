@@ -21,7 +21,7 @@
 #
 # On instruction: the workflow token cannot read every setting, and a gate on the network would
 # refuse work for a reason the work does not have (NUC-checks-run-by-nuc §5). So neither
-# the check runner nor CI runs it. It reports and never fails. Its self-test,
+# `nuc gate` nor CI runs it. It reports and never fails. Its self-test,
 # test-sensor-repo-settings.sh beside it, runs it on fixture responses: GH names the command that
 # stands in for gh.
 #

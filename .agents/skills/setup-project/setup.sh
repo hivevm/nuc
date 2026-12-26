@@ -4,6 +4,9 @@
 # this script lives in: --open lists what the setup still leaves open, for a session that resumes
 # it, and --close closes the setup once the project has done its steps.
 #
+# On instruction: --close rewrites the tree, so the script changes the repository instead of
+# reporting on it (NUC-checks-run-by-nuc §5).
+#
 # --open changes nothing. It lists, one line each:
 #
 #   - what nuc check names on a copy of the tree without the setup file, of the areas that name
