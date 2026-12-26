@@ -31,7 +31,7 @@
 # map of criteria is one pass. The script never edits a criterion in docs/SPECIFICATION.md, nor
 # docs/adr/, whose record the normalization writes.
 #
-# The files are the ones git tracks plus new ones it does not ignore, as check-docs.sh reads
+# The files are the ones git tracks plus new ones it does not ignore, as git ls-files lists
 # them. A file is written only when the map changes its text, and then keeps every other byte,
 # a missing final newline included; a file with a NUL byte, which grep -I takes for binary, is
 # skipped, and so is the map file itself, so that a map shipped in the tree applies as it stands.
