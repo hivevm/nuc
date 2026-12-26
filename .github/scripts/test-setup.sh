@@ -21,8 +21,6 @@
 #   5. TEMPLATE-SETUP.md names each path the adapter tracks, .github/scripts/ included, so its
 #      section on another host lists everything that goes (NUC-host-is-an-adapter §6).
 #
-# Inputs: .github/ .agents/lib/ .agents/skills/design-revision/ README.md TEMPLATE-SETUP.md
-#
 # Usage:
 #     .github/scripts/test-setup.sh
 # Exit code 0 when every case passes, 1 otherwise.

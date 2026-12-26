@@ -17,8 +17,6 @@
 # The identifiers in the fixtures are assembled at run time: a literal one would be a reference
 # that the rules docs/adr-refs and traceability/citations hold against this repository.
 #
-# Inputs: .agents/skills/normalize/ .agents/lib/
-#
 # Usage:
 #     .agents/skills/normalize/test-remap.sh
 # Exit code 0 when every case passes, 1 otherwise.

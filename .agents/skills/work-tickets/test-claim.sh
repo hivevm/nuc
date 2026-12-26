@@ -11,8 +11,6 @@
 # points at main itself, from a single-branch clone of another branch, and in the same second.
 # After a fetch, the second clone sees the claim's branch.
 #
-# Inputs: .agents/skills/work-tickets/ .agents/lib/
-#
 # Usage:
 #     .agents/skills/work-tickets/test-claim.sh
 # Exit code 0 when every case passes, 1 otherwise.
