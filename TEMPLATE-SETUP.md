@@ -292,7 +292,11 @@ A project on another host deletes that directory, with every path in it:
 
 It also removes from `nuc.toml` the rules `github/`, which read `.github/`, the `[[check]]`
 tables that run a file under `.github/scripts/`, and the paths under `.github/scripts/` in the
-`run` arrays of the ShellCheck tables.
+`run` arrays of the ShellCheck tables. On such a tree `checks/declared` fails every declared
+check, since it reads only `.github/workflows/checks.yml`, and the rules `github/` stay off
+against NUC-checks-run-by-nuc §1. Until `nuc` fixes this, the project writes an ADR of its own that
+turns off `checks/declared` and the rules `github/`
+([the backlog entry](docs/backlog/another-host-fails-the-gate.md)).
 
 Then it sets up what its host needs in their place:
 
