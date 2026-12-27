@@ -1,11 +1,13 @@
 b22119046c8e31d9fe45965940aa29aae668ca8d NUC-adrs-are-named-by-category.md
 5a33ac3afa4d47ef736fe8cf00bb668e1543e88f NUC-base-is-fixed.md
+6e66f3e7ac965ea62c3260e77b99ba989c73fdb0 NUC-changes-take-three-lanes.md
 008a0a5cd74b1be474d7d078046f4db802878230 NUC-checks-run-by-nuc.md
 591dc2188544bb0fe936f81be5d3b7038d58b53a NUC-container-hides-host-daemon.md
 adc0b01c0e18510c61491162049b1dd3e867c7c7 NUC-decisions-are-proposed-then-accepted.md
 932b60fe2082f9773731ed56d2f92008d4d2a4d4 NUC-decisions-cite-tests.md
 1974284ec197bdf7ed020a1767bc8623785b4c36 NUC-design-is-revised.md
 f652375e0ce683c7e0e39c325882398c308a9928 NUC-documents-are-fixed.md
+5d1c5ee3e5b23640f13167133b911802b88e6fad NUC-handoff-has-five-sections.md
 e1301c7a13b3ae491ced190400f7bfe985dd2fd0 NUC-hooks-run-nuc.md
 83ca6aef25b8f0273b04cb3822562450045520bd NUC-host-is-an-adapter.md
 570cc5da1a1743c1ae2dab1881afaeef514d7a45 NUC-large-work-is-planned.md
@@ -14,4 +16,5 @@ ec0fb0f087fcda42c8b76a40f54bb3c8aa8aec92 NUC-main-only-via-pr.md
 b134263b255ca609ea1228da72bde5992e67df02 NUC-releases-are-semver-tags.md
 b4915efd906b2eb877a4e6a5ea27200b92f15c3a NUC-rule-text-is-budgeted.md
 e8fb78e60d110a59d417b1e74304804410a2e9fb NUC-template-learns-from-projects.md
+a9c861bd0976f74a8a2a9b7efd627a531fc17907 NUC-template-work-is-paced.md
 6b9b7489052c21b23ec949b6e2724d6260596ce5 AGENTS.md
