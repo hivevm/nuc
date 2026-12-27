@@ -151,17 +151,20 @@ The steps still open follow.
    per command: a `label`, and a `run` array of the program and its arguments. `nuc` runs no
    shell and refuses a path as the program, so a script of the repository runs as an argument,
    such as `run = ["bash", "tools/check-build.sh"]`. `nuc gate` runs the tables beside the other
-   checks at once, so each must write nowhere they read. The one job of
+   checks at once, so each must write nowhere they read. The gate job of
    `.github/workflows/checks.yml` sets the toolchain up as steps before its gate step,
-   `nuc gate --ci`, and adds no job of its own
-   ([NUC-host-is-an-adapter §4](docs/adr/NUC-host-is-an-adapter.md)); where the toolchain needs a
-   matrix, the job becomes one, and the required checks of `CONTRIBUTING.md` and the ruleset on
-   `main` name its entries. A matrix runs every template check once per entry, so its entries stay
-   on Linux runners, where bash and ShellCheck are at hand, or the project accepts the cost.
+   `nuc gate --ci`
+   ([NUC-host-is-an-adapter §4](docs/adr/NUC-host-is-an-adapter.md)). Where the checks need
+   toolchains of their own, such as one per platform, the project may split them across gate
+   jobs, each with an `--only <label>` on its gate step for each check it runs; every check must
+   run in some gate job. Where the toolchain needs a matrix, the job becomes one. The required
+   checks of `CONTRIBUTING.md` and the ruleset on `main` name each gate job, or its matrix
+   entries. A matrix runs every check of its job once per entry, so its entries stay on Linux
+   runners, where bash and ShellCheck are at hand, or the project accepts the cost.
    That is what makes the pre-push hook and CI refuse a red change
    ([`AGENTS.md` §5](AGENTS.md#5-quality-bar--definition-of-done)). The rule `github/check-lists`
    fails on a job that runs a check itself or does not run the gate, and on required checks that
-   do not name the job; `nuc` refuses a declared check that no job of `checks.yml` runs.
+   do not name each gate job; `nuc` refuses a declared check that no job of `checks.yml` runs.
    What is too slow to gate a push, such as a nightly suite or a long benchmark, is a workflow of
    its own on a schedule, not a step here.
    The sensors the toolchain ADR names run the same way; their output is what the reviewer of
@@ -300,18 +303,18 @@ turns off `checks/declared` and the rules `github/`
 
 Then it sets up what its host needs in their place:
 
-1. One CI file, in the place its host reads, with one job that installs `nuc` and runs
-   `nuc gate --ci <target> <base> <head>`. On a
+1. One CI file, in the place its host reads, with a gate job that installs `nuc` and runs
+   `nuc gate --ci <target> <base> <head>`, or several split by `--only` as in step 6. On a
    pull request the three values are its range, which the checks that read one get; elsewhere
-   the target is empty. The toolchain of step 6 is set up as steps of that job.
+   the target is empty. The toolchain of step 6 is set up as steps of each gate job.
 2. The protection of `main` on its host, as
    [Repository settings](CONTRIBUTING.md#repository-settings) lists it for GitHub: pull requests
-   only, merged as merge commits, that job required, and no force push. The project rewrites that
-   section for its host. No file of the core can enforce it.
+   only, merged as merge commits, each gate job required, and no force push. The project rewrites
+   that section for its host. No file of the core can enforce it.
 3. In `CONTRIBUTING.md`, the CI file in the Project Layout in place of the rows of the adapter,
    and no link to a path it deleted, in `SECURITY.md` neither. The link and layout checks name
    each one left behind; the prose is the reviewer's to read.
 
 The core stays as it is, and so does every gate but the protection of `main`: the hooks and the
-one job run them. The project needs no ADR of its own for the removal. This file names the
+gate jobs run them. The project needs no ADR of its own for the removal. This file names the
 adapter's paths without linking them, so its own links hold while the adapter goes.
