@@ -155,7 +155,7 @@ Neither needs an ADR.
 - Positive: one implementation of every rule, the same in the hooks, in CI, and in every project.
 - Positive: a project's own checks run in the same gate, declared in one file.
 - Positive: the hooks and CI run the same list, so a green push predicts a green pull request.
-- Negative: no check runs without `nuc`. Without it, only the CI job holds a change.
+- Negative: no check runs without `nuc`. Without it, only the gate jobs hold a change.
 - Negative: a change to a rule of the template is a release of `nuc`. A template that needs a new
   check waits for it, or declares it as a `[[check]]`.
 - Negative: `nuc gate` runs every declared check on every run, since a table names no inputs. A
@@ -170,8 +170,8 @@ Neither needs an ADR.
 ## Enforcement
 
 - The rule `github/check-lists` holds that each job of a workflow runs `nuc gate --ci` and no check
-  of its own (clause 3). It holds that the required checks name that job. The rule
-  `checks/declared` holds that the job runs each declared check (clause 2).
+  of its own (clause 3). It holds that the required checks name each gate job. The rule
+  `checks/declared` holds that some gate job runs each declared check (clause 2).
 - The declared ShellCheck lints every script of clause 6. The rule `shell/mode` holds the mode of
   each script of a skill (clause 6).
 - The self-tests of the skills and of the adapter run in `nuc gate` as declared checks (clauses 2,

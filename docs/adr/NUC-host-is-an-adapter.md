@@ -23,7 +23,8 @@ directory elsewhere could not hold them in place.
 
 One CI job for every check pushed a derived project's jobs per platform and store out of the
 checks workflow (hivevm/nuc#174). From `nuc` 0.16.0, `nuc gate --ci` runs a share of the checks
-by label, and every gate job holds that each check runs in some gate job.
+by label, and every gate job holds that each check runs in some gate job, where `nuc.toml`
+turns those rules on.
 
 The protection of `main` on the remote is a setting of the host. No file of the core can enforce
 it, and every large host offers it.
@@ -46,11 +47,13 @@ adapter, which a project on another host deletes.
 4. **Gate jobs.** The host's CI runs the checks by `nuc gate --ci` with the range of the pull
    request, in one gate job or in several.
    - A project may split the checks across gate jobs by `--only <label>`, such as one job per
-     platform. Each check must run in some gate job.
+     platform. Each check of the list `nuc` carries and each declared check must run in some
+     gate job.
    - A gate job may set its toolchain up as steps, or be a matrix.
    - The required checks name each gate job, or its matrix entries.
-   - A gate that can be skipped, or that fails and still passes, decides nothing. The rules
-     `github/check-lists` and `checks/declared` hold the gate step and its job to this.
+   - A gate that can be skipped, that fails and still passes, or that runs in another shell or
+     directory than the job's decides nothing. The rules `github/check-lists` and
+     `checks/declared` hold the gate step and its job to this.
 5. **Boundary.** A core script must not call the host's CLI or name the adapter's directory. The
    rule `boundary/core` holds this.
 6. **Another host.** A project on another host deletes the GitHub adapter. It writes one CI file
