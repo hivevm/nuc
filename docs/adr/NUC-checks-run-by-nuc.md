@@ -63,8 +63,7 @@ adapter.
    - Where `nuc` is not installed, the hooks run no check, and the CI job runs them on the pull
      request (NUC-hooks-run-nuc §7).
    - The hooks' other refusals are NUC-main-only-via-pr §6.
-4. **Sensors.** A sensor of the list runs as `nuc sense <name>` and in `nuc gate`. The template
-   must ship a sensor the list does not carry as a script of clause 6.
+4. **Sensors.** A sensor of the list runs as `nuc sense <name>` and in `nuc gate`.
    - A sensor must not fail on what it counts until a decision turns it into a check.
    - The self-test of a sensor script must cite this ADR.
 5. **On instruction.** Two kinds of the template's scripts must run only on a human's

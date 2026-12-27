@@ -1,6 +1,6 @@
 # NUC-template-bash-moves-into-nuc: Each bash script the template still ships becomes a command of `nuc` and goes in the release that takes it up, and the template adds no new bash
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-27
 - **Deciders:** NUC maintainer
 - **Applies to:** every script `.agents/skills/<name>/*.sh`, `.agents/lib/*.sh`, and `.github/scripts/*.sh` the template ships, with its self-test, its lines in the `[[check]]` tables of `nuc.toml`, and each skill and document that runs it, and every script the template adds under `.agents/` or `.github/scripts/`
