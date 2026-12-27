@@ -8,34 +8,33 @@
 
 ## Context
 
-The template ships its git hooks as bash scripts under `.githooks/`, and every derived project
-carries a copy. A fix to a hook reaches a project only when it takes up a template release and
-merges the copy by hand. A hook runs before any check can say which bash it found, so the
-template's earlier ADR on the checks, which [NUC-checks-run-by-nuc](NUC-checks-run-by-nuc.md)
-superseded, held each hook to bash 3.2, the one macOS ships.
+Before NUC-hooks-run-nuc, the template shipped its git hooks as bash scripts under `.githooks/`,
+and every derived project carried a copy. A fix to a hook reached a project only when it took up
+a template release and merged the copy by hand. A hook runs before any check can say which bash
+it found, so the template's earlier ADR on the checks, which
+[NUC-checks-run-by-nuc](NUC-checks-run-by-nuc.md) superseded, held each hook to bash 3.2, the one
+macOS ships.
 
 `nuc`, the binary of `hivevm/nuc-tools`, ports the hooks of the template: `nuc hook <name>`
 decides as the bash hook of the release a tree carries. `nuc-tools` releases reference shims in
-POSIX sh that hand each hook to it. From v0.2.1 on, every refusal of a shim's own ends in a key
-`[<rule>:<reason>]`; a refusal `nuc` reports while it reads `nuc.toml` does not yet. `nuc` reads
-`nuc.toml`, which names the minimum `nuc` a tree requires and the rules it turns on; a `nuc` older
-than the minimum refuses. The Feature
+POSIX sh that hand each hook to it. Every refusal of a shim's own ends in a key
+`[<rule>:<reason>]`. `nuc` reads `nuc.toml`, which names the minimum `nuc` a tree requires and
+the rules it turns on; a `nuc` older than the minimum refuses. The Feature
 `ghcr.io/hivevm/features/nuc` installs `nuc` in a Dev Container, and the Action of `nuc-tools`
 installs it in CI. Both verify the binary against the checksums of its release.
 
-A derived project cannot switch alone. `nuc-tools` tried, under clause 8 of the earlier ADR
+A derived project could not switch alone. `nuc-tools` tried, under clause 8 of the earlier ADR
 on the checks: the template's self-test of the hooks held their wording, the self-test of the
 normalize skill expects the hooks' citations to follow a map, which the compiled messages of `nuc`
 cannot, and the check of the Dev Container asks for `.githooks` as the hooks path. These files
-change with the hooks, so the switch happens in the template.
+change with the hooks, so the switch happened in the template.
 
 A clone is also worked on where nobody can install `nuc`: a web editor, a locked-down machine,
 a contributor who clones once to fix a typo, or the cloud sandbox of a hosted agent. Kiro's web
 agent, for one, reads `AGENTS.md` as its steering and works a clone in a sandbox of its own, set
 up from the project's settings. Where that setup enables the hooks but installs no `nuc`, every
-hook refuses. A hook that refuses
-there leaves git unusable, and the contributor learns to bypass every hook, the guard of
-`main` included. The checks already run in CI on every pull request
+hook refuses. A hook that refuses there leaves git unusable, and the contributor learns to bypass
+every hook, the guard of `main` included. The checks already run in CI on every pull request
 ([NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md)), so there the local gate adds speed, not
 the last word. `main` is the exception: the template ships no setting of the host that protects
 it, so a commit on `main` or a push to it without the hook reaches every clone.
