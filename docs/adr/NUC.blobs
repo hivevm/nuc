@@ -1,7 +1,7 @@
 b22119046c8e31d9fe45965940aa29aae668ca8d NUC-adrs-are-named-by-category.md
 5a33ac3afa4d47ef736fe8cf00bb668e1543e88f NUC-base-is-fixed.md
 3faea82341bc7e368aba6cf37a2560a724eae99e NUC-changes-take-three-lanes.md
-711bfef643084fd0da42dffb8d3adb86c3afaf44 NUC-checks-run-by-nuc.md
+92e8f48d5de1c15461356ad8535cb28520d1452a NUC-checks-run-by-nuc.md
 591dc2188544bb0fe936f81be5d3b7038d58b53a NUC-container-hides-host-daemon.md
 adc0b01c0e18510c61491162049b1dd3e867c7c7 NUC-decisions-are-proposed-then-accepted.md
 932b60fe2082f9773731ed56d2f92008d4d2a4d4 NUC-decisions-cite-tests.md
@@ -10,7 +10,7 @@ f652375e0ce683c7e0e39c325882398c308a9928 NUC-documents-are-fixed.md
 0bce0e0fdca7d67f29d6f1e93984d294e89bebeb NUC-handoff-has-five-sections.md
 b49b88f74b26a713e89d671dc9f473f2e9524af1 NUC-hooks-and-index-run-nuc.md
 e1301c7a13b3ae491ced190400f7bfe985dd2fd0 NUC-hooks-run-nuc.md
-83ca6aef25b8f0273b04cb3822562450045520bd NUC-host-is-an-adapter.md
+ad7d424ec3e81d6e219f73912634333d07866bdb NUC-host-is-an-adapter.md
 570cc5da1a1743c1ae2dab1881afaeef514d7a45 NUC-large-work-is-planned.md
 ec0fb0f087fcda42c8b76a40f54bb3c8aa8aec92 NUC-main-only-via-pr.md
 911c0db9c3990f5f36d222eada408d3b81852898 NUC-procedures-are-skills.md
