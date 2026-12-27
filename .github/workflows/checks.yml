@@ -26,7 +26,7 @@ name: Checks
 # A project sets its toolchain up as steps of this job, before the gate step, or splits the checks
 # across gate jobs, each with an --only <label> on its gate step for each check it runs; nuc.toml
 # declares its build, test, and lint commands as [[check]] tables, which the gate step runs. Where
-# it needs one, the job becomes a matrix, whose entries CONTRIBUTING.md then names as required
+# it needs one, a gate job becomes a matrix, whose entries CONTRIBUTING.md then names as required
 # checks, such as 'checks (ubuntu-latest)'. A matrix runs every check of its job once per
 # entry, so its entries stay on Linux runners, where bash and ShellCheck are at hand, or the
 # project accepts the cost. The catalogue entry Toolchain of the propose-adr skill says how.
