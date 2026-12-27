@@ -29,7 +29,7 @@ The scripts still cost every project:
   table.
 - On 2026-12-27, nine derived projects carried the template. Eight held 8 of its 12 scripts,
   since the close of the setup removes the four setup scripts. One, with its setup still open,
-  held all 12. Only nuc-tools, whose README names template release v0.16.0, also held that
+  held all 12. Only `nuc-tools`, whose README names template release v0.16.0, also held that
   release's `claim.sh`, the self-test of `claim.sh`, and `ticket.sh`. The other eight name
   v0.17.0, which no longer ships them.
 
