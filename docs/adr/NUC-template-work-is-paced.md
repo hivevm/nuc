@@ -1,6 +1,6 @@
 # NUC-template-work-is-paced: The template releases a minor at most every two weeks, and take-ups, normalizations, and revisions follow that pace
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-23
 - **Deciders:** NUC maintainer
 - **Applies to:** the tags of the template repository, the take-up of a release in a derived project, every normalization, and the `Last design revision` line of `docs/ARCHITECTURE.md`

@@ -1,6 +1,6 @@
 # NUC-changes-take-three-lanes: A change takes the routine, normal, or risky lane, and its review stops after three rounds
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-23
 - **Deciders:** NUC maintainer
 - **Applies to:** every change and its review, `.agents/skills/review/`, `.agents/skills/work-tickets/`, `nuc branch ready`, and the table `[lanes]` of `nuc.toml`

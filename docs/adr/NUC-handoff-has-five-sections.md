@@ -1,6 +1,6 @@
 # NUC-handoff-has-five-sections: The hand-off carries five sections, and a field stands only where it has content
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-23
 - **Deciders:** NUC maintainer
 - **Applies to:** every hand-off commit, `.agents/skills/review/handoff.md`, `.agents/skills/review/after-review.md`, `nuc branch ready`, and `nuc sense release-notes`
