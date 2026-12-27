@@ -40,7 +40,8 @@ trailers name what that round saw:
 ```bash
 git commit --allow-empty --cleanup=whitespace -F .scratch/<hand-off>.md \
   --trailer "Reviewed-tree: $(git rev-parse <reviewed>^{tree})" \
-  --trailer "Reviewed-base: $(git merge-base <reviewed> <target>)"
+  --trailer "Reviewed-base: $(git merge-base <reviewed> <target>)" \
+  --trailer "Lane: <routine|normal|risky>"
 ```
 
 `<reviewed>` is the commit the last round was handed; `<target>` is `origin/main`, or the `feat/`

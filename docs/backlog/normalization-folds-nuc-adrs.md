@@ -28,7 +28,7 @@ cut of content, since a fold alone saves little:
     take-up (clauses 4 to 6).
 - **Keep as they are:** `NUC-container-hides-host-daemon`, `NUC-host-is-an-adapter`, and
   `NUC-rule-text-is-budgeted`.
-- **Not weighed:** `NUC-template-work-is-paced`, proposed beside this note.
+- **Not weighed:** `NUC-template-work-is-paced`, accepted after this note was written.
 
 The estimate of 30 to 40 % of the rule text, made on 2026-12-24, counted mostly the bash engine,
 which v0.15.0 to v0.17.0 have removed since. The cut is measured again before the normalization,
