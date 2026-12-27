@@ -30,5 +30,6 @@
 409 docs/adr/NUC-procedures-are-skills.md
 554 docs/adr/NUC-releases-are-semver-tags.md
 277 docs/adr/NUC-rule-text-is-budgeted.md
+443 docs/adr/NUC-template-bash-moves-into-nuc.md
 587 docs/adr/NUC-template-learns-from-projects.md
 248 docs/adr/NUC-template-work-is-paced.md
