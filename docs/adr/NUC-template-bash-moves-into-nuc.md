@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-27
 - **Deciders:** NUC maintainer
-- **Applies to:** every script `.agents/skills/<name>/*.sh`, `.agents/lib/*.sh`, and `.github/scripts/*.sh` the template ships, with its self-test, its lines in the `[[check]]` tables of `nuc.toml`, and each skill and document that runs it
+- **Applies to:** every script `.agents/skills/<name>/*.sh`, `.agents/lib/*.sh`, and `.github/scripts/*.sh` the template ships, with its self-test, its lines in the `[[check]]` tables of `nuc.toml`, and each skill and document that runs it, and every script the template adds under `.agents/` or `.github/scripts/`
 
 ## Context
 
@@ -27,17 +27,20 @@ The scripts still cost every project:
 - A contributor on macOS installs a current bash for them, or works in the Dev Container.
 - Each script needs a self-test, which `nuc gate` runs on every run, and a line in the ShellCheck
   table.
-- On 2026-12-27, ten derived projects carried 10 to 19 of the template's scripts each. Where more
-  than twelve, leftovers of earlier releases stayed behind after a take-up.
+- On 2026-12-27, the ten derived projects that carry the template held 10 to 19 of its scripts
+  each. Where more than twelve, leftovers of earlier releases stayed behind after a take-up.
 
 On hivevm/nuc-tools#240 the template asked for the ports on 2026-12-27. `nuc-tools` plans
 `remap.sh` as an optional ticket of `nuc` 0.16.0, built against this ADR once it is accepted. It
 plans the sensor of the settings and the setup scripts for `nuc` 0.17.0. The library goes with
 the last script that sources it. `src/pin.rs` of `nuc` already does what `pin.sh` does.
 
-NUC-checks-run-by-nuc stays in force. Its clause 6 binds each script until the script goes. Its
-clause 4 asks the template to ship a sensor the list does not carry as a script. Under clause 5
-of this ADR the template ships no new one, so clause 4 has nothing new to bind.
+[NUC-checks-run-by-nuc §6](NUC-checks-run-by-nuc.md) binds each script until the script goes.
+[NUC-checks-run-by-nuc §5](NUC-checks-run-by-nuc.md) already counts a command of `nuc` among the
+steps that run on instruction.
+[NUC-checks-run-by-nuc §4](NUC-checks-run-by-nuc.md) asks the template to ship a sensor the list
+does not carry as a script. Clause 4 of this ADR replaces that sentence. A correction of
+NUC-checks-run-by-nuc removes it in the change that accepts this ADR.
 
 The merge driver of the ADR index is a shim under `.githooks/`, not a script of these paths.
 [NUC-hooks-and-index-run-nuc](NUC-hooks-and-index-run-nuc.md) decides it.
@@ -47,15 +50,14 @@ The merge driver of the ADR index is a shim under `.githooks/`, not a script of 
 We will port each bash script the template still ships to a command of `nuc`, delete it on the
 take-up, and add no new one.
 
-1. **Port.** Each script of the template under `.agents/skills/<name>/` and `.github/scripts/`
-   becomes a command of `nuc`.
+1. **Port.** Each script of the template under `.agents/skills/<name>/` and `.github/scripts/`,
+   other than a self-test, becomes a command of `nuc`.
    - The template asks for the port on an issue of `nuc-tools`. An ADR of `nuc-tools` decides the
      command.
    - A file of `.agents/lib/` needs no port. It goes with the last script that sources it.
 2. **Interface.** The command keeps what the skill or document that runs the script reads of it.
    - It keeps the arguments, the format of each file the script reads, what the script prints on
      stdout and on stderr, and its exit codes.
-   - The text that runs it then changes only in its command.
    - The take-up names each difference of the command in its hand-off.
 3. **Removal.** The template release whose `minimum` first names a `nuc` that carries the command
    deletes the script, in one change:
@@ -64,10 +66,8 @@ take-up, and add no new one.
    - each mention of the script in a skill or document, moved to the command.
 
    Before that release the script stays.
-4. **On instruction.** A command that ports a script of
-   [NUC-checks-run-by-nuc §5](NUC-checks-run-by-nuc.md) keeps running only on a human's
-   instruction, never in the gate or in CI.
-5. **No new bash.** The template must add no script under `.agents/` or `.github/scripts/`.
+4. **No new script.** The template must add no script under `.agents/` or `.github/scripts/`, in
+   bash or in any other language.
    - A mechanic the template needs beyond the list of `nuc` is asked of `nuc-tools` as a command.
    - Until a release of `nuc` carries the command, the skill does the step by hand or waits.
 
@@ -82,7 +82,7 @@ take-up, and add no new one.
 ## Latitude
 
 A project may keep and add scripts of its own, in its own skills or elsewhere.
-NUC-checks-run-by-nuc §6 binds those under its paths. Neither needs an ADR.
+NUC-checks-run-by-nuc §6 binds those under its paths. Keeping one or adding one needs no ADR.
 
 ## Alternatives considered
 
@@ -113,9 +113,10 @@ NUC-checks-run-by-nuc §6 binds those under its paths. Neither needs an ADR.
   <https://github.com/hivevm/nuc-tools/issues/240#issuecomment-8110437470>.
 - The template's commit 5c027f1, which dropped `claim.sh` for `nuc branch claim`.
 - The backlog item of `nuc-tools` on a release without the runner, which lists the scripts left
-  unported — <https://github.com/hivevm/nuc-tools/tree/main/docs/backlog>.
-- The default branches of the eleven repositories of hivevm and mbrigl that carry the template,
-  read on 2026-12-27 for the scripts each one ships.
+  unported, `a-release-without-the-runner-needs-more-than-the-gate.md` —
+  <https://github.com/hivevm/nuc-tools/tree/main/docs/backlog>.
+- The default branches of the template and of the ten repositories of hivevm and mbrigl that
+  carry it, read on 2026-12-27 for the scripts each one ships.
 
 ## Consequences
 
@@ -127,8 +128,10 @@ NUC-checks-run-by-nuc §6 binds those under its paths. Neither needs an ADR.
 - Negative: `nuc` grows commands that run once, such as the close of the setup.
 - Negative: a contributor without `nuc` can no longer run a ported step. Today bash suffices.
 - Negative: clause 2 keeps the form of a script's output until a later ADR changes it.
-- Follow-ups: once the last script goes, NUC-checks-run-by-nuc §2 and §6 and its *Applies to* bind
-  nothing in the template, and a correction or a successor removes them. The paths of
+- Follow-ups: the acceptance of this ADR corrects NUC-checks-run-by-nuc §4, whose sentence on a
+  sensor the list does not carry clause 4 replaces. Once the last script goes,
+  NUC-checks-run-by-nuc §2 and §6 and its *Applies to* bind nothing in the template, and a
+  correction or a successor removes them. The paths of
   [NUC-host-is-an-adapter](NUC-host-is-an-adapter.md) that name the scripts of the adapter change
   with them.
 
@@ -136,9 +139,8 @@ NUC-checks-run-by-nuc §6 binds those under its paths. Neither needs an ADR.
 
 **Not mechanically decidable:** the review holds the clauses, since no rule of `nuc` reads them:
 
-- whether an added file under `.agents/` or `.github/scripts/` is a script (clause 5);
+- whether an added file under `.agents/` or `.github/scripts/` is a script (clause 4);
 - whether a release deletes each script whose command its `minimum` names, with its self-test,
   its lines in `nuc.toml`, and the library it alone sourced (clause 3);
 - whether a command keeps the interface of its script (clause 2). The tests of `nuc-tools` hold
-  it against the cases of the script's self-test, which the template does not run;
-- whether a ported step of NUC-checks-run-by-nuc §5 still runs on instruction only (clause 4).
+  it against the cases of the script's self-test, which the template does not run.

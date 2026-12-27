@@ -3,29 +3,39 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-27
 - **Deciders:** NUC maintainer
-- **Applies to:** the git hooks under `.githooks/` and the blob list beside them, `nuc.toml`, the installation of `nuc` in `.devcontainer/` and in the CI job that runs a hook (`.github/workflows/checks.yml` on GitHub), the merge driver of the ADR index in `.gitattributes`, in `.devcontainer/devcontainer.json`, and in the section *Git hooks* of `CONTRIBUTING.md`, the rules `hooks/pin` and `hooks/toml`, `.agents/lib/pin.sh`, and the rule `devcontainer/nuc`
+- **Applies to:** the git hooks under `.githooks/` and the blob list beside them, `nuc.toml`, the installation of `nuc` in `.devcontainer/` and in the CI job that runs a hook (`.github/workflows/checks.yml` on GitHub), the merge driver of the ADR index in `.gitattributes`, in `.devcontainer/devcontainer.json`, and in the section *Git hooks* of `CONTRIBUTING.md`, the rules `hooks/pin` and `hooks/toml`, `.agents/lib/pin.sh`, and the rules `devcontainer/nuc` and `devcontainer/git-settings`
 - **Supersedes:** [NUC-hooks-run-nuc](NUC-hooks-run-nuc.md)
 
 ## Context
 
-The template once shipped its git hooks as bash scripts under `.githooks/`, and every derived
-project carried a copy. A fix to a hook reached a project only when it took up a template release
-and merged the copy by hand. A hook runs before any check can say which bash it found, so the
-template's earlier ADR on the checks held each hook to bash 3.2, the one macOS ships.
+The template ships its git hooks as bash scripts under `.githooks/`, and every derived project
+carries a copy. A fix to a hook reaches a project only when it takes up a template release and
+merges the copy by hand. A hook runs before any check can say which bash it found, so the
+template's earlier ADR on the checks, which [NUC-checks-run-by-nuc](NUC-checks-run-by-nuc.md)
+superseded, held each hook to bash 3.2, the one macOS ships.
 
-NUC-hooks-run-nuc replaced them with five reference shims of `nuc` in POSIX sh. `nuc hook <name>`
-decides as the bash hook of the release a tree carries. Every refusal of a shim's own ends in a
-key `[<rule>:<reason>]`. `nuc` reads `nuc.toml`, which names the minimum `nuc` a tree requires and
-the rules it turns on; a `nuc` older than the minimum refuses. The Feature
+`nuc`, the binary of `hivevm/nuc-tools`, ports the hooks of the template: `nuc hook <name>`
+decides as the bash hook of the release a tree carries. `nuc-tools` releases reference shims in
+POSIX sh that hand each hook to it. From v0.2.1 on, every refusal of a shim's own ends in a key
+`[<rule>:<reason>]`; a refusal `nuc` reports while it reads `nuc.toml` does not yet. `nuc` reads
+`nuc.toml`, which names the minimum `nuc` a tree requires and the rules it turns on; a `nuc` older
+than the minimum refuses. The Feature
 `ghcr.io/hivevm/features/nuc` installs `nuc` in a Dev Container, and the Action of `nuc-tools`
-installs it in CI. Both verify the binary against the checksums of its release. A derived project
-could not switch alone, since the template's own files changed with the hooks.
+installs it in CI. Both verify the binary against the checksums of its release.
+
+A derived project cannot switch alone. `nuc-tools` tried, under clause 8 of the earlier ADR
+on the checks: the template's self-test of the hooks held their wording, the self-test of the
+normalize skill expects the hooks' citations to follow a map, which the compiled messages of `nuc`
+cannot, and the check of the Dev Container asks for `.githooks` as the hooks path. These files
+change with the hooks, so the switch happens in the template.
 
 A clone is also worked on where nobody can install `nuc`: a web editor, a locked-down machine,
 a contributor who clones once to fix a typo, or the cloud sandbox of a hosted agent. Kiro's web
-agent, for one, reads `AGENTS.md` as its steering and works a clone in a sandbox of its own. A
-hook that refuses there leaves git unusable, and the contributor learns to bypass every hook, the
-guard of `main` included. The checks already run in CI on every pull request
+agent, for one, reads `AGENTS.md` as its steering and works a clone in a sandbox of its own, set
+up from the project's settings. Where that setup enables the hooks but installs no `nuc`, every
+hook refuses. A hook that refuses
+there leaves git unusable, and the contributor learns to bypass every hook, the guard of
+`main` included. The checks already run in CI on every pull request
 ([NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md)), so there the local gate adds speed, not
 the last word. `main` is the exception: the template ships no setting of the host that protects
 it, so a commit on `main` or a push to it without the hook reaches every clone.
@@ -35,6 +45,7 @@ nobody knows is missing. A shim edited by hand, or left behind a `nuc` release, 
 something no release of `nuc` tested. A test that holds a message's wording breaks on every
 rewording and on every map of a normalization, while a key stays.
 
+NUC-hooks-run-nuc made the hooks five reference shims of `nuc`, each pinned by its blob.
 The fifth shim, `merge-adr-index`, is no hook. It is the merge driver that `.gitattributes`
 names for `docs/adr/README.md`, and the git configuration names the shim. It hands the merge to
 `nuc hook merge-adr-index`. Without `nuc` it merges the index as text and warns, as a clone
@@ -87,9 +98,9 @@ Without `nuc`, the hooks only warn and guard `main`.
 8. **Index driver.** `.gitattributes` names the driver `adr-index` for `docs/adr/README.md`.
    - The git configuration `merge.adr-index.driver` names the command of `nuc` that merges the
      index, with no shim between.
-   - Only a clone with `nuc` on the `PATH` sets the configuration. The Dev Container sets it on
-     every start where `nuc` is installed and unsets it where `nuc` is not. Outside it,
-     `CONTRIBUTING.md` gives the command to run once `nuc` is installed.
+   - A clone must set the configuration only where `nuc` is on the `PATH`. The Dev Container
+     sets it on every start, since clause 4 installs `nuc` there. Outside it, `CONTRIBUTING.md`
+     gives the command to run once `nuc` is installed.
    - Without the configuration, git merges the index as text, with conflict markers.
    - The configuration takes the command line of the first `nuc` that carries the driver. The
      tests of `nuc-tools` assert the merge by its exit code, never by a wording.
@@ -152,8 +163,9 @@ A project may choose:
   more pinned file in every project, and its fallback does what a clone without the driver does
   anyway.
 - **The configuration names `nuc` in every clone, and a merge without `nuc` conflicts.** The form
-  `nuc-tools` proposed: no condition on the configuration. A contributor without `nuc` gets a
-  conflict that keeps our side only, without markers, and has to fetch the other side by hand.
+  `nuc-tools` described on #240: no condition on the configuration. A contributor without `nuc`
+  gets a conflict that keeps our side only, without markers, and has to fetch the other side by
+  hand.
 
 ## Sources / Prior art
 
@@ -204,7 +216,10 @@ A project may choose:
   release that moves such a clause leaves the citation stale until the next shims.
 - Follow-ups: the rules `hooks/pin` and `devcontainer/git-settings` of the `nuc` that carries the
   driver know four shims and the new configuration. The template takes this ADR up only with that
-  `nuc`. An update of `nuc` by itself.
+  `nuc`. In the same change, `.agents/lib/pin.sh` names four hooks, unless
+  NUC-template-bash-moves-into-nuc §3 deletes it there. The acceptance moves each citation of
+  NUC-hooks-run-nuc outside `docs/adr/` to this ADR, as the `propose-adr` skill orders. An update
+  of `nuc` by itself.
 
 ## Enforcement
 
