@@ -27,8 +27,10 @@ The scripts still cost every project:
 - A contributor on macOS installs a current bash for them, or works in the Dev Container.
 - Each script needs a self-test, which `nuc gate` runs on every run, and a line in the ShellCheck
   table.
-- On 2026-12-27, the ten derived projects that carry the template held 10 to 19 of its scripts
-  each. Where more than twelve, leftovers of earlier releases stayed behind after a take-up.
+- On 2026-12-27, nine derived projects carried the template. Eight held 8 of its 12 scripts,
+  since the close of the setup removes the four setup scripts. One, with its setup still open,
+  held all 12. The two on template v0.15.0 held its `claim.sh`, its self-test, and its
+  `ticket.sh` besides.
 
 On hivevm/nuc-tools#240 the template asked for the ports on 2026-12-27. `nuc-tools` plans
 `remap.sh` as an optional ticket of `nuc` 0.16.0, built against this ADR once it is accepted. It
@@ -115,7 +117,7 @@ NUC-checks-run-by-nuc §6 binds those under its paths. Keeping one or adding one
 - The backlog item of `nuc-tools` on a release without the runner, which lists the scripts left
   unported, `a-release-without-the-runner-needs-more-than-the-gate.md` —
   <https://github.com/hivevm/nuc-tools/tree/main/docs/backlog>.
-- The default branches of the template and of the ten repositories of hivevm and mbrigl that
+- The default branches of the template and of the nine repositories of hivevm and mbrigl that
   carry it, read on 2026-12-27 for the scripts each one ships.
 
 ## Consequences
