@@ -39,10 +39,10 @@ table of `nuc.toml` for each, which `nuc gate` runs in the hooks and in CI; the 
 the toolchain up in the gate job of the adapter's CI file, `checks.yml` on GitHub, before it runs
 the gate; and, for each column of the table below, a tool or "none" and why, and where
 it runs. A further job is a gate job with its share of the checks by `--only <label>`. Where it
-needs a matrix, such as one per operating system, the job becomes one, and the required checks
+needs a matrix, such as one per operating system, the gate job becomes one, and the required checks
 of `CONTRIBUTING.md` name its check runs, `checks (ubuntu-latest)`, and not the job. A matrix
 runs every template check once per entry, so its entries stay on Linux runners, or the project
-accepts the cost. On GitHub, the job has no `name:`, since `github/check-lists` holds the
+accepts the cost. On GitHub, each gate job has no `name:`, since `github/check-lists` holds the
 required checks to its id. A workflow that publishes, such as a release, is named as not a gate,
 in the form the rule `github/check-lists` reads.
 

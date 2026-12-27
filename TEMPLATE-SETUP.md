@@ -157,7 +157,7 @@ The steps still open follow.
    ([NUC-host-is-an-adapter §4](docs/adr/NUC-host-is-an-adapter.md)). Where the checks need
    toolchains of their own, such as one per platform, the project may split them across gate
    jobs, each with an `--only <label>` on its gate step for each check it runs; every check must
-   run in some gate job. Where the toolchain needs a matrix, the job becomes one. The required
+   run in some gate job. A gate job whose toolchain needs a matrix becomes one. The required
    checks of `CONTRIBUTING.md` and the ruleset on `main` name each gate job, or its matrix
    entries. A matrix runs every check of its job once per entry, so its entries stay on Linux
    runners, where bash and ShellCheck are at hand, or the project accepts the cost.

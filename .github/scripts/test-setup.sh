@@ -8,8 +8,8 @@
 #
 #   1. The argument: none, two, or another than --open and --close exits 2 and changes nothing.
 #   2. --open: step 6 is open on a scaffold, and on the template's workflow, and closes by a step
-#      of the one job that sets a toolchain up and by commands that are all "none", also where
-#      what it reads is longer than a pipe holds. A job of the project's own beside the one job
+#      of a gate job that sets a toolchain up and by commands that are all "none", also where
+#      what it reads is longer than a pipe holds. A job of the project's own that runs no gate step
 #      sets nothing up (NUC-host-is-an-adapter §4). Once the setup file is gone it lists nothing.
 #   3. --close refuses on a copy that carries the template's title and removes nothing. After
 #      step 1 it removes the issue template for findings about the template
