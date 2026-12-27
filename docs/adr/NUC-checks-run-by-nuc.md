@@ -58,9 +58,9 @@ adapter.
 3. **Hooks and CI.** The git hooks are the pinned shims of `nuc`, which NUC-hooks-run-nuc decides.
    - Where `nuc` is installed, the hooks run the checks by `nuc gate` before a commit, a merge, and
      a push.
-   - CI must run them by `nuc gate --ci` in the one job of NUC-host-is-an-adapter §4.
-   - The required checks of `CONTRIBUTING.md` must name that job.
-   - Where `nuc` is not installed, the hooks run no check, and the CI job runs them on the pull
+   - CI must run them by `nuc gate --ci` in the gate jobs of NUC-host-is-an-adapter §4.
+   - The required checks of `CONTRIBUTING.md` must name them.
+   - Where `nuc` is not installed, the hooks run no check, and the gate jobs run them on the pull
      request (NUC-hooks-run-nuc §7).
    - The hooks' other refusals are NUC-main-only-via-pr §6.
 4. **Sensors.** A sensor of the list runs as `nuc sense <name>` and in `nuc gate`.
