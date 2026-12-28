@@ -34,9 +34,8 @@ The reviewer runs in a context that did not write the change and is handed only:
 - for each of those ADRs that chose a concept of the catalogue in
   [`propose-adr`](../propose-adr/concepts/README.md), that entry's *Does not fit* and *The rule a
   test decides*: what the tests decide is checked there, and the rest is checked here;
-- the output of the sensors the toolchain ADR names, of `nuc gate` `--findings`, and of
-  `nuc sense tests-kept`, which lists the test files deleted and the skip markers added since the
-  base;
+- the output of the sensors the toolchain ADR names, and of `nuc gate` `--findings`, whose
+  tests-kept sensor lists the test files deleted and the skip markers added since the base;
 - the report of `nuc sense plain-rules` on the
   change's commits, run by itself: `nuc gate` passes a long sentence outside a proposed
   project ADR, and its report stands among a long output;
