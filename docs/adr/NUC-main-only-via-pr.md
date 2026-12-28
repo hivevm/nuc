@@ -79,7 +79,7 @@ through merged pull requests.
    - The repository settings must enforce on the remote what no file enforces.
    - A tool's own configuration enforces no rule, and no rule may rest on it. It may close a path
      for its own agent as defence in depth.
-8. **Hand-off.** The hand-off of a branch is a commit with an empty diff at its head;
+8. **Hand-off.** The hand-off of a branch is a commit with an empty diff at its head.
    `nuc branch handoff` writes it from its draft where the head is the commit the last review saw.
    - Its trailers `Reviewed-tree:` and `Reviewed-base:` name the tree and the merge base the last
      review saw.
