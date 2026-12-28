@@ -55,13 +55,14 @@ adapter.
    - The template must declare ShellCheck on every script of clause 6.
    - It must declare each self-test of clause 6.
    - `nuc gate` runs every declared check on every run.
-3. **Hooks and CI.** The git hooks are the pinned shims of `nuc`, which NUC-hooks-run-nuc decides.
+3. **Hooks and CI.** The git hooks are the pinned shims of `nuc`, which NUC-hooks-and-index-run-nuc
+   decides.
    - Where `nuc` is installed, the hooks run the checks by `nuc gate` before a commit, a merge, and
      a push.
    - CI must run them by `nuc gate --ci` in the gate jobs of NUC-host-is-an-adapter §4.
    - The required checks of `CONTRIBUTING.md` must name them.
    - Where `nuc` is not installed, the hooks run no check, and the gate jobs run them on the pull
-     request (NUC-hooks-run-nuc §7).
+     request (NUC-hooks-and-index-run-nuc §7).
    - The hooks' other refusals are NUC-main-only-via-pr §6.
 4. **Sensors.** A sensor of the list runs as `nuc sense <name>` and in `nuc gate`.
    - A sensor must not fail on what it counts until a decision turns it into a check.
@@ -95,7 +96,7 @@ adapter.
   (NUC-base-is-fixed §3);
 - which test cites a decision (NUC-decisions-cite-tests);
 - what each rule of the list decides, which the ADRs of `nuc-tools` decide;
-- what a hook needs and does without `nuc` (NUC-hooks-run-nuc).
+- what a hook needs and does without `nuc` (NUC-hooks-and-index-run-nuc).
 
 ## Latitude
 
@@ -176,7 +177,7 @@ Neither needs an ADR.
   each script of a skill (clause 6).
 - The self-tests of the skills and of the adapter run in `nuc gate` as declared checks (clauses 2,
   5, and 6).
-- The enforcement of NUC-hooks-run-nuc holds the hooks to their shims (clause 3).
+- The enforcement of NUC-hooks-and-index-run-nuc holds the hooks to their shims (clause 3).
 
 **Not mechanically decidable:** the review holds these judgements:
 

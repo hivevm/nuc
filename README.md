@@ -69,7 +69,7 @@ goals live in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md), the vocabulary i
 - Outside the Dev Container: bash 4.4 or later for the template's scripts and their self-tests
   ([NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md)), which macOS does not ship, and
   [`nuc`](https://github.com/hivevm/nuc-tools/releases) for the git hooks
-  ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md))
+  ([NUC-hooks-and-index-run-nuc](docs/adr/NUC-hooks-and-index-run-nuc.md))
 
 ## Getting Started
 

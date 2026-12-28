@@ -1,9 +1,9 @@
 # NUC-hooks-and-index-run-nuc: The four git hooks are the reference shims of `nuc`, pinned by their blobs, the ADR index merges by `nuc` as its driver, and without `nuc` the hooks only warn and guard `main`
 
-- **Status:** 🟡 proposed
-- **Date:** 2026-12-27
+- **Status:** 🟢 accepted
+- **Date:** 2026-12-28
 - **Deciders:** NUC maintainer
-- **Applies to:** the git hooks under `.githooks/` and the blob list beside them, `nuc.toml`, the installation of `nuc` in `.devcontainer/` and in the CI job that runs a hook (`.github/workflows/checks.yml` on GitHub), the merge driver of the ADR index in `.gitattributes`, in `.devcontainer/devcontainer.json`, and in the section *Git hooks* of `CONTRIBUTING.md`, the rules `hooks/pin` and `hooks/toml`, `.agents/lib/pin.sh`, and the rules `devcontainer/nuc` and `devcontainer/git-settings`
+- **Applies to:** the git hooks under `.githooks/` and the blob list beside them, `nuc.toml`, the installation of `nuc` in `.devcontainer/` and in the CI job that runs a hook (`.github/workflows/checks.yml` on GitHub), the merge driver of the ADR index in `.gitattributes`, in `.devcontainer/devcontainer.json`, and in the section *Git hooks* of `CONTRIBUTING.md`, the rules `hooks/pin` and `hooks/toml`, and the rules `devcontainer/nuc` and `devcontainer/git-settings`
 - **Supersedes:** [NUC-hooks-run-nuc](NUC-hooks-run-nuc.md)
 
 ## Context
@@ -124,9 +124,9 @@ A project may choose:
   by its major tag, which installs the release that tag names and verifies it. A project chooses
   how its workflows reference actions from the entry
   [Action references](../../.agents/skills/propose-adr/concepts/action-references.md) of the
-  catalogue. A project that pins actions by commit SHA installs `nuc` by the installer of a
-  release instead, with its checksums committed: a tool that moves the pin of the Action moves it
-  to the source commit of a release, which carries no checksums and installs nothing.
+  catalogue. A project that pins actions by commit SHA pins the Action of `nuc` 0.16.1 or later:
+  from that release on, the tag `vX.Y.Z` names the commit that carries the checksums, so a tool
+  that moves the pin moves it to a commit that installs `nuc`.
 
 ## Alternatives considered
 
