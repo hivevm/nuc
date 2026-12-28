@@ -6,8 +6,8 @@ correction of a clause raised three lines (by 40, 1, and 17 words), and the budg
 clause shorter, then the review put words back. nuc-tools leaves the form of the ratchet to the
 template: a sensor that sums the rises against the base, and whether `budget/size` then fails only
 on a rise, are out of the plan of nuc 0.16.1 and 0.16.2 (hivevm/nuc-tools#236, point 1). A
-proposal for v0.18.0: an allowance per release, or a tolerance below which a rise needs no stop,
-with the sum named once in the release notes.
+proposal for a later release: an allowance per release, or a tolerance below which a rise needs no
+stop, with the sum named once in the release notes.
 
 **Where:** [NUC-rule-text-is-budgeted §1](../adr/NUC-rule-text-is-budgeted.md) and
 [NUC-rule-text-is-budgeted §3](../adr/NUC-rule-text-is-budgeted.md),

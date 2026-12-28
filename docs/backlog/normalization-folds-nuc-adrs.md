@@ -9,10 +9,10 @@ cut of content, since a fold alone saves little:
   template repository, and it caused one finding. Its steps can move into the `design-revision`
   skill or into what applies only to the template.
 - **Fold into one ADR each:**
-  - `NUC-checks-run-by-nuc` and `NUC-hooks-run-nuc` into one ADR on `nuc`. Template releases
-    v0.15.0 to v0.17.0 removed the bash engine and `NUC-checks-are-bash`, after
+  - `NUC-checks-run-by-nuc` and `NUC-hooks-and-index-run-nuc` into one ADR on `nuc`. Template
+    releases v0.15.0 to v0.17.0 removed the bash engine and `NUC-checks-are-bash`, after
     hivevm/nuc-tools#202 and #203. The fold cuts what the two ADRs both state of `nuc`. The blob
-    list and the shims stay, since NUC-hooks-run-nuc §1 and §2 require them.
+    list and the shims stay, since NUC-hooks-and-index-run-nuc §1 and §2 require them.
   - `NUC-adrs-are-named-by-category`, `NUC-decisions-are-proposed-then-accepted`, and
     `NUC-base-is-fixed` into the mechanics of one record. The clause that a slug states the
     decision caused no finding.

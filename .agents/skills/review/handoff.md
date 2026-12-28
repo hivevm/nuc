@@ -21,7 +21,7 @@ What the change does, and why.
 - Tests changed: each existing test changed or removed, with its reason, or none
 - Checks: the result of nuc gate and the sensors the toolchain ADR names
 - Demo: a command and its output, where a test cannot show it
-- Measures: checks <n> s | review rounds <n> | repeats <n> | tokens <n> + <n> cached
+- Measures: review rounds <n> | repeats <n>, which `nuc branch handoff` completes
 
 ## Doubts
 

@@ -217,8 +217,8 @@ README. What can go, and how:
   - in `CONTRIBUTING.md`, the Dev Container section and the `.devcontainer/` row of the Project
     Layout, with the first two paragraphs of Git hooks, the first paragraph of Coding Agents, and
     the Dev Container in the workflow rewritten for the host. The git hooks still hand their work to
-    `nuc` ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md)), which a contributor then installs
-    from a release; in the README, Prerequisites and
+    `nuc` ([NUC-hooks-and-index-run-nuc](docs/adr/NUC-hooks-and-index-run-nuc.md)), which a
+    contributor then installs from a release; in the README, Prerequisites and
     Getting Started; and the first bullet of Agent execution in [`SECURITY.md`](SECURITY.md).
 
   The link and layout checks fail on a file or a link left behind;
@@ -275,8 +275,8 @@ entries.
 The core of the template is the git hooks and the scripts of the skills with their library, and
 in a project its own scripts under `scripts/`. It needs git and bash, and no host. Its hooks hand
 their work to `nuc` where it is installed
-([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md)). The host adapter is what the host
-reads and the scripts that call it. The template's is GitHub's, `.github/`
+([NUC-hooks-and-index-run-nuc](docs/adr/NUC-hooks-and-index-run-nuc.md)). The host adapter is what
+the host reads and the scripts that call it. The template's is GitHub's, `.github/`
 ([NUC-host-is-an-adapter](docs/adr/NUC-host-is-an-adapter.md)). A project on GitHub keeps it.
 
 A project on another host deletes that directory, with every path in it:
@@ -293,13 +293,11 @@ A project on another host deletes that directory, with every path in it:
 - `.github/scripts/setup.sh`, the adapter's part of the setup, with its self-test
   `.github/scripts/test-setup.sh`, both gone once the setup is closed.
 
-It also removes from `nuc.toml` the rules `github/`, which read `.github/`, the `[[check]]`
-tables that run a file under `.github/scripts/`, and the paths under `.github/scripts/` in the
-`run` arrays of the ShellCheck tables. On such a tree `checks/declared` fails every declared
-check, since it reads only `.github/workflows/checks.yml`, and the rules `github/` stay off
-against NUC-checks-run-by-nuc §1. Until `nuc` fixes this, the project writes an ADR of its own that
-turns off `checks/declared` and the rules `github/`
-([the backlog entry](docs/backlog/another-host-fails-the-gate.md)).
+It also removes from `nuc.toml` the `[[check]]` tables that run a file under `.github/scripts/`,
+and the paths under `.github/scripts/` in the `run` arrays of the ShellCheck tables. The rules
+`github/` and `checks/declared` stay on: on a tree without `.github/` they report nothing, and
+`nuc check` notes that the declared checks are held to no job of CI. The project moves the links
+of its documents into `.github/`, and the entries of its Project Layout, to the files of its host.
 
 Then it sets up what its host needs in their place:
 
