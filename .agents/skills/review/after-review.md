@@ -44,8 +44,20 @@ nuc gate && nuc branch handoff .scratch/<hand-off>.md
 
 It fills the checks and the tokens of the `Measures:` line, and the trailers `Reviewed-tree:`,
 `Reviewed-base:`, and `Lane:`. It refuses what `nuc branch ready` would, before the commit exists.
-The trailers name the head, so a fix after the last round stands in the *Review* section with its
-case. A ticket's branch bound for a `feat/` branch is judged against `origin/main` as well.
+Its trailers name the head, so it writes the hand-off only where the head is the commit the last
+round saw. After a fix that [NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md)
+lets stand without a round, and on a branch that gathers others, the hand-off is written by hand,
+its trailers naming the commit the last round saw:
+
+```bash
+git commit --allow-empty --cleanup=whitespace -F .scratch/<hand-off>.md \
+  --trailer "Reviewed-tree: $(git rev-parse <reviewed>^{tree})" \
+  --trailer "Reviewed-base: $(git merge-base <reviewed> <target>)" \
+  --trailer "Lane: <routine|normal|risky>"
+```
+
+`<target>` is `origin/main`, or the `feat/` branch a ticket goes into. Its Measures line is then
+whole, with the checks of `nuc gate` and the tokens of `nuc measure --split`.
 The commit is appended, never amended
 ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md)).
 `nuc gate` lists each commit the review did not see;
@@ -62,6 +74,4 @@ counts as a round. A branch that gathers others sums their rounds and repeats.
 
 Its tokens are those `nuc measure` counts for the branch. Fresh is input, cache written, and
 output; without a transcript the line gives `tokens -`. A gathering branch adds the tokens of
-each gathered hand-off to its own, and gives `tokens -` where one of them does. It writes its
-hand-off with `git commit --allow-empty --cleanup=whitespace`, the trailers as `handoff` writes
-them.
+each gathered hand-off to its own, and gives `tokens -` where one of them does.

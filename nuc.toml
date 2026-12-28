@@ -62,10 +62,11 @@ rules = [
 
 # The lanes of a change by its paths (NUC-changes-take-three-lanes §1): a change of routine paths
 # alone gets no review, and one that touches a risky path gets a review of its design note first.
-# A project may add paths to either list; it must not move a risky path to routine.
+# The template names no risky path, since its releases change its own files and a take-up is
+# normal; a project names its own risky paths.
 [lanes]
 routine = [".devcontainer/devcontainer-lock.json"]
-risky = [".devcontainer/devcontainer.json", ".githooks/", ".github/workflows/"]
+risky = []
 
 # The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
 # under .agents/ and .github/scripts/, and ShellCheck on those scripts. Each table whose label

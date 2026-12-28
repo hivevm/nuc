@@ -211,7 +211,7 @@ A project may choose:
   release and the lock of the Feature bound what reaches it.
 - Negative: a change to the shims themselves still reaches a project only by a template release.
 - Negative: the shims cite clauses of `NUC-` ADRs, and those citations follow a release of
-  `nuc-tools`, not a normalization: the checks and the map script skip the pinned files. A
+  `nuc-tools`, not a normalization: the checks and `nuc remap` skip the pinned files. A
   release that moves such a clause leaves the citation stale until the next shims.
 - Follow-ups: the rules `hooks/pin` and `devcontainer/git-settings` of the `nuc` that carries the
   driver know four shims and the new configuration. The template takes this ADR up only with that

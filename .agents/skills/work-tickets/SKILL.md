@@ -39,8 +39,11 @@ Two roles: the **dispatcher** claims tickets and starts the sessions that work t
    taken out again. A test that pins behaviour that must stay
    ([§5](../../../AGENTS.md#5-quality-bar--definition-of-done)) passes before the change and
    after it, and the note names it a pin.
-3. Stop where the *Mode* says. A session past its stop writes what it found and where it stands
-   into the ticket file, commits it on the branch, and hands off instead of trying on.
+3. Stop where the *Mode* says, and after the third review round of the ticket, which hands the
+   human the choice of another round, a split, or a drop
+   ([NUC-changes-take-three-lanes §4](../../../docs/adr/NUC-changes-take-three-lanes.md)). A
+   session past its stop writes what it found and where it stands into the ticket file, commits it
+   on the branch, and hands off instead of trying on.
 4. Done when `nuc gate` is green. The change
    deletes the ticket file in the same branch, and the hand-off draft under `.scratch/` says
    which ticket it lands and carries the *Doubts*.

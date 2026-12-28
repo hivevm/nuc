@@ -28,8 +28,9 @@ The reviewer runs in a context that did not write the change and is handed only:
 - the golden path named in [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md);
 - the ADRs in force whose *Applies to* the diff touches: those that name a path of the diff, as
   `nuc sense binding-adrs` `--compact`
-  lists them with the parts a session reads, and those whose *Applies to* is prose, one line each,
-  with the sections of each the work matched by `--adr <ID>`, the `NUC-` ones included;
+  lists them with the parts a session reads, and those whose *Applies to* is prose, which it lists
+  one line each; `--adr <ID>` prints the sections of each that the work matches, the `NUC-` ones
+  included;
 - for each of those ADRs that chose a concept of the catalogue in
   [`propose-adr`](../propose-adr/concepts/README.md), that entry's *Does not fit* and *The rule a
   test decides*: what the tests decide is checked there, and the rest is checked here;

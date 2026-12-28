@@ -189,9 +189,8 @@ The rules of the record stand in `NUC-` ADRs. The mechanics of the record are in
   - A finding that must be fixed must be fixed before the hand-off. A lesser one must be fixed or
     named in the doubts of the hand-off.
   - Each existing test that the diff changes or removes must have a reason.
-  - The hand-off is a commit at the head of the branch, written by `nuc branch handoff`. Its
-    trailers `Reviewed-tree:` and `Reviewed-base:` name what the review saw, and the review binds
-    while the branch keeps both.
+  - The hand-off is a commit at the head of the branch. Its trailers `Reviewed-tree:` and
+    `Reviewed-base:` name what the review saw, and the review binds while the branch keeps both.
     [NUC-main-only-via-pr §8](docs/adr/NUC-main-only-via-pr.md) decides this and which change
     gets a light review.
     `nuc sense review-binding` lists each commit the
