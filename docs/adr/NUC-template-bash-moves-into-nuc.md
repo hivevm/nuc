@@ -65,7 +65,8 @@ take-up, and add no new one.
 3. **Removal.** The template release whose `minimum` first names a `nuc` that carries the command
    deletes the script, in one change:
    - the script, its self-test, and their lines in the `[[check]]` tables of `nuc.toml`;
-   - each file of `.agents/lib/` that no remaining script sources;
+   - each file of `.agents/lib/` that no remaining script sources. `nuc upgrade` keeps such a file
+     in a project whose own script sources it, and lists each such `source` line;
    - each mention of the script in a skill or document, moved to the command.
 
    Before that release the script stays.

@@ -30,8 +30,9 @@ Two roles: the **dispatcher** claims tickets and starts the sessions that work t
    - Check the paths it touches against the tree first, and correct them in the ticket file. A
      path goes stale where the behaviour it serves does not.
    - Then read the ADRs that bind them through
-     `nuc sense binding-adrs` `--sections`,
-     with a `--path` for each. Read the rest of each ADR by the sections the sensor names.
+     `nuc sense binding-adrs` `--compact`,
+     with a `--path` for each, and `--adr <ID>` for each prose ADR that binds the work. Read the
+     rest of each ADR by the sections the sensor names.
 2. Turn each acceptance criterion into a failing test at the seam the ticket names, then make it
    pass, along the golden path of [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md). Note
    for the hand-off how each new test was seen to fail: before the change, or with the change

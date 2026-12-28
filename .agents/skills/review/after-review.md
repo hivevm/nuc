@@ -34,18 +34,18 @@ How a fix is committed depends on the branch:
 - Every fix on any other branch is a commit of its own, since `main` keeps what it merges.
 
 The hand-off is a commit with an empty diff at the head of the branch, written after the last
-review round. Its message is the hand-off, in the form of [`handoff.md`](handoff.md), and its
-trailers name what that round saw:
+review round. Its draft under `.scratch/` is the hand-off in the form of [`handoff.md`](handoff.md),
+with a trailer `Lane:` only where a review raised the lane. On the clean head, `nuc gate` records
+its seconds, and `nuc branch handoff` writes the commit:
 
 ```bash
-git commit --allow-empty --cleanup=whitespace -F .scratch/<hand-off>.md \
-  --trailer "Reviewed-tree: $(git rev-parse <reviewed>^{tree})" \
-  --trailer "Reviewed-base: $(git merge-base <reviewed> <target>)" \
-  --trailer "Lane: <routine|normal|risky>"
+nuc gate && nuc branch handoff .scratch/<hand-off>.md
 ```
 
-`<reviewed>` is the commit the last round was handed; `<target>` is `origin/main`, or the `feat/`
-branch a ticket goes into, which `nuc sense review-binding feat/<topic>` then reads.
+It fills the checks and the tokens of the `Measures:` line, and the trailers `Reviewed-tree:`,
+`Reviewed-base:`, and `Lane:`. It refuses what `nuc branch ready` would, before the commit exists.
+The trailers name the head, so a fix after the last round stands in the *Review* section with its
+case. A ticket's branch bound for a `feat/` branch is judged against `origin/main` as well.
 The commit is appended, never amended
 ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md)).
 `nuc gate` lists each commit the review did not see;
@@ -60,11 +60,8 @@ the rounds that read again what an earlier round read, after its fixes. The firs
 ticket is no repeat, nor is the one round of a whole branch after its tickets. A light review
 counts as a round. A branch that gathers others sums their rounds and repeats.
 
-Its tokens come from `nuc measure` on the branch, just before the hand-off commit. Fresh is
-input, cache written, and output; without a transcript the line gives `tokens -`. A gathering
-branch adds the tokens of each gathered hand-off to its own, and gives `tokens -` where one
-of them does.
-
-```bash
-{ nuc measure --split 2>/dev/null || echo "tokens -"; } | head -n 1
-```
+Its tokens are those `nuc measure` counts for the branch. Fresh is input, cache written, and
+output; without a transcript the line gives `tokens -`. A gathering branch adds the tokens of
+each gathered hand-off to its own, and gives `tokens -` where one of them does. It writes its
+hand-off with `git commit --allow-empty --cleanup=whitespace`, the trailers as `handoff` writes
+them.

@@ -6,10 +6,10 @@ hand-offs), 287 k with two (24), and 2.1 M with three or more (4); one had no re
 rounds, 52 were repeats. On #192 a third round read only the hand-off's trailers, round count, and
 budget figures. A rework of lesser findings may already go without a further round
 ([NUC-main-only-via-pr §8](../adr/NUC-main-only-via-pr.md)), but nothing caps the rounds below the
-three of [NUC-changes-take-three-lanes §4](../adr/NUC-changes-take-three-lanes.md), and the
-metadata of a hand-off is the reviewer's to check. A proposal for v0.18.0:
+three of [NUC-changes-take-three-lanes §4](../adr/NUC-changes-take-three-lanes.md). Since template
+release v0.18.0, `nuc branch handoff` checks the metadata of a hand-off before its commit
+(hivevm/nuc-tools#266). A proposal for a later release:
 
-- a machine checks the hand-off's metadata before the review (hivevm/nuc-tools#266);
 - a correction of text alone takes the light review;
 - two rounds are the default, a third only on a must-fix finding of the second.
 
