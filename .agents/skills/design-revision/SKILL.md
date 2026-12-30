@@ -12,14 +12,15 @@ in a fresh session.
 
 ## 1. Scope
 
-Take the feature spec and its merged tickets: once only its `spec.md` is left, the tickets are the
-files the history deleted from its directory (`git log --diff-filter=D -- docs/plan/<spec>/`).
+Take every feature spec that holds only its `spec.md`, each with its merged tickets: the tickets are
+the files the history deleted from its directory (`git log --diff-filter=D -- docs/plan/<spec>/`).
 The modules the commits those tickets landed touched are the scope; the rest of the tree is
-context, not a target. One session, one spec.
+context, not a target. One session takes all such specs, so that none waits for a session of its
+own.
 
 Without a spec, when `nuc gate` says the revision is
 due, the scope is the directories it lists: the changes since the last revision. One session, one
-count.
+count, and it takes each spec that holds only its `spec.md` as well.
 
 A spec's revision runs the sensor as it begins. Where it says the revision is due, that revision
 takes the directories it lists too: moving the line resets the count, and changes no spec covered
@@ -27,7 +28,7 @@ would otherwise go unrevised. Where it says not yet due, the revision leaves the
 Once the commit that deletes the spec's `spec.md` lands, the count leaves out the changes the
 spec covers ([NUC-design-is-revised §4](../../../docs/adr/NUC-design-is-revised.md)). The sensor
 reads them by the ticket files they delete, by the merges of the spec's ticket branches, and by
-messages such as `ticket 03 of <spec>`. So the hand-off of that revision names the spec and its
+messages such as `ticket 03 of <spec>`. So the hand-off of that revision names each spec and its
 tickets, not their commits: the rebuild before the merge into `main` rewrites those, and each
 topic's message names the tickets it folds in that form
 ([`CONTRIBUTING.md`, step 7](../../../CONTRIBUTING.md#integration-branches)).
@@ -176,4 +177,4 @@ the same commit.
 Where the revision took the count, move the `Last design revision` line of
 [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md) to today's date. Where it reads today's
 date already, add this revision's ordinal of the day after it, `(2)` for the second. Then delete
-the `spec.md` of a spec in scope: it is closed.
+the `spec.md` of each spec in scope: it is closed.
