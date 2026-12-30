@@ -9,9 +9,7 @@ The rule is
 [NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md),
 with
 [NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)
-and [NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md). This skill is the
-order of work and states no rule of its own
-([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
+and [NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md).
 
 ## 1. Entry point and inputs
 
@@ -114,7 +112,7 @@ human has agreed the cut.
    itself mapped is refused, so a map has no chain. Check it with `nuc remap --check`, apply
    it with `nuc remap`, and rewrite by hand what it lists as left; `--check` then reports nothing.
    Split a line the move pushed past the width and compare the counts as steps 3 and 4 of
-   [`propose-adr` section 5](../propose-adr/SKILL.md#5-the-acceptance-of-a-superseding-adr) say.
+   [`propose-adr`, the acceptance](../propose-adr/supersede.md#3-the-acceptance) say.
    Under `--check`, exit 1 means a move or a refusal:
    - A move prints its line on stdout.
    - A refusal prints nothing on stdout and its reason on stderr.
@@ -173,7 +171,7 @@ own ADRs stay as they are; no inherited ADR is merged into its record. Work on a
    accepted ADRs too
    ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
    Split a line the move pushed past the width and compare the counts as steps 3 and 4 of
-   [`propose-adr` section 5](../propose-adr/SKILL.md#5-the-acceptance-of-a-superseding-adr) say.
+   [`propose-adr`, the acceptance](../propose-adr/supersede.md#3-the-acceptance) say.
    The commit that moves them carries the map under a line that reads `ADR map:` alone, as in
    [section 6](#6-review-and-hand-off).
    Where the cited clause changed its meaning, hand the ADR to the human for a supersession instead.

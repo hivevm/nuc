@@ -13,7 +13,11 @@ design to the human where it changes a decision
 ([NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
 A further round reads the fixes, but for those that
-[NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md) exempts.
+[NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md) exempts. After the second
+round, a further one runs only on a must-fix finding of the second
+([NUC-changes-take-three-lanes §4](../../../docs/adr/NUC-changes-take-three-lanes.md)).
+Without one, fix a lesser finding only where NUC-main-only-via-pr §8 lets the fix stand unreviewed,
+and name the rest under *Unsure* in the doubts.
 
 How a fix is committed depends on the branch:
 

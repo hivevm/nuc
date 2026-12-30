@@ -28,8 +28,8 @@ Authority runs **specification → accepted ADRs → task**
    ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI runs on every
    pull request, and where `nuc` is installed, the repository's git hooks run its list for you
    ([Git hooks](#git-hooks)). Its declared self-tests need bash 4.4 or later and coreutils, already
-   in the Dev Container. The checks `ShellCheck` and `Setup ShellCheck` of
-   [`nuc.toml`](nuc.toml) additionally need [ShellCheck](https://www.shellcheck.net), which the
+   in the Dev Container. The checks of [`nuc.toml`](nuc.toml) whose label
+   ends in `ShellCheck` additionally need [ShellCheck](https://www.shellcheck.net), which the
    Dev Container installs and CI's runner ships; elsewhere they fail until it is installed.
    On macOS, whose bash is 3.2, install a current one, such as Homebrew's. On Windows the
    template's scripts and `nuc` run under Git Bash in a clone made with
@@ -96,10 +96,10 @@ bash floor `.agents/lib/bash.sh` first, a self-test through `.agents/lib/selftes
 its own repository, or another one only as `--root <dir>`, and a script other than a self-test
 refuses an argument it does not read; `enter_root` and `rest_args` of `.agents/lib/root.sh` do
 both for a script that takes `--root`. The declared ShellCheck lints each, and the review holds
-the rest. The rule `shell/mode` fails on a tracked script `scripts/*.sh` or
-`.agents/skills/<name>/*.sh` whose mode in the index is not 100755. A project's own scripts
-outside the paths of the clause are not bound by it, as its Latitude says; `shell/mode` and
-`boundary/core` still hold those under `scripts/`.
+the rest. The rule `shell/mode` fails on a tracked script `scripts/*.sh`,
+`.agents/skills/<name>/*.sh`, or `.github/scripts/*.sh` whose mode in the index is not 100755. A
+project's own scripts outside the paths of the clause are not bound by it, as its Latitude says;
+`shell/mode` and `boundary/core` still hold those under `scripts/`.
 
 ## Dev Container
 
