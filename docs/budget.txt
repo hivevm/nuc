@@ -7,11 +7,11 @@
 
 1861 .agents/skills/design-revision/
 1793 .agents/skills/normalize/
-1364 .agents/skills/plan-feature/
+1412 .agents/skills/plan-feature/
 8091 .agents/skills/propose-adr/
-2186 .agents/skills/review/
+2223 .agents/skills/review/
 1033 .agents/skills/setup-project/
-1376 .agents/skills/work-tickets/
+1404 .agents/skills/work-tickets/
 2020 AGENTS.md
 578 docs/adr/NUC-adrs-are-named-by-category.md
 328 docs/adr/NUC-base-is-fixed.md
