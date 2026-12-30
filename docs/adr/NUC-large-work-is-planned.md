@@ -28,9 +28,9 @@ that no ticket covers need a place too, or they stay in a conversation or widen 
 found them.
 
 A session has no measure of its own for "one session". The size of the diff is one, and it drives
-the cost of the review. In the 526 hand-offs of the eleven repositories on `nuc.toml` from
-2026-12-13 to 2026-12-29, a diff within 400 lines took 1.56 review rounds and a median of 121 000
-fresh tokens. A larger one took 3.34 rounds and 645 000
+the cost of the review. Of the 267 hand-offs that count their tokens in the eleven repositories
+on `nuc.toml` from 2026-12-13 to 2026-12-29, a diff within 400 lines took 1.56 review rounds and a
+median of about 121 000 fresh tokens. A larger one took 3.34 rounds and 645 000
 ([NUC-changes-take-three-lanes](NUC-changes-take-three-lanes.md)).
 
 ## Decision
@@ -51,7 +51,8 @@ findings outside the plan in a backlog.
    - A spec names no file path and no code.
    - A ticket is sized to one fresh session and is demoable or verifiable on its own.
    - A ticket must be cut so that its diff changes at most 400 lines, added and removed as
-     `git diff --shortstat` counts them. Generated files and lockfiles do not count.
+     `git diff --shortstat` counts them. Lockfiles, and files that `.gitattributes` marks
+     `linguist-generated`, do not count.
    - A ticket that cannot be cut below the limit must say why in its *What to build*.
    - A session whose diff passes the limit must name it in the doubts of its hand-off.
    - A ticket names each blocker by its path, as text. A blocker is closed once its file is gone.
@@ -133,7 +134,7 @@ A project may choose:
   ahead. A diff above 400 lines may still fit one session, and its
   hand-off costs about five times the fresh tokens of one within it.
 - **A limit that `nuc` checks.** It would hold the limit without a reader. It needs a release of
-  `nuc`, and a count of lines would refuse a diff that only moves code.
+  `nuc`, while the review holds the limit as it holds the rest of the cut.
 - **A process-owning framework or skills plugin.** It brings artifacts and a pipeline in one
   piece, in one vendor's format.
 - **A change spec of its own for work on what exists.** One more artifact for the common case. The

@@ -29,15 +29,17 @@ A change that touches only text with no rule in it gains little from a reviewer.
 touches the rules, the hooks, or the checks gains most from one, and it gains more before the
 code than after it.
 
-The limit of three rounds left most of the cost standing. The 526 hand-offs with a `Measures:`
-line in the eleven repositories on `nuc.toml`, from 2026-12-13 to 2026-12-29, show it:
+The first form of clause 4, a limit of three rounds, left most of the cost standing. The 526
+hand-offs with a `Measures:` line in the eleven repositories on `nuc.toml`, from 2026-12-13 to
+2026-12-29, show it:
 
 - Of the 267 that count their tokens, the 56 with three rounds or more carry 54 % of the fresh
   tokens.
 - A later round often reads only the hand-off: 33 reviews name a round on the draft alone, its
   trailers, its round count, or its figures.
-- A change whose diff stays within 400 lines took 1.56 rounds and a median of 121 000 fresh
-  tokens per hand-off. A larger one took 3.34 rounds and 645 000.
+- Of the 267 that count their tokens, a change whose diff stays within 400 lines took 1.56
+  rounds and a median of about 121 000 fresh tokens per hand-off. A larger one took 3.34 rounds
+  and 645 000.
 
 ## Decision
 
@@ -66,8 +68,9 @@ or after a third when the second finds what must be fixed.
      without a review. It names every other one in the doubts of the hand-off.
    - After the third round, the agent must stop. The human chooses another round, a split, or a
      drop.
-   - The rounds count per ticket, or per branch without one. The review of the note is no such
-     round.
+   - The rounds count per ticket, or per branch without one.
+   - The review of the note is no such round. Nor is the review of the whole branch that
+     [NUC-main-only-via-pr §8](NUC-main-only-via-pr.md) needs after a change of the base.
 5. **Check.** `nuc branch ready` must refuse a hand-off without its lane, or with a lane below its
    paths.
 
