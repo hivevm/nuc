@@ -10,8 +10,7 @@ The rules are
 [NUC-adrs-are-named-by-category](../../../docs/adr/NUC-adrs-are-named-by-category.md), and, for
 the `Extends`, `Narrows`, and `Role` fields,
 [NUC-base-is-fixed](../../../docs/adr/NUC-base-is-fixed.md); the mechanics of the record are in
-[`docs/adr/README.md`](../../../docs/adr/README.md). This skill is the order of work. It states no
-rule of its own ([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
+[`docs/adr/README.md`](../../../docs/adr/README.md).
 
 ## 1. Calibrate
 

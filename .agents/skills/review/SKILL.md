@@ -8,8 +8,7 @@ description: Review a change in a fresh context before its hand-off. Use when a 
 The rule is [`AGENTS.md` §5](../../../AGENTS.md#5-quality-bar--definition-of-done). This skill is
 what the reviewer is given and the order in which it reports. What the implementer does then,
 the fixes and the hand-off commit, is in [`after-review.md`](after-review.md), with or without
-findings. It states no rule of its own
-([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
+findings.
 
 ## 1. Inputs — and nothing else
 

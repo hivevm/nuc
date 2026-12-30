@@ -9,9 +9,7 @@ The rule is
 [NUC-decisions-are-proposed-then-accepted §8](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md),
 with
 [NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)
-and [NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md). This skill is the
-order of work and states no rule of its own
-([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
+and [NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md).
 
 ## 1. Entry point and inputs
 

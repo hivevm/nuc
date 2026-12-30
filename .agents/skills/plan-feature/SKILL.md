@@ -10,9 +10,7 @@ lifecycle are decided in
 [NUC-large-work-is-planned](../../../docs/adr/NUC-large-work-is-planned.md). The shapes are the
 templates [`spec.md`](spec.md) and [`ticket.md`](ticket.md) next to this file; their sections are
 the parts a spec and a ticket carry
-([NUC-large-work-is-planned §3](../../../docs/adr/NUC-large-work-is-planned.md)). This skill is
-the order of work and states no rule of its own
-([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
+([NUC-large-work-is-planned §3](../../../docs/adr/NUC-large-work-is-planned.md)).
 
 ## 1. Decide the artifact
 

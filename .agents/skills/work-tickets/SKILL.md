@@ -17,9 +17,6 @@ The rules stand in three places:
   the catalogue produced. It decides who works, in parallel or not, how many at once, and what
   never runs unattended.
 
-This skill is the order of work and states no rule of its own
-([NUC-procedures-are-skills §3](../../../docs/adr/NUC-procedures-are-skills.md)).
-
 Two roles: the **dispatcher** claims tickets and starts the sessions that work them; a
 **worker** works one ticket, by this file. A session without a ticket path claims one by
 [`dispatch.md`](dispatch.md).
