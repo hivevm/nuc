@@ -34,6 +34,11 @@ reviewed apart collide only when they meet, so some work has to meet before it r
 The binding sensor routes a change only to ADRs. Rules on the hooks and the integration steps
 that stand in no ADR reach no session that changes them.
 
+A rework of a `feat/` branch drops, regroups, or rewrites its commits, and may change its tree with
+the base kept. What review such a change needs stood in the `review` skill and in `CONTRIBUTING.md`
+alone. Both asked a review of the whole branch at its head, and both cited this ADR for it, which
+said only that the review no longer binds.
+
 ## Decision
 
 We will commit only on branches, leave pushes and rewrites to a human, and change `main` only
@@ -89,6 +94,10 @@ through merged pull requests.
      `nuc sense work-measures` reads every field.
    - The review binds while the head keeps that tree and base, so a fold keeps it. A change of the
      base needs a review of the whole branch.
+   - A rework of a `feat/` branch (clause 5) that keeps the base and changes the tree needs a
+     review of what it changed. That review reads the diff from the reviewed tree to the tree of
+     the head. A rework drops, regroups, or rewrites commits of the branch; a fix it folds stays a
+     fix.
    - A fix made after the last review needs no further review in two cases. The hand-off must name
      the commit of each such fix and its case.
      - A test decides the fix. The test was seen to fail before the fix and to pass after it.
@@ -134,6 +143,11 @@ The catalogue has no entry for the last two choices, and neither needs an ADR.
   branch keeps its own merge. The history of `main` grows a merge per ticket, nested under the
   merge of the pull request, and reads by the tickets, not by the topics. The hand-offs repeat what
   the pull request's description says for the whole branch.
+- **A review of the whole branch after every rework.** It reads each integrated ticket again,
+  though the reviews of the tickets still hold for what the rework left alone. Its cost grows with
+  the branch, not with the rework.
+- **No review of a rework that only drops whole commits.** A later commit may rely on what the
+  drop took away, and green checks do not show whether the branch still does what its task says.
 - **Gates in each tool's configuration.** A permission prompt or a deny list is quick to write.
   It holds for one agent only, and a prompt asks about a command, not the branch it lands on.
 - **Repository settings alone.** They hold for everyone on the remote. A red push still leaves the
@@ -170,6 +184,7 @@ The catalogue has no entry for the last two choices, and neither needs an ADR.
 - Positive: the history of `main` reads one commit per topic, and each merged branch ends in its
   hand-off commit, which any host shows.
 - Positive: the binding sensor routes a change to the hooks or the integration steps here.
+- Positive: a rework costs a review of what it changed, not of the whole branch again.
 - Negative: every push waits for a human, and an agent cannot finish an integration alone.
 - Negative: hooks are enabled per clone, so a clone without them relies on the remote alone.
 
@@ -196,4 +211,6 @@ and lists a merge on the branch (clause 5). It never fails.
 - a bypass under clause 6;
 - clause 7 beyond the repository settings;
 - whether a change took the light review rightly, and whether a fix that no further review read is
-  one of the two cases (clause 8).
+  one of the two cases (clause 8);
+- whether the review after a rework read the diff from the reviewed tree to the tree of the head
+  (clause 8).
