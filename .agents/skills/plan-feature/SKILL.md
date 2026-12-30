@@ -39,9 +39,12 @@ spec: chart it with the human in the conversation until the questions run out.
    A decision that is architecture-relevant is an ADR, not a bullet: use `propose-adr`.
 3. Cut tickets as vertical slices, each a copy of [`ticket.md`](ticket.md) at
    `docs/plan/<spec>/<NN>-<slug>.md`, numbered in the order they are cut. Each is an end-to-end
-   behaviour that is demoable or verifiable on its own, sized to one fresh session. Two that follow
-   each other and fit one session together are one ticket, since each pays a session's start and a
-   review, except the tracer bullet, which is proven before more is built on it. Each ticket has:
+   behaviour that is demoable or verifiable on its own, sized to one fresh session and to a diff
+   of at most 400 lines
+   ([NUC-large-work-is-planned §3](../../../docs/adr/NUC-large-work-is-planned.md)). A ticket
+   that cannot be cut below says why in its *What to build*. Two that follow each other and fit one
+   session and the limit together are one ticket, since each pays a session's start and a review,
+   except the tracer bullet, which is proven before more is built on it. Each ticket has:
    - Given/When/Then acceptance criteria;
    - the tickets that block it, by path;
    - *Read first*: the paths it touches, from which the sensor finds the ADRs that bind them; the
