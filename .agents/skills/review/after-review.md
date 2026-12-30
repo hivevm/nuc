@@ -73,8 +73,8 @@ where an editor opens.
 
 The `Measures:` line of the hand-off counts this review among its review rounds. Its repeats are
 the rounds that read again what an earlier round read, after its fixes. The first round of a
-ticket is no repeat, nor is the one round of a whole branch after its tickets. A light review
-counts as a round. A branch that gathers others sums their rounds and repeats.
+ticket is no repeat, nor is the one round of a whole branch after its tickets or a rework. A
+light review counts as a round. A branch that gathers others sums their rounds and repeats.
 
 Its tokens are those `nuc measure` counts for the branch. Fresh is input, cache written, and
 output; without a transcript the line gives `tokens -`. A gathering branch adds the tokens of
