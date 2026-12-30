@@ -43,10 +43,10 @@ spec: chart it with the human in the conversation until the questions run out.
    `docs/plan/<spec>/<NN>-<slug>.md`, numbered in the order they are cut. Each is an end-to-end
    behaviour that is demoable or verifiable on its own, sized to one fresh session and to a diff
    of at most 400 lines
-   ([NUC-large-work-is-planned §3](../../../docs/adr/NUC-large-work-is-planned.md)). A ticket
-   that cannot be cut below says why in its *What to build*. Two that follow each other and fit one
-   session and the limit together are one ticket, since each pays a session's start and a review,
-   except the tracer bullet, which is proven before more is built on it. Each ticket has:
+   ([NUC-large-work-is-planned §3](../../../docs/adr/NUC-large-work-is-planned.md)). Where a
+   ticket cannot be cut below, write why in its *What to build*. Two that follow each other and fit
+   one session and the limit together are one ticket, since each pays a session's start and a
+   review, except the tracer bullet, which is proven before more is built on it. Each ticket has:
    - Given/When/Then acceptance criteria;
    - the tickets that block it, by path;
    - *Read first*: the paths it touches, from which the sensor finds the ADRs that bind them; the

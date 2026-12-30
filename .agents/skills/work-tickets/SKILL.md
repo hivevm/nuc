@@ -43,7 +43,7 @@ Two roles: the **dispatcher** claims tickets and starts the sessions that work t
    a must-fix finding of the second. Stop after the third, and hand the human the choice of another
    round, a split, or a drop
    ([NUC-changes-take-three-lanes §4](../../../docs/adr/NUC-changes-take-three-lanes.md)). A
-   diff past 400 lines goes into the doubts of the hand-off draft
+   diff past 400 lines goes under *Unsure* in the doubts of the hand-off draft
    ([NUC-large-work-is-planned §3](../../../docs/adr/NUC-large-work-is-planned.md)). A
    session past its stop writes what it found and where it stands into the ticket file, commits it
    on the branch, and hands off instead of trying on.
