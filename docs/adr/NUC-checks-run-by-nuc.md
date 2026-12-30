@@ -174,7 +174,7 @@ Neither needs an ADR.
   of its own (clause 3). It holds that the required checks name each gate job. The rule
   `checks/declared` holds that some gate job runs each declared check (clause 2).
 - The declared ShellCheck lints every script of clause 6. The rule `shell/mode` holds the mode of
-  each script of a skill (clause 6).
+  each script of a skill and of the adapter (clause 6).
 - The self-tests of the skills and of the adapter run in `nuc gate` as declared checks (clauses 2,
   5, and 6).
 - The enforcement of NUC-hooks-and-index-run-nuc holds the hooks to their shims (clause 3).
@@ -186,8 +186,8 @@ Neither needs an ADR.
 - whether the ShellCheck table names each script of clause 6 (clause 2);
 - whether each script of clause 6 has its self-test, and whether that self-test cites this ADR
   (clauses 4 and 6);
-- what no rule of `nuc` reaches of clause 6: a further tool, the floor, the root, an argument
-  refused, and the mode under `.github/scripts/`;
+- what no rule of `nuc` reaches of clause 6: a further tool, the floor, the root, and an
+  argument refused;
 - whether a script that runs on instruction is one of the two kinds, says so in its header, and
   runs on instruction only (clause 5);
 - whether a sensor never fails on what it counts (clause 4).
