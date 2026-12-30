@@ -62,9 +62,9 @@ review saw, and the findings they answer. It judges those. Where the agent can c
 session, it continues the first review's, which has read the change already and wrote none of
 the fixes. A later change gets a review session of its own. After a change of the base, the
 review is of the whole branch at its head; after a rework of a `feat/` branch that keeps the
-base, of `git diff <Reviewed-tree> HEAD`, but for a fix that clause exempts. A fold that keeps the
-base and the tree of the reviewed head needs none
-([NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md)).
+base, of `git diff <Reviewed-tree> HEAD`, but for a fix that
+[NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md) exempts. A fold that keeps
+the base and the tree of the reviewed head needs none.
 
 ## 2. Report on two axes, kept apart
 
