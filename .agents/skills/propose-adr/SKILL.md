@@ -70,15 +70,8 @@ nobody chose is an alternative in the record.
    starting `**Not mechanically decidable:**` with the reason
    ([NUC-decisions-cite-tests §4](../../../docs/adr/NUC-decisions-cite-tests.md)).
 7. Add the index row in [`docs/adr/README.md`](../../../docs/adr/README.md), status and *Applies
-   to* mirrored verbatim. For a supersession, name the old ADR in `Supersedes` and leave its
-   status line: the human flips it when accepting this one
-   ([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
-   - Compare the *Applies to* of each old ADR with this one's. A path the old one names and this
-     one drops stops binding once the old one is superseded, since
-     the binding ADRs sensor reads only the *Applies to* of ADRs in force. While this one is
-     proposed, it lists each such path.
-   - Keep each path the *Decision* still binds. Name each path this one drops in the hand-off,
-     with the reason.
+   to* mirrored verbatim. For a supersession, name the old ADR in `Supersedes` and follow
+   [`supersede.md`](supersede.md) from here on.
 8. Run `nuc check`. It fails a sentence of a proposed
    ADR that cites another ADR and holds the word proposed or accepted. Cite another ADR by its
    identifier alone
@@ -91,10 +84,12 @@ each long sentence it names in the ADR. `--require`, which `nuc gate` runs, fail
 sentence while the ADR is proposed; after the acceptance only a superseding ADR or a
 normalization shortens it. Do the same after each revision of the ADR.
 
-An ADR whose `Supersedes:` field names others: read [`supersede.md`](supersede.md) before the
-submission, and again at its acceptance.
-
 Commit on a branch and hand the ADR to the human as
 [NUC-decisions-are-proposed-then-accepted §3](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)
 asks. What follows is
 [NUC-decisions-are-proposed-then-accepted §4](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md).
+
+## 5. The acceptance
+
+For an ADR whose `Supersedes:` field names others, the acceptance moves the citations as
+[`supersede.md` section 3](supersede.md#3-the-acceptance) says.

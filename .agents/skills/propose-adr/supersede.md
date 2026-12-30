@@ -1,8 +1,16 @@
-# Supersede an ADR
+# Supersede an ADR: the steps of `propose-adr` for an ADR whose `Supersedes:` field names others
 
-The steps of [`propose-adr`](SKILL.md) for an ADR whose `Supersedes:` field names others.
+## 1. While writing the record
 
-## 1. Before the submission
+- Leave the status line of each old ADR: the human flips it when accepting this one
+  ([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
+- Compare the *Applies to* of each old ADR with this one's. A path the old one names and this one
+  drops stops binding once the old one is superseded, since the binding ADRs sensor reads only the
+  *Applies to* of ADRs in force. While this one is proposed, it lists each such path.
+- Keep each path the *Decision* still binds. Name each path this one drops in the hand-off, with
+  the reason.
+
+## 2. Before the submission and after each revision
 
 The ADR is read for its own citations of the ADRs it supersedes, before the submission and after
 each revision. `grep` reads the file before its first commit too:
@@ -19,7 +27,7 @@ other change of the successor, since a superseded ADR is no rule
 or a normalization changes the successor's text
 ([NUC-decisions-are-proposed-then-accepted §6](../../../docs/adr/NUC-decisions-are-proposed-then-accepted.md)).
 
-## 2. The acceptance
+## 3. The acceptance
 
 When the human accepts the ADR, each old ADR flips to superseded in the same change
 ([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)). From
@@ -78,7 +86,7 @@ moves the citations to the successor:
    the session's to read, since it binds the work that implements it
    ([`AGENTS.md` §2](../../../AGENTS.md#2-start-here)). The hand-off names each citation of an
    old ADR in one. This reads the proposed ADRs, new files among them, with the pattern of
-   section 1:
+   section 2:
 
    ```bash
    git grep --untracked -l '^- \*\*Status:\*\* 🟡 proposed' -- 'docs/adr/*.md' ':!docs/adr/template.md' |
