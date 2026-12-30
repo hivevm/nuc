@@ -16,8 +16,8 @@ A further round reads the fixes, but for those that
 [NUC-main-only-via-pr §8](../../../docs/adr/NUC-main-only-via-pr.md) exempts. After the second
 round, a further one runs only on a must-fix finding of the second
 ([NUC-changes-take-three-lanes §4](../../../docs/adr/NUC-changes-take-three-lanes.md)).
-Without one, the implementer fixes only what NUC-main-only-via-pr §8 exempts. It names each other
-lesser finding in the doubts.
+Without one, fix a lesser finding only where NUC-main-only-via-pr §8 lets the fix stand unreviewed,
+and name the rest under *Unsure* in the doubts.
 
 How a fix is committed depends on the branch:
 
