@@ -69,8 +69,9 @@ or after a third when the second finds what must be fixed.
    - After the third round, the agent must stop. The human chooses another round, a split, or a
      drop.
    - The rounds count per ticket, or per branch without one.
-   - The review of the note is no such round. Nor is the review of the whole branch that
-     [NUC-main-only-via-pr §8](NUC-main-only-via-pr.md) needs after a change of the base.
+   - The review of the note is no such round. Nor is a review that
+     [NUC-main-only-via-pr §8](NUC-main-only-via-pr.md) needs after a change of the base or after a
+     rework.
 5. **Check.** `nuc branch ready` must refuse a hand-off without its lane, or with a lane below its
    paths.
 
