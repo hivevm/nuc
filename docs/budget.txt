@@ -2,8 +2,8 @@
 #
 # One line per item of the template's rule text: '<count> <item>', the count of its words and its
 # path. The rule budget/size fails where a count differs from its line. A change that raises a
-# line names it in its hand-off, for the human to accept; a change that cuts lowers the line with
-# it. The file belongs to the template, and a take-up replaces it.
+# line names it in its hand-off (NUC-rule-text-is-budgeted §3); a change that cuts lowers the
+# line with it. The file belongs to the template, and a take-up replaces it.
 
 1863 .agents/skills/design-revision/
 1777 .agents/skills/normalize/
@@ -29,7 +29,7 @@
 960 docs/adr/NUC-main-only-via-pr.md
 409 docs/adr/NUC-procedures-are-skills.md
 554 docs/adr/NUC-releases-are-semver-tags.md
-277 docs/adr/NUC-rule-text-is-budgeted.md
+393 docs/adr/NUC-rule-text-is-budgeted.md
 421 docs/adr/NUC-template-bash-moves-into-nuc.md
 587 docs/adr/NUC-template-learns-from-projects.md
 248 docs/adr/NUC-template-work-is-paced.md
