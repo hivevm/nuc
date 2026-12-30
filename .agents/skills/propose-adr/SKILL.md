@@ -71,7 +71,7 @@ nobody chose is an alternative in the record.
    ([NUC-decisions-cite-tests §4](../../../docs/adr/NUC-decisions-cite-tests.md)).
 7. Add the index row in [`docs/adr/README.md`](../../../docs/adr/README.md), status and *Applies
    to* mirrored verbatim. For a supersession, name the old ADR in `Supersedes` and follow
-   [`supersede.md`](supersede.md) from here on.
+   [`supersede.md`](supersede.md) beside the steps below.
 8. Run `nuc check`. It fails a sentence of a proposed
    ADR that cites another ADR and holds the word proposed or accepted. Cite another ADR by its
    identifier alone
