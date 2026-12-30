@@ -297,10 +297,11 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    forms that need no editor. A pull request still open against the `feat/` branch is rebased
    onto the rework.
 5. After a rework that keeps the base, review what it changed, the diff from the reviewed tree to
-   the head, `git diff <Reviewed-tree> HEAD`; after a change of the base, review the whole branch
-   at its head ([NUC-main-only-via-pr §8](docs/adr/NUC-main-only-via-pr.md)). Then append its
-   hand-off commit,
-   as [`after-review.md`](.agents/skills/review/after-review.md) of the `review` skill says.
+   the head, `git diff <Reviewed-tree> HEAD`, but for a fix that
+   [NUC-main-only-via-pr §8](docs/adr/NUC-main-only-via-pr.md) exempts. `<Reviewed-tree>` is the
+   trailer of the hand-off before the rework, at `ORIG_HEAD`. After a change of the base, review
+   the whole branch at its head. Then append its hand-off commit, as
+   [`after-review.md`](.agents/skills/review/after-review.md) of the `review` skill says.
    The review binding sensor reads it in CI on every push. A fold
    that keeps the base and the tree of the reviewed head keeps the hand-off commit at the head,
    and needs no new review.
