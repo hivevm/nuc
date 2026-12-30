@@ -12,15 +12,14 @@ in a fresh session.
 
 ## 1. Scope
 
-Take every feature spec that holds only its `spec.md`, each with its merged tickets: the tickets are
-the files the history deleted from its directory (`git log --diff-filter=D -- docs/plan/<spec>/`).
-The modules the commits those tickets landed touched are the scope; the rest of the tree is
-context, not a target. One session takes all such specs, so that none waits for a session of its
-own.
+Whether a spec or the count started the session, take every feature spec that holds only its
+`spec.md`, each with its merged tickets: the tickets are the files the history deleted from its
+directory (`git log --diff-filter=D -- docs/plan/<spec>/`). The modules the commits those tickets
+landed touched are the scope; the rest of the tree is context, not a target.
 
 Without a spec, when `nuc gate` says the revision is
 due, the scope is the directories it lists: the changes since the last revision. One session, one
-count, and it takes each spec that holds only its `spec.md` as well.
+count.
 
 A spec's revision runs the sensor as it begins. Where it says the revision is due, that revision
 takes the directories it lists too: moving the line resets the count, and changes no spec covered
@@ -82,18 +81,18 @@ that have grown into one, each ADR true on its own and the set said in one sente
 candidate for one superseding ADR that consolidates them
 ([NUC-adrs-are-named-by-category §4](../../../docs/adr/NUC-adrs-are-named-by-category.md)).
 
-Then the criteria of [`docs/SPECIFICATION.md`](../../../docs/SPECIFICATION.md) the feature spec
-named as served; without a spec, the criteria a `Verifies:` marker cites from the directories
-in scope. One whose text no longer says what the tests decide, one the work moved past: each is
-a candidate for a specification change. The specification is the human's
+Then the criteria of [`docs/SPECIFICATION.md`](../../../docs/SPECIFICATION.md) each feature spec
+in scope named as served; without a spec, the criteria a `Verifies:` marker cites from the
+directories in scope. One whose text no longer says what the tests decide, one the work moved
+past: each is a candidate for a specification change. The specification is the human's
 ([NUC-documents-are-fixed §2](../../../docs/adr/NUC-documents-are-fixed.md)): draft the change and
 the accepted ADRs it would move; never land it.
 
 ## 5. Go through the mistakes
 
-From the review findings and the history of the commits in scope, those the spec's
-tickets landed or the counted changes, list what went wrong on the way. For each: could a
-check have caught it? Then it becomes a check. Could a convention have prevented it?
+From the review findings and the history of the commits in scope, those the
+tickets of the specs in scope landed, or the counted changes, list what went wrong on the way. For
+each: could a check have caught it? Then it becomes a check. Could a convention have prevented it?
 Then it is an entry in [`docs/CONVENTIONS.md`](../../../docs/CONVENTIONS.md).
 
 Then the reverse
