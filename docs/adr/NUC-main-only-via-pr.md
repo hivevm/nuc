@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-11-08
 - **Deciders:** NUC maintainer
-- **Applies to:** the git hooks under `.githooks/`, the git settings the Dev Container sets for them, every commit, merge, and push, the integration steps on `feat/` branches, the repository settings of the remote, the sections *Git hooks*, *Integration branches*, and *Repository settings* of `CONTRIBUTING.md`, `nuc branch ready`, `nuc branch drop`, `.github/scripts/sensor-repo-settings.sh`, and `nuc sense review-binding`
+- **Applies to:** the git hooks under `.githooks/`, the git settings the Dev Container sets for them, every commit, merge, and push, the integration steps on `feat/` branches, the repository settings of the remote, the sections *Git hooks*, *Integration branches*, and *Repository settings* of `CONTRIBUTING.md`, `nuc branch ready`, `nuc branch drop`, `nuc sense repo-settings`, and `nuc sense review-binding`
 
 ## Context
 
@@ -198,10 +198,10 @@ The rules and commands of `nuc` hold these clauses:
 - `nuc branch ready` (clauses 4, 5, and 8) and `nuc branch drop` (clause 4);
 - the rule `history/fixups` of `nuc gate --ci` (clause 4).
 
-`.github/scripts/test-sensor-repo-settings.sh` cites this ADR. It holds that the sensor reports
-each repository setting that differs (clause 7). The ruleset on `main` holds clause 4 on the
-remote. `nuc sense review-binding` reports whether the hand-off commit binds the head (clause 8)
-and lists a merge on the branch (clause 5). It never fails.
+`nuc sense repo-settings` reports each repository setting that differs, on a human's instruction
+(clause 7). The ruleset on `main` holds clause 4 on the remote. `nuc sense review-binding` reports
+whether the hand-off commit binds the head (clause 8) and lists a merge on the branch (clause 5).
+It never fails.
 
 **Not mechanically decidable:** the review holds these:
 

@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-12-26
 - **Deciders:** NUC maintainer
-- **Applies to:** `nuc.toml` and its `[[check]]` tables, the checks the git hooks under `.githooks/` run, the workflows under `.github/workflows/`, the required checks of `CONTRIBUTING.md`, and every script `.agents/skills/<name>/*.sh`, `.agents/lib/*.sh`, and `.github/scripts/*.sh` with its self-test
+- **Applies to:** `nuc.toml` and its `[[check]]` tables, the checks the git hooks under `.githooks/` run, the workflows under `.github/workflows/`, the required checks of `CONTRIBUTING.md`, and every script `.agents/skills/<name>/*.sh` and `.github/scripts/*.sh` with its self-test, and their library
 
 ## Context
 
@@ -29,7 +29,7 @@ port and stay in the template:
 - the claim of a ticket and the map script of the normalization, in their skills;
 - the close of the setup, in its skill, with the host's part in the adapter;
 - the sensor of the repository settings, in the adapter, since only the host holds what it reads;
-- the library these scripts share, under `.agents/lib/`.
+- the library these scripts share.
 
 On 2026-12-24 and 2026-12-26 the maintainer decided:
 - the scripts of the skills live in their skills, and their library beside them;
@@ -77,7 +77,7 @@ adapter.
    of such a script must say that it runs on instruction. Its self-test must run without the CLI,
    on fixture responses where it reads the host. The gate must run that self-test.
 6. **The scripts.** These duties bind every script `.agents/skills/<name>/*.sh` and
-   `.github/scripts/*.sh`, and the first one binds the library `.agents/lib/*.sh` too:
+   `.github/scripts/*.sh`, and the first one binds their library too:
    - It must need nothing beyond bash 4.4 or later, git, coreutils, grep, sed, awk, find, and tar.
    - It must source the floor of the library first, so that it stops below bash 4.4 with its name.
      A self-test may source it through the library's self-test helper.

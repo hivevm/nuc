@@ -30,9 +30,8 @@ rules on ADRs are
 - A later session resumes from the tree:
   - The profile is read from the team and the work in the specification's *Constraints* and the
     assets in its *Threats*. While those are unwritten, it is asked again.
-  - `.agents/skills/setup-project/setup.sh` `--open` lists
-    what is still open of steps 1, 3, 5, and 7, and each required role without its accepted ADR.
-    Where the host adapter is kept, its `.github/scripts/setup.sh` `--open` lists step 6.
+  - `nuc setup --open` lists what is still open of steps 1, 3, 5, and 7, and each required role
+    without its accepted ADR. Where the host adapter is kept, it lists step 6 too.
   - The *Problem*, *Mission*, *Vision*, and *Strategy* of the specification are read from the
     tree, since their scaffold carries no `…` to find.
   - The founding decisions already taken are the ADRs of step 4 in `docs/adr/`.
@@ -113,7 +112,6 @@ the first spec, planned through [`plan-feature`](../plan-feature/SKILL.md).
 
 ## 6. Close
 
-Run `.agents/skills/setup-project/setup.sh --close`, which removes the setup file with everything
-that exists for it, this skill and its pointer included, and then, where the host adapter is kept,
-its `.github/scripts/setup.sh --close`. Then run `nuc gate`: its rules `docs/`
-name what the walk left behind.
+Run `nuc setup --close`, which removes the setup file with everything that exists for it, this
+skill and its pointer included, and the host adapter's part where the adapter is kept. Then run
+`nuc gate`: its rules `docs/` name what the walk left behind.

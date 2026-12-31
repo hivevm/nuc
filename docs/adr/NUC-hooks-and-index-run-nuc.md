@@ -190,9 +190,9 @@ A project may choose:
   its next `nuc`.
 - Positive: a hook itself needs a POSIX sh, not bash 3.2.
 - Positive: every project carries one pinned file fewer.
-- Negative: the scripts of [NUC-checks-run-by-nuc §6](NUC-checks-run-by-nuc.md), among the checks
-  a hook runs, still need bash 4.4, so a contributor outside the Dev Container still installs a
-  current bash.
+- Negative: a project's own scripts of [NUC-checks-run-by-nuc §6](NUC-checks-run-by-nuc.md), among
+  the checks a hook runs, still need bash 4.4, so its contributor outside the Dev Container still
+  installs a current bash.
 - Positive: the tests of `nuc-tools` assert keys, so rewording a message breaks no test, and a
   normalization's map runs over the tree.
 - Positive: a contributor without `nuc` commits, merges, and pushes branches, warned each time,
@@ -216,7 +216,7 @@ A project may choose:
   release that moves such a clause leaves the citation stale until the next shims.
 - Follow-ups: the rules `hooks/pin` and `devcontainer/git-settings` of the `nuc` that carries the
   driver know four shims and the new configuration. The template takes this ADR up only with that
-  `nuc`. In the same change, `.agents/lib/pin.sh` names four hooks, unless
+  `nuc`. In the same change, `pin.sh` of the skills' library names four hooks, unless
   NUC-template-bash-moves-into-nuc §3 deletes it there. The acceptance moves each citation of
   the earlier ADR on the hooks outside `docs/adr/` to this ADR, as the `propose-adr` skill
   orders. An update of `nuc` by itself.
