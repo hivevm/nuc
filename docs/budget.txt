@@ -14,7 +14,7 @@
 2252 .agents/skills/review/
 1016 .agents/skills/setup-project/
 1390 .agents/skills/work-tickets/
-2020 AGENTS.md
+2015 AGENTS.md
 578 docs/adr/NUC-adrs-are-named-by-category.md
 329 docs/adr/NUC-base-is-fixed.md
 491 docs/adr/NUC-changes-take-three-lanes.md
