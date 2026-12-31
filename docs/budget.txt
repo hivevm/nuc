@@ -33,4 +33,4 @@
 278 docs/adr/NUC-releases-are-semver-tags.md
 421 docs/adr/NUC-template-bash-moves-into-nuc.md
 590 docs/adr/NUC-template-learns-from-projects.md
-248 docs/adr/NUC-template-work-is-paced.md
+216 docs/adr/NUC-template-work-is-paced.md
