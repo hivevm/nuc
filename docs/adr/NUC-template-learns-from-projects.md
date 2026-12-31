@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-11-14
 - **Deciders:** NUC maintainer
-- **Applies to:** the `design-revision` skill, `.github/ISSUE_TEMPLATE/template-finding.md`, `TEMPLATE-SETUP.md`, the adapter's setup self-test `.github/scripts/test-setup.sh`, the rules `docs/template-identity`, `github/template-identity`, `docs/opens-no-issue`, and `github/opens-no-issue` of `nuc`, and every file of the template, its skills, scripts, hooks, and workflows (clause 4)
+- **Applies to:** the `design-revision` skill, `.github/ISSUE_TEMPLATE/template-finding.md`, `TEMPLATE-SETUP.md`, `nuc setup`, the rules `docs/template-identity`, `github/template-identity`, `docs/opens-no-issue`, and `github/opens-no-issue` of `nuc`, and every file of the template, its skills, scripts, hooks, and workflows (clause 4)
 
 ## Context
 
@@ -144,20 +144,19 @@ The catalogue has no entry for these choices, and none of them needs an ADR.
 - Negative / trade-offs: the form stands twice, in the issue template and in the skill, and the
   two must change together.
 - Follow-ups: the section of the `design-revision` skill on cost and time, with the fields of
-  the form; the issue template; the step in `TEMPLATE-SETUP.md` and `close_setup`; the
+  the form; the issue template; the step in `TEMPLATE-SETUP.md` and the close of `nuc setup`; the
   extension of the rule `docs/template-identity`.
 
 ## Enforcement
 
-The rule `github/template-identity` of `nuc` holds clause 6. The adapter's setup self-test
-`.github/scripts/test-setup.sh` cites this ADR. Its case that closes the setup asserts that the
-file is gone.
+The rule `github/template-identity` of `nuc` and the tests of `nuc setup` hold clause 6.
 
 The rules `docs/opens-no-issue` and `github/opens-no-issue` of `nuc` hold clause 4.
 
 **Not mechanically decidable:** the review and the human hold these judgements, each for its
 reason:
 
+- whether the skill carries the fields of the issue template: no rule compares them (clause 2);
 - whether a finding came from a design revision: a draft under `.scratch/` leaves no trace a
   check reads (clauses 1 and 3);
 - whether an entry a draft came from was marked and kept: the tree shows neither the source of
