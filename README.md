@@ -18,7 +18,7 @@ explicit and reviewable.
 > **This project still carries its template setup.** The one-time steps that turn the scaffold
 > into your own project are in [`TEMPLATE-SETUP.md`](TEMPLATE-SETUP.md); ask your agent to run the
 > `setup-project` skill to be walked through them, one question at a time. Once you are through
-> them, `.agents/skills/setup-project/setup.sh --close` removes that file and this note.
+> them, `nuc setup --close` removes that file and this note.
 
 ## Why NUC
 
@@ -66,10 +66,10 @@ goals live in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md), the vocabulary i
   [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
   extension, or any DevContainer-compatible IDE
 - Docker / Podman (rootless) available on the host
-- Outside the Dev Container: bash 4.4 or later for the template's scripts and their self-tests
-  ([NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md)), which macOS does not ship, and
-  [`nuc`](https://github.com/hivevm/nuc-tools/releases) for the git hooks
-  ([NUC-hooks-and-index-run-nuc](docs/adr/NUC-hooks-and-index-run-nuc.md))
+- Outside the Dev Container: [`nuc`](https://github.com/hivevm/nuc-tools/releases) for the git
+  hooks ([NUC-hooks-and-index-run-nuc](docs/adr/NUC-hooks-and-index-run-nuc.md)), and bash 4.4 or
+  later only for scripts of the project's own
+  ([NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md))
 
 ## Getting Started
 

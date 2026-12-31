@@ -1,19 +1,16 @@
 # Template setup
 
 This repository is a scaffold. Work through this file to turn it into your own project. Then
-close the setup with `.agents/skills/setup-project/setup.sh --close`, then, where the
-host adapter is kept, with its `.github/scripts/setup.sh --close`, and run `nuc gate`. The
-close removes this file and what exists only for it: the notes of [`README.md`](README.md), the
-layout row of [`CONTRIBUTING.md`](CONTRIBUTING.md), the
-[`setup-project`](.agents/skills/setup-project/SKILL.md) skill with its script and self-test,
-and their checks in [`nuc.toml`](nuc.toml).
-The adapter's close deletes the issue template
-`.github/ISSUE_TEMPLATE/template-finding.md` and its own script. A finding about the template
+close the setup with `nuc setup --close`, and run `nuc gate`; `nuc setup --open` lists what is
+still open before that. The close removes this file and what exists only for it: the notes of
+[`README.md`](README.md), the layout row of [`CONTRIBUTING.md`](CONTRIBUTING.md), and the
+[`setup-project`](.agents/skills/setup-project/SKILL.md) skill with its pointer.
+Where the host adapter is kept, the same command deletes the issue template
+`.github/ISSUE_TEMPLATE/template-finding.md`. A finding about the template
 goes to the template's repository, not to the project's
 ([NUC-template-learns-from-projects §6](docs/adr/NUC-template-learns-from-projects.md)).
 Documents that mention the setup in passing, such as the ADRs, keep their sentence.
-Its function `close_setup` in `.agents/skills/setup-project/setup.sh`
-lists them. The close also removes the template's own open work, so the project starts with an
+The close also removes the template's own open work, so the project starts with an
 empty plan and an empty backlog. That work is the files under `docs/plan/` and `docs/backlog/`
 that the committed copy of the template brought. A file the project wrote there itself stays. The
 close lists each file it removed there and each it kept. On a copy not yet committed, the close
@@ -67,7 +64,7 @@ The steps still open follow.
    its checks. The job they name as the required check exists from the start. Without a second
    maintainer, the Code Owners review stays off until one joins, as
    [A small project](#a-small-project) says. Then run
-   `.github/scripts/sensor-repo-settings.sh`:
+   `nuc sense repo-settings`:
    it reports what still differs from the list.
 2. Read the `NUC-` ADRs in [`docs/adr/`](docs/adr/), the base this project inherits: the
    document set, the record, how decisions are verified, the checks, and the skills first,
@@ -272,8 +269,8 @@ entries.
   ADRs of which part, so that the proposed ADRs do not all wait on one person.
 
 ## Another host
-The core of the template is the git hooks and the scripts of the skills with their library, and
-in a project its own scripts under `scripts/`. It needs git and bash, and no host. Its hooks hand
+The core of the template is the git hooks and the skills, and in a project its own scripts under
+`scripts/`. It needs git and bash, and no host. Its hooks hand
 their work to `nuc` where it is installed
 ([NUC-hooks-and-index-run-nuc](docs/adr/NUC-hooks-and-index-run-nuc.md)). The host adapter is what
 the host reads and the scripts that call it. The template's is GitHub's, `.github/`
@@ -287,17 +284,12 @@ A project on another host deletes that directory, with every path in it:
 - `.github/ISSUE_TEMPLATE/bug_report.md` and `.github/ISSUE_TEMPLATE/template-finding.md`, the
   issue templates;
 - `.github/dependabot.yml`, which moves the actions and the Dev Container Features by a pull
-  request;
-- `.github/scripts/sensor-repo-settings.sh`, which reads the repository settings through `gh`,
-  with its self-test `.github/scripts/test-sensor-repo-settings.sh`;
-- `.github/scripts/setup.sh`, the adapter's part of the setup, with its self-test
-  `.github/scripts/test-setup.sh`, both gone once the setup is closed.
+  request.
 
-It also removes from `nuc.toml` the `[[check]]` tables that run a file under `.github/scripts/`,
-and the paths under `.github/scripts/` in the `run` arrays of the ShellCheck tables. The rules
-`github/` and `checks/declared` stay on: on a tree without `.github/` they report nothing, and
-`nuc check` notes that the declared checks are held to no job of CI. The project moves the links
-of its documents into `.github/`, and the entries of its Project Layout, to the files of its host.
+The rules `github/` and `checks/declared` stay on: on a tree without `.github/` they report
+nothing, and `nuc check` notes that the declared checks are held to no job of CI. The project
+moves the links of its documents into `.github/`, and the entries of its Project Layout, to the
+files of its host.
 
 Then it sets up what its host needs in their place:
 

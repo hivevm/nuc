@@ -39,8 +39,8 @@ with its files:
   repository. For an adoption, the maintainer walks all of it. For a release, the maintainer walks
   what changed in the template's section between the two tags, such as the merge method or a
   required check.
-  `.github/scripts/sensor-repo-settings.sh`,
-  run on the maintainer's instruction
+  `nuc sense repo-settings`,
+  run on instruction
   ([NUC-checks-run-by-nuc §5](../../../docs/adr/NUC-checks-run-by-nuc.md)), reports what differs
   once the new contributing guide is in.
   A ruleset that still requires a check the workflow no longer runs blocks the merge; one that

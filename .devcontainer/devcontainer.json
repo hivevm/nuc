@@ -38,8 +38,7 @@
   },
 
   // Runs inside the container once it is created. ShellCheck comes from the base image's signed
-  // Debian archive, so the pre-push hook runs the shell lint CI runs; without it the lint skips
-  // itself locally.
+  // Debian archive, for a project whose nuc.toml declares a ShellCheck table of its own.
   "postCreateCommand": {
     "shellcheck": "sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck"
   },
