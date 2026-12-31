@@ -337,41 +337,6 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    `origin/main` lacks, takes up the remote's `main`, and deletes the local branch; then the
    `git push origin --delete feat/<topic>` it names.
 
-## Cutting a release
-
-A human cuts a release
-([NUC-releases-are-semver-tags §2](docs/adr/NUC-releases-are-semver-tags.md)). Its notes say what
-changed and what a derived project does to take it up. Every hand-off says the latter under
-Doubts, in the field "A derived project acts on".
-
-1. Open a pull request into `main` that moves the `Template release` line of the README to
-   `vX.Y.Z`. The maintainer picks the version by
-   [NUC-releases-are-semver-tags §3](docs/adr/NUC-releases-are-semver-tags.md).
-2. Once it has merged, run
-   `nuc sense release-notes` on `main`, after
-   `git fetch --tags origin`. It lists that field for each merge into `main` since the last tag
-   `v*`, from the hand-off commit of its branch, else from its merge message, and says which.
-   `--since <tag>` names another tag.
-3. Write the notes from what changed and from that list. Where the release merges, splits, or
-   removes a `NUC-` ADR, the notes carry the map from each old identifier and clause to its new
-   home ([NUC-releases-are-semver-tags §7](docs/adr/NUC-releases-are-semver-tags.md)). Where the
-   release changes the form of a row of a fixture table, the notes give the new form: a project's
-   own rows in the old form stop the table's self-test. The notes name each line of
-   `docs/budget.txt` that rose or entered since the last tag, with its rise, from the `+` and `-`
-   lines of each path in `git diff <last tag> main -- docs/budget.txt`; a line that fell is not
-   named ([NUC-rule-text-is-budgeted §5](docs/adr/NUC-rule-text-is-budgeted.md)). The notes may
-   quote the first line of `nuc sense rule-load` on `main`, and that of the same sensor with
-   `--repo` on a worktree of the last tag: the words a session starts from, before and after.
-4. Follow the draft notes in a clone of a derived project on the last tag, and correct what they
-   miss, before a review reads them.
-5. Tag the merge commit of the pull request of step 1 with those notes as its annotation:
-   `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
-6. Build the GitHub release from that tag, with the same notes.
-
-The sensor reads git only, so `nuc gate` runs it and prints
-its list on every run; step 2 runs it alone, after the tags are fetched, or with `--since <tag>`.
-A derived project that ships releases of its own reads that list for their notes.
-
 ## Repository settings
 
 Some of this project's rules cannot be enforced by files in the repository
