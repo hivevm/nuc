@@ -148,8 +148,7 @@ A backlog entry about the template, recorded by another session, is a source of 
 In the template's own repository, such a cause is a candidate for a ticket of step 7, like any
 other.
 
-Read [`template-findings.md`](template-findings.md) for each finding about the template, and in
-the template's own repository always.
+Read [`template-findings.md`](template-findings.md) for each finding about the template.
 
 ## 7. File, do not fix
 

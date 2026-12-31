@@ -1,4 +1,4 @@
-# NUC-template-learns-from-projects: A derived project's design revision drafts findings about the template as issues, which a human sends and the template's revision reads
+# NUC-template-learns-from-projects: A derived project's design revision drafts findings about the template as issues, which a human sends to the template
 
 - **Status:** 🟢 accepted
 - **Date:** 2026-11-14
@@ -43,10 +43,15 @@ The human chose on 2026-11-13: findings come from the design revision only; they
 template as issues in one form; the human sends them; the template's design revision reads them;
 the setup removes the form from a derived project; a finding names the template only.
 
+Clause 5 made the open findings an input of the template's own design revision. It binds only the
+template's own repository. Template release v0.19.0 removed it, and its number stays unused. It
+lives on in `OPS-template-findings-are-read` of hivevm/nuc-tools, which governs the template. A
+project still sends its findings to `hivevm/nuc`.
+
 ## Decision
 
-We will carry findings about the template from a project's design revision to the template's
-revision as issues in one form, sent by a human.
+We will carry findings about the template from a project's design revision to the template as
+issues in one form, sent by a human.
 
 1. **Source.** A design revision of a derived project must write its findings about the template
    apart from the project's own tickets.
@@ -68,13 +73,7 @@ revision as issues in one form, sent by a human.
    drafts in its results, so that the human sees them before the session ends.
 4. **Sending.** Only a human may send a finding, as an issue in `hivevm/nuc`. No file of the
    template may send anything on its own.
-5. **Reading.** The open issues of that form are an input of the template's design revision.
-   - The human must bring them in: by handing them over, or by instructing the session to read
-     them with `gh` ([NUC-main-only-via-pr §2](NUC-main-only-via-pr.md)).
-   - The revision must list each one as a candidate for a ticket.
-   - The human must decide which candidate becomes a ticket.
-   - The human must close each issue the revision listed, with a link to its ticket or the
-     reason it was declined.
+<!-- Clause 5 was removed, and its number stays unused. -->
 6. **Setup.** The setup of a derived project must delete
    `.github/ISSUE_TEMPLATE/template-finding.md`.
 
@@ -83,7 +82,7 @@ revision as issues in one form, sent by a human.
 - the measures themselves, which the toolchain and the hand-off carry;
 - a reader of the harness's tokens, which belongs to `hivevm/nuc-tools`;
 - findings a project's human sends outside a design revision, by any channel they choose;
-- the labels, milestones, and triage of `hivevm/nuc` beyond clause 5.
+- the reading of the findings in `hivevm/nuc`, and their labels, milestones, and triage.
 
 ## Latitude
 
@@ -164,6 +163,4 @@ reason:
 - whether a draft carries nothing of the project: what is the project's is a judgement, not a
   pattern (clause 2);
 - whether a file sends anything the rules `docs/opens-no-issue` and `github/opens-no-issue` do
-  not match: the rules find the plain forms only. The review holds the rest (clause 4);
-- whether the template's revision listed the open findings: they live on GitHub, outside the
-  tree (clause 5).
+  not match: the rules find the plain forms only. The review holds the rest (clause 4).

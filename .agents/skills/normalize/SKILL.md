@@ -134,10 +134,6 @@ branch to the human with both maps, the cut, the clause table, and the review in
 One pull request lands the branch
 ([NUC-main-only-via-pr §4](../../../docs/adr/NUC-main-only-via-pr.md)).
 
-In the template, a release that merges, splits, or removes a `NUC-` ADR is a major, and its notes
-carry the map
-([NUC-releases-are-semver-tags §7](../../../docs/adr/NUC-releases-are-semver-tags.md)).
-
 ## 7. Take up a template release
 
 A derived project takes up a later release in the steps of
@@ -147,7 +143,7 @@ own ADRs stay as they are; no inherited ADR is merged into its record. Work on a
 1. **Inputs.** Name with the human the tag the `Template release` line of
    [`README.md`](../../../README.md) names and the tag to take up. Read the release notes of every
    release between the two. Keep for step 5 each map of a re-cut a note carries
-   ([NUC-releases-are-semver-tags §7](../../../docs/adr/NUC-releases-are-semver-tags.md)).
+   (`OPS-template-cuts-its-releases §3` of hivevm/nuc-tools).
    A project on a release before `v0.9.0` still has numbered ADRs. It first takes up a `v0.9`
    release with the copy of this skill that release ships, which migrates the record once.
 2. **The base.** Fetch the new tag into a namespace of its own, never into `refs/tags/`:
