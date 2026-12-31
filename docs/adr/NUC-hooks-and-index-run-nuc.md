@@ -48,8 +48,8 @@ This ADR superseded it in template release v0.18.0, and v0.19.0 removes its file
 The fifth shim, `merge-adr-index`, is no hook. It is the merge driver that `.gitattributes`
 names for `docs/adr/README.md`, and the git configuration names the shim. It hands the merge to
 `nuc hook merge-adr-index`. Without `nuc` it merges the index as text and warns, as a clone
-without the driver does. [NUC-template-bash-moves-into-nuc](NUC-template-bash-moves-into-nuc.md)
-moves the template's remaining mechanics into `nuc`. On hivevm/nuc-tools#240 the template asked on
+without the driver does. `OPS-template-bash-moves-into-nuc` of hivevm/nuc-tools moves the
+template's remaining mechanics into `nuc`. On hivevm/nuc-tools#240 the template asked on
 2026-12-27 for the driver as a command of `nuc`, named by the configuration with no shim between.
 `nuc-tools` plans it as an optional ticket of `nuc` 0.16.0.
 
@@ -217,9 +217,9 @@ A project may choose:
 - Follow-ups: the rules `hooks/pin` and `devcontainer/git-settings` of the `nuc` that carries the
   driver know four shims and the new configuration. The template takes this ADR up only with that
   `nuc`. In the same change, `pin.sh` of the skills' library names four hooks, unless
-  NUC-template-bash-moves-into-nuc §3 deletes it there. The acceptance moves each citation of
-  the earlier ADR on the hooks outside `docs/adr/` to this ADR, as the `propose-adr` skill
-  orders. An update of `nuc` by itself.
+  `OPS-template-bash-moves-into-nuc §3` of hivevm/nuc-tools deletes it there. The acceptance
+  moves each citation of the earlier ADR on the hooks outside `docs/adr/` to this ADR, as the
+  `propose-adr` skill orders. An update of `nuc` by itself.
 
 ## Enforcement
 
