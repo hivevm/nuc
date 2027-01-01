@@ -8,9 +8,9 @@
 # with it. The file belongs to the template, and a take-up replaces it.
 
 1783 .agents/skills/design-revision/
-1755 .agents/skills/normalize/
+1879 .agents/skills/normalize/
 1396 .agents/skills/plan-feature/
-8128 .agents/skills/propose-adr/
+8213 .agents/skills/propose-adr/
 2252 .agents/skills/review/
 1016 .agents/skills/setup-project/
 1390 .agents/skills/work-tickets/
