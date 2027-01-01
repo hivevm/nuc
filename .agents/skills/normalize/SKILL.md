@@ -68,8 +68,10 @@ the criteria, and, for an adoption, each decision found outside a record with wh
    hand what it lists as left, and the citations noted in the step before.
 4. Name every accepted ADR whose basis the change moves, and why. The human judges that list.
 5. Run `nuc gate`, commit on the normalization's
-   branch, `chore/normalize`, and hand the commit to the human with the map. The supersessions
-   and the record follow on the same branch once the human has confirmed it.
+   branch, `chore/normalize`, and hand the commit to the human with the map. The commit carries
+   the map in its body, under a line that reads `ADR map:` alone, as in
+   [section 6](#6-review-and-hand-off). The supersessions and the record follow on the same branch
+   once the human has confirmed it.
 
 ## 3. The supersessions
 
