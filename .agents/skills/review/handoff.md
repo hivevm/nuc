@@ -28,7 +28,9 @@ What the change does, and why.
 - Disagreed: what the implementer disagreed with, with its evidence
 - Unsure: what it chose or read without certainty
 - Could not confirm: what it could not confirm against a source
-- A derived project acts on: what a project does to take the change up, or none
+- A derived project acts on: what a project does to take the change up, and each change of what
+  the tools it runs print or decide on its tree, such as a citation that moves, even where the
+  project does nothing, or none
 
 ## Review
 

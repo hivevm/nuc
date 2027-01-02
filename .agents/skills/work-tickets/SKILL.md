@@ -40,13 +40,19 @@ Two roles: the **dispatcher** claims tickets and starts the sessions that work t
    a must-fix finding of the second. Stop after the third, and hand the human the choice of another
    round, a split, or a drop
    ([NUC-changes-take-three-lanes §4](../../../docs/adr/NUC-changes-take-three-lanes.md)). A
-   diff past 400 lines goes under *Unsure* in the doubts of the hand-off draft
+   diff past the 400 lines that clause counts goes under *Unsure* in the doubts of the hand-off
+   draft
    ([NUC-large-work-is-planned §3](../../../docs/adr/NUC-large-work-is-planned.md)). A
    session past its stop writes what it found and where it stands into the ticket file, commits it
    on the branch, and hands off instead of trying on.
 4. Done when `nuc gate` is green. The change
    deletes the ticket file in the same branch, and the hand-off draft under `.scratch/` says
-   which ticket it lands and carries the *Doubts*.
+   which ticket it lands and carries the *Doubts*. Where the ticket's work lands outside the
+   project's branches, the branch its *What to build* names deletes the file, once that work has
+   landed, and its own ticket names that file
+   ([NUC-large-work-is-planned §5](../../../docs/adr/NUC-large-work-is-planned.md)). The claim of
+   such a ticket is released as [`dispatch.md`](dispatch.md#3-the-next-wave) says, once its file
+   is gone.
    - The session runs `nuc gate` from its worktree's root, and never behind `&`. A
      `cd <worktree> & nuc gate` runs the checks in the directory the session started in, which
      may be the main checkout.
