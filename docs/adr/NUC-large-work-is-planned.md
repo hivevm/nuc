@@ -31,7 +31,20 @@ A session has no measure of its own for "one session". The size of the diff is o
 the cost of the review. Of the 267 hand-offs that count their tokens in the eleven repositories
 on `nuc.toml` from 2026-12-13 to 2026-12-29, a diff within 400 lines took 1.56 review rounds and a
 median of about 121 000 fresh tokens. A larger one took 3.34 rounds and 645 000
-([NUC-changes-take-three-lanes](NUC-changes-take-three-lanes.md)).
+([NUC-changes-take-three-lanes](NUC-changes-take-three-lanes.md)). Tests and their fixtures
+make up much of a large diff. On one feature branch of the finding, about half of each large
+ticket was tests and copied fixture tables, and each took one review round
+([hivevm/nuc#232](https://github.com/hivevm/nuc/issues/232)). Of the 173 hand-offs that count
+their rounds in ten of those repositories from 2026-12-30 to 2027-01-02, a diff over 400 lines in
+all took 2.52 rounds against 1.40. Counted without test files, fixtures, and lockfiles, one over
+400 lines took 2.61 rounds, 25 % of them three or more, against 1.46. Counted without Markdown as
+well, one over 400 took 3.58 against 1.55. Markdown stays in the count, since the specification,
+the ADRs, and the rules are Markdown, and a reviewer reads them as decisions.
+
+Some work of a plan lands outside the branches of the project: a pull request against another
+repository, or the steps of a release, such as its tag. No branch of the project lands it, so no
+branch deletes its ticket. Of twelve ticket files of one plan, three stayed after their work had
+landed ([hivevm/nuc#233](https://github.com/hivevm/nuc/issues/233)).
 
 ## Decision
 
@@ -51,8 +64,9 @@ findings outside the plan in a backlog.
    - A spec names no file path and no code.
    - A ticket is sized to one fresh session and is demoable or verifiable on its own.
    - A ticket must be cut so that its diff changes at most 400 lines, added and removed as
-     `git diff --shortstat` counts them. Lockfiles, and files that `.gitattributes` marks
-     `linguist-generated`, do not count.
+     `git diff --numstat` counts them.
+   - The count leaves out lockfiles, files that `.gitattributes` marks `linguist-generated`, test
+     files, and the fixtures that tests read.
    - A ticket that cannot be cut below the limit must say why in its *What to build*.
    - A session whose diff passes the limit must name it in the doubts of its hand-off.
    - A ticket names each blocker by its path, as text. A blocker is closed once its file is gone.
@@ -65,6 +79,13 @@ findings outside the plan in a backlog.
 5. **Disposal.** The branch that lands a ticket's work must delete its file. Before a ticket's
    or a spec's file goes, what must last moves into the specification, an ADR, the overview, the
    glossary, or the conventions.
+   - A ticket whose work lands outside the branches of the project must name, in its *What to
+     build*, the branch of the project that deletes its file.
+   - That branch lands the ticket. It must merge after the work has landed, and it must delete
+     the file.
+   - That branch must land no ticket that this ticket blocks.
+   - Where that branch has a ticket of its own, that ticket must name the file in its *What to
+     build*.
 6. **Finding.** A finding is a defect, a doubt, or an idea that no ticket covers. A session must
    record it in the backlog and must not widen its ticket for it.
 7. **Backlog.** The backlog is files, unless an ADR of the project chooses the host's issues. A
@@ -133,6 +154,18 @@ A project may choose:
 - **No limit on the size of a ticket, only one session.** A session cannot measure "one session"
   ahead. A diff above 400 lines may still fit one session, and its
   hand-off costs about five times the fresh tokens of one within it.
+- **A limit on the whole diff, tests included.** In the branches of
+  [hivevm/nuc#232](https://github.com/hivevm/nuc/issues/232), the large tickets passed it by
+  their tests and fixtures, and no reviewer stopped on it. Counted without them, the limit tells
+  the cost of a review apart as well, and a ticket rich in tests no longer passes it.
+- **A limit outside Markdown as well.** It tells the cost apart most sharply. It would leave out
+  the specification, the ADRs, and the rules, which a reviewer reads as decisions.
+- **The limit as an aim of the plan only, with a repeat of review splitting a ticket.** A diff of
+  more than 400 lines outside the tests still took 1.8 times the rounds. A repeat comes only after
+  a round is spent.
+- **Work that lands elsewhere as a step of the spec, not a ticket.** No file would stay behind.
+  The step could neither block a ticket nor be claimed, and a release step often blocks the next
+  ticket.
 - **A limit that `nuc` checks.** It would hold the limit without a reader. It needs a release of
   `nuc`, while the review holds the limit as it holds the rest of the cut.
 - **A process-owning framework or skills plugin.** It brings artifacts and a pipeline in one
@@ -177,7 +210,10 @@ parallel branches never conflict; the file form of the backlog borrows it.
   repository. The history keeps every deleted file at no cost.
 - Positive: the ticket answers whether it may run unattended and when it stops.
 - Positive: what the system does today is written down before it is changed.
-- Positive: a ticket of at most 400 lines keeps its review near one or two rounds.
+- Positive: a ticket of at most 400 lines outside its tests keeps its review near one or two
+  rounds.
+- Positive: a ticket whose work lands in another repository or in a release step has a branch
+  that deletes its file.
 - Negative: an effort costs more tickets, each with its claim, review, and hand-off.
 - Negative: a feature costs a spec and its tickets before the first slice. The threshold is a
   judgement under the proportionality principle ([`AGENTS.md` §1](../../AGENTS.md#1-principles)).
@@ -200,7 +236,8 @@ parallel branches never conflict; the file form of the backlog borrows it.
 
 - an effort needed a plan (clause 1);
 - a ticket was cut within its limit of lines, or says why not (clause 3);
-- the landing branch deleted the ticket file (clause 5);
+- the landing branch deleted the ticket file, and a ticket whose work lands elsewhere names
+  that branch (clause 5);
 - a finding went to the backlog (clause 6);
 - an ADR that chooses the host's issues says what stands for each item of clause 2;
 - an unattended ticket answers for each item (clause 10).
