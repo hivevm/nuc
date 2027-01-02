@@ -94,8 +94,9 @@ not met, or met by a test that does not decide it. Scope the task did not ask fo
    - each point under *Unsure*, settled or left to the human by name;
    - each point under *Could not confirm*, confirmed or left open by name;
    - *A derived project acts on*, checked against the diff. A changed interface of a script, a
-     check that newly reaches a project's own files, a moved key, or a removed file that it does
-     not name is a finding.
+     check that newly reaches a project's own files, a moved key, a removed file, or a changed
+     output of a tool on a project's tree, such as a citation of a renamed ADR, that it does not
+     name is a finding.
 
    A "none" is checked like any other claim.
 

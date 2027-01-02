@@ -40,11 +40,16 @@ spec: chart it with the human in the conversation until the questions run out.
 3. Cut tickets as vertical slices, each a copy of [`ticket.md`](ticket.md) at
    `docs/plan/<spec>/<NN>-<slug>.md`, numbered in the order they are cut. Each is an end-to-end
    behaviour that is demoable or verifiable on its own, sized to one fresh session and to a diff
-   of at most 400 lines
+   of at most 400 lines outside its tests and fixtures
    ([NUC-large-work-is-planned §3](../../../docs/adr/NUC-large-work-is-planned.md)). Where a
-   ticket cannot be cut below, write why in its *What to build*. Two that follow each other and fit
-   one session and the limit together are one ticket, since each pays a session's start and a
-   review, except the tracer bullet, which is proven before more is built on it. Each ticket has:
+   ticket cannot be cut below, write why in its *What to build*. Where its work lands elsewhere,
+   such as in another repository or as a release step, name there the branch that deletes its
+   file: one that merges after that work, landing no ticket it blocks. That branch's own
+   ticket names the file too
+   ([NUC-large-work-is-planned §5](../../../docs/adr/NUC-large-work-is-planned.md)). Two that
+   follow each other and fit one session and the limit together are one ticket, since each pays a
+   session's start and a review, except the tracer bullet, which is proven before more is built
+   on it. Each ticket has:
    - Given/When/Then acceptance criteria;
    - the tickets that block it, by path;
    - *Read first*: the paths it touches, from which the sensor finds the ADRs that bind them; the

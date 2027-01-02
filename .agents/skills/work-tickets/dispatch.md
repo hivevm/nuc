@@ -66,6 +66,7 @@ branch until then, since `main` still has its file and the branch is what claims
 rebuild of the `feat/` branch by topic rewrites its commits, so its deletion then takes
 `git branch -D`. Prune the branches a remote has deleted (`git fetch --prune`), since the
 sensor reads remote ones as claims; run it again, and claim from the new frontier.
-A claim given up without landing is released by deleting its branch, only on the human's
+A claim given up without landing, or of a ticket whose file another branch deleted, is released
+by deleting its branch, only on the human's
 instruction ([NUC-main-only-via-pr §2](../../../docs/adr/NUC-main-only-via-pr.md)); on a
 remote, the human deletes it, since the push the harness ADR grants only creates.
